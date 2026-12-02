@@ -755,3 +755,20 @@ button.rk-row,button.rk-hero,button.acard{width:100%;text-align:left}
 .vrow b{font:700 13.5px/1.4 var(--f-body);color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .vrow small{display:block;margin-top:4px;font-size:11.5px;color:var(--ink-soft)}
 .vp-bar{width:100%;justify-content:flex-start}.vpop{align-items:stretch;justify-content:flex-start}
+
+/* iOS standalone: stretch the app over the strip the viewport leaves uncovered */
+html{background:var(--bg)}
+body.shell{position:relative}
+.ios-gap body.shell{height:calc(100% + var(--gap));overflow:hidden}
+.ios-gap .dock{position:absolute}
+.ios-gap .sheetpage,.ios-gap .vpop,.ios-gap .menu,.ios-gap .pop,.ios-gap .working,.ios-gap .guide{bottom:auto;height:calc(100% + var(--gap))}
+.ios-gap .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px) - var(--gap))}
+
+/* sheets: no sideways movement (no horizontal scroll, no slide-in from the side) */
+.sheetpage{transform:none;opacity:0;transition:opacity .2s ease,visibility 0s linear .2s;overflow:hidden;touch-action:pan-y}
+.sheetpage.on{transform:none;opacity:1;visibility:visible;transition:opacity .2s ease}
+.sheetpage .sp-body{overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;max-width:100%}
+.sheetpage .sp-body *{max-width:100%}
+.settings,.settings *{min-width:0}
+.settings .diff,.settings .diff-in,.settings .seg,.settings .field{max-width:100%;box-sizing:border-box}
+.settings .diff-in{flex-wrap:wrap}

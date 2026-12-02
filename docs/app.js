@@ -699,6 +699,19 @@
   if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !store.get("on-guide")) $("#guide").hidden = false;
   $("#guideOk").onclick = () => { $("#guide").hidden = true; store.set("on-guide", "1"); };
 
+  // ---------- iOS standalone height fix (viewport shorter than the screen -> black strip at the bottom) ----------
+  function fitScreen() {
+    const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+    if (!sa) return;
+    const portrait = innerHeight > innerWidth;
+    const full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+    const gap = Math.round(full - innerHeight);
+    const de = document.documentElement;
+    if (gap > 8 && gap < 140) { de.style.setProperty("--gap", gap + "px"); de.classList.add("ios-gap"); }
+    else { de.style.removeProperty("--gap"); de.classList.remove("ios-gap"); }
+  }
+  fitScreen(); addEventListener("resize", fitScreen); addEventListener("orientationchange", () => setTimeout(fitScreen, 300));
+
   // ---------- boot ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   renderAll();
