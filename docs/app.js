@@ -22,17 +22,17 @@
   // ---------- constants ----------
   const CAT = {
     new: ["신작", "c-new", "#28C3FF"], upd: ["업데이트·픽업", "c-upd", "#3B4FE4"], iss: ["이슈", "c-iss", "#EC4F9B"],
-    ani: ["애니·버튜버", "c-ani", "#8C6CFF"], evt: ["행사·콜라보", "c-evt", "#FFA31A"],
+    ani: ["애니·버튜버", "c-ani", "#8C6CFF"], evt: ["행사·콜라보", "c-evt", "#FFA31A"], gds: ["굿즈", "c-gds", "#1FB5A0"],
   };
   const GR = {
     new: "linear-gradient(135deg,#28C3FF,#7BE2F2)", upd: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", iss: "linear-gradient(135deg,#EC4F9B,#FFA3CF)",
-    ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)",
+    ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
   };
   const RGN = { KR: "한국", CN: "중국", JP: "일본", GL: "글로벌" };
   const catOf = (x) => (CAT[x.cat] ? x.cat : "upd");
 
   let FEED = { items: [], videos: [], charts: [], briefing: [] };
-  let curCat = "all", curRg = "all", newsLimit = 40, cbtTab = "news";
+  let curCat = "all", curRg = "all", newsLimit = 40, cbtTab = "news", goodsTab = "all";
 
   // ---------- helpers ----------
   function ago(iso) {
@@ -84,8 +84,8 @@
     if (picks.length < 3) picks = [...it].sort((a, b) => (b.importance || 0) - (a.importance || 0)).slice(0, 6);
     $("#pickList").innerHTML = picks.length ? picks.map(pickCard).join("") : empty("아직 소식이 없어요", "수집이 끝나면 채워집니다");
     $("#homeList").innerHTML = it.slice(0, 5).map(card).join("");
-    const c = FEED.items.find((x) => x.cbt);
-    $("#homeCbt").innerHTML = c ? card(c, 0) : (FEED.charts[0] ? chartRow(FEED.charts[0]) : "");
+    const nw = FEED.items.filter((x) => catOf(x) === "new").slice(0, 3);
+    $("#homeCbt").innerHTML = nw.length ? nw.map(card).join("") : (FEED.charts[0] ? chartRow(FEED.charts[0]) : "");
     const ht = $$(".tab")[1].querySelector(".bang");
     const fresh = it.filter((x) => new Date(x.published) > Date.now() - 24 * 3600e3).length;
     ht.textContent = fresh > 99 ? "99+" : fresh; ht.hidden = !fresh;
@@ -106,13 +106,33 @@
     $$("#cbtTabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === cbtTab));
     if (cbtTab === "chart") {
       $("#cbtList").innerHTML = FEED.charts.length ? `<div class="charts">${FEED.charts.map(chartRow).join("")}</div><p class="updated">TapTap 예약 순위 중 2차원 태그 게임만 표시</p>` : empty("순위 데이터가 없어요", "다음 수집 때 다시 시도합니다");
-    } else {
-      const list = FEED.items.filter((x) => x.cbt || (catOf(x) === "new" && x.src === "TapTap"));
-      $("#cbtList").innerHTML = list.length ? list.map((x, i) => {
-        const extra = (x.cbt_period || x.cbt_platform) ? `<dl class="dl" style="margin-top:4px">${x.cbt_period ? `<dt>기간</dt><dd>${esc(x.cbt_period)}</dd>` : ""}${x.cbt_platform ? `<dt>기기</dt><dd>${esc(x.cbt_platform)}</dd>` : ""}</dl>` : "";
-        return card(x, i).replace("</p></div>", `</p>${extra}</div>`);
-      }).join("") : empty("테스트 소식이 아직 없어요", "CBT·사전예약 기사가 들어오면 여기에 모입니다");
+      return;
     }
+    const list = cbtTab === "test" ? FEED.items.filter((x) => x.cbt) : FEED.items.filter((x) => catOf(x) === "new");
+    $("#cbtList").innerHTML = list.length ? list.slice(0, 60).map((x, i) => {
+      const extra = (x.cbt_period || x.cbt_platform) ? `<dl class="dl" style="margin-top:4px">${x.cbt_period ? `<dt>기간</dt><dd>${esc(x.cbt_period)}</dd>` : ""}${x.cbt_platform ? `<dt>기기</dt><dd>${esc(x.cbt_platform)}</dd>` : ""}</dl>` : "";
+      return card(x, i).replace("</p></div>", `</p>${extra}</div>`);
+    }).join("") : empty(cbtTab === "test" ? "테스트 소식이 아직 없어요" : "신작 소식이 아직 없어요", "새 소식이 들어오면 여기에 모입니다");
+  }
+
+  function gcard(x, i) {
+    const c = catOf(x);
+    return `<button class="gcard rise" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
+      <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image)}</div>
+      <div class="meta">${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div><h3>${esc(x.title)}</h3></button>`;
+  }
+  const isFig = (x) => /피규어|フィギュア|figure|ねんどろいど|넨도로이드|figma|プライズ|프라이즈|scale|스케일/i.test((x.title_orig || "") + " " + x.title);
+  function renderGoods() {
+    $$("#goodsTabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === goodsTab));
+    let list = FEED.items.filter((x) => x.goods);
+    if (goodsTab === "game") list = list.filter((x) => x.game);
+    if (goodsTab === "fig") list = list.filter(isFig);
+    $("#goodsList").innerHTML = list.length ? list.slice(0, 80).map(gcard).join("") : empty("굿즈 소식이 아직 없어요", "새 굿즈·피규어 소식이 들어오면 모입니다");
+    $("#homeGoods").innerHTML = FEED.items.filter((x) => x.goods && x.image).slice(0, 10).map(gcard).join("");
+  }
+  function renderCollab() {
+    const list = FEED.items.filter((x) => x.collab);
+    $("#collabList").innerHTML = list.length ? list.slice(0, 60).map(card).join("") : empty("콜라보 소식이 아직 없어요", "콜라보·카페·팝업 소식이 들어오면 모입니다");
   }
 
   function renderIssue() {
@@ -156,7 +176,7 @@
   }
 
   function renderAll() {
-    renderHome(); renderNews(); renderCbt(); renderIssue(); renderVideo(); renderCal();
+    renderHome(); renderNews(); renderCbt(); renderGoods(); renderCollab(); renderIssue(); renderVideo(); renderCal();
     $("#dataInfo").textContent = FEED.updated_at ? `마지막 수집: ${new Date(FEED.updated_at).toLocaleString("ko-KR")} · 소식 ${FEED.items.length}건` : "아직 수집 전";
   }
 
@@ -171,7 +191,7 @@
   }
 
   // ---------- routing ----------
-  const VIEWS = ["home", "news", "cbt", "issue", "video", "calendar", "prefs"];
+  const VIEWS = ["home", "news", "cbt", "goods", "collab", "issue", "video", "calendar", "prefs"];
   let cur = null;
   function go(v) {
     if (!VIEWS.includes(v)) v = "home";
@@ -240,6 +260,7 @@
   $("#catFilter").innerHTML = [["all", "전체"], ...Object.entries(CAT).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button data-c="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("");
   $("#catFilter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; curCat = b.dataset.c; newsLimit = 40; $$("#catFilter button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderNews(); });
   $("#rgFilter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; curRg = b.dataset.r; newsLimit = 40; $$("#rgFilter button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderNews(); });
+  $("#goodsTabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; goodsTab = b.dataset.t; renderGoods(); });
   $("#cbtTabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; cbtTab = b.dataset.t; renderCbt(); });
   $("#calGrid").addEventListener("click", (e) => { const b = e.target.closest("button.day"); if (!b) return; sel = b.dataset.k; renderCal(); });
   $("#calPrev").onclick = () => { cm--; if (cm < 0) { cm = 11; cy--; } renderCal(); };

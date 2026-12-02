@@ -21,6 +21,12 @@ FEEDS = [
     {"name": "Anime Corner", "url": "https://animecorner.me/feed/", "region": "GL", "domain": "animecorner.me"},
     {"name": "MoguLive", "url": "https://www.moguravr.com/feed/", "region": "JP", "domain": "moguravr.com"},
     {"name": "hololive", "url": "https://hololive.hololivepro.com/news/feed/", "region": "JP", "domain": "hololivepro.com"},
+    # Goods / figures (AmiAmi blocks automated access; its preorders are covered by these)
+    {"name": "フィギュア速報", "url": "https://figsoku.net/feed", "region": "JP", "domain": "figsoku.net"},
+    {"name": "Hobby Watch", "url": "https://hobby.watch.impress.co.jp/data/rss/1.0/hbw/feed.rdf", "region": "JP", "domain": "hobby.watch.impress.co.jp"},
+    {"name": "電撃ホビー", "url": "https://hobby.dengeki.com/feed/", "region": "JP", "domain": "hobby.dengeki.com"},
+    {"name": "FuRyu", "url": "https://www.furyu.jp/news/rss", "region": "JP", "domain": "furyu.jp"},
+    {"name": "インサイド グッズ", "url": "https://www.inside-games.jp/rss/category/goods.rdf", "region": "JP", "domain": "inside-games.jp"},
     # China / Global
     {"name": "QooApp", "url": "https://news.qoo-app.com/feed", "region": "GL", "domain": "qoo-app.com"},
     {"name": "触乐", "url": "https://www.chuapp.com/feed", "region": "CN", "domain": "chuapp.com"},

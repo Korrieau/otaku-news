@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 import requests
 
+from games import COMPANIES, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
 LANG = {"KR": "ko", "JP": "ja", "CN": "zh-CN", "GL": "en"}
@@ -38,18 +39,54 @@ POSTFIX = {"말딸": "우마무스메", "가챠": "가챠"}
 SUB_FEEDS = {"アニメ!アニメ!", "Crunchyroll", "Anime Corner", "MoguLive", "hololive", "QooApp", "TapTap"}
 SUB_URL_HINTS = ("ruliweb.com/news/board/1004",)
 
-_names = set()
-for ch in YOUTUBE:
-    n = re.sub(r"\s*\(.*?\)", "", ch["name"]).strip()
-    if len(n) >= 2 and n not in {"SHIFT UP", "Cygames", "Aniplex", "KADOKAWAanime"}:
-        _names.add(n.lower())
-_names |= {k.lower() for k in GLOSSARY} | {v.lower() for v in GLOSSARY.values()} | {g.lower() for g in WATCH_GAMES}
-STRONG_WORDS = {w.lower() for w in [
-    "서브컬쳐", "서브컬처", "수집형", "미소녀", "버튜버", "vtuber", "가챠", "라노벨", "애니풍", "2차원", "블아", "명방", "프세카", "페그오",
-    "美少女", "二次元", "ガチャ", "ライトノベル", "ラノベ", "Vtuber", "Vチューバー", "バーチャルYouTuber", "魔法少女", "ソシャゲ", "ギャルゲー",
-    "gacha", "waifu", "vtuber", "light novel", "visual novel", "anime-style", "二次元", "抽卡", "动漫", "国漫", "番剧",
-]}
-SUB_WORDS = _names | STRONG_WORDS
+HANGUL = re.compile(r"[\uac00-\ud7a3]")
+
+
+def _is_ascii(w: str) -> bool:
+    return all(ord(c) < 128 for c in w)
+
+
+# Game dictionary -> glossary (JP/CN alias -> Korean name) and keyword sets
+for _g in GAMES:
+    for _a in _g[1:]:
+        if not _is_ascii(_a) and not HANGUL.search(_a) and len(_a) >= 2:
+            GLOSSARY.setdefault(_a, _g[0])
+_kw = set()
+for _g in GAMES:
+    _kw.update(_g)
+for _ch in YOUTUBE:
+    _kw.add(re.sub(r"\s*\(.*?\)", "", _ch["name"]).strip())
+_kw |= set(COMPANIES) | set(WIKI_EN) | set(WATCH_GAMES) | set(GLOSSARY) | set(GLOSSARY.values())
+STRONG_WORDS = [
+    "서브컬쳐", "서브컬처", "수집형", "미소녀", "버튜버", "가챠", "라노벨", "애니풍", "2차원", "블아", "명방", "프세카", "페그오",
+    "美少女", "二次元", "ガチャ", "ライトノベル", "ラノベ", "Vtuber", "VTuber", "Vチューバー", "バーチャルYouTuber", "魔法少女", "ソシャゲ", "ギャルゲー",
+    "gacha", "waifu", "light novel", "visual novel", "anime-style", "抽卡", "动漫", "国漫", "番剧",
+]
+_kw |= set(STRONG_WORDS)
+EXTRA_KW: set = set()  # filled at runtime (TapTap 二次元 titles)
+
+
+def _compile(words):
+    asc = sorted({w for w in words if w and _is_ascii(w) and len(w) >= 3}, key=len, reverse=True)
+    cjk = sorted({w.lower() for w in words if w and not _is_ascii(w) and len(w) >= 2}, key=len, reverse=True)
+    rx = re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(re.escape(w) for w in asc) + r")(?![A-Za-z0-9])", re.I) if asc else None
+    return rx, cjk
+
+
+_RX, _CJK = _compile(_kw)
+
+
+def add_runtime_keywords(words):
+    global _RX, _CJK
+    EXTRA_KW.update(w for w in words if w)
+    _RX, _CJK = _compile(_kw | EXTRA_KW)
+
+
+def mentions_game(text: str) -> bool:
+    low = text.lower()
+    return bool(_RX and _RX.search(text)) or any(w in low for w in _CJK)
+
+
 BLACK = [w.lower() for w in [
     "점검", "출석", "할인", "세일", "핫딜", "セール", "値下げ", "メンテナンス", "sale", "discount", "deal", "% off", "bundle",
     "그래픽카드", "gpu", "cpu", "모니터", "노트북", "스마트폰 출시", "ssd", "グラボ", "ゲーミングpc",
@@ -76,49 +113,58 @@ LABELS = [(r"출시|発売|配信開始|リリース|上线|launch|release", "�
           (r"이벤트|イベント|活动|event", "이벤트"), (r"사전|事前|预约|pre-?regist", "사전등록")]
 
 
+GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu", "インサイド グッズ"}
+GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
+COLLAB_RE = r"コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
+KIDS_RE = r"スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
+
+
 def is_sub(it: dict) -> bool:
-    t = (it["title"] + " " + it.get("text", "")).lower()
-    if any(b in t for b in BLACK):
+    title = it["title"]
+    t = (title + " " + it.get("text", "")).lower()
+    if any(b in t for b in BLACK) or re.search(KIDS_RE, title, re.I):
         return False
+    if it["src"] in GOODS_FEEDS:
+        return bool(re.search(GOODS_RE, title, re.I)) or mentions_game(title)
     if it["src"] == "MoguLive":  # also covers VR/XR; keep only VTuber news
-        return bool(re.search(VT_RE, t, re.I))
-    if it["src"] in ANIME_FEEDS:  # anime news only: production / broadcast / cast, no merchandise
-        title = it["title"]
-        return bool(re.search(ANI_CORE, title, re.I)) and not re.search(MERCH_RE, title, re.I)
+        return bool(re.search(VT_RE, title, re.I))
+    if it["src"] in ANIME_FEEDS:  # anime production news, anime goods and collabs
+        return bool(re.search(ANI_CORE + "|" + GOODS_RE + "|" + COLLAB_RE, title, re.I)) and not re.search(r"manga to add|vote:|live-action", title, re.I)
     if it["src"] in SUB_FEEDS or any(h in it.get("feed_url", "") for h in SUB_URL_HINTS):
         return True
-    return any(w in t for w in SUB_WORDS)
+    return mentions_game(title + " " + it.get("text", "")[:300])
 
 
 def classify(it: dict) -> dict:
     t = it["title"]
     full = t + " " + it.get("text", "")
+    goods = it["src"] in GOODS_FEEDS or bool(re.search(GOODS_RE, t, re.I))
+    collab = bool(re.search(COLLAB_RE, t, re.I))
     cat = "upd"
     for c, rx in CAT_RULES:
         if re.search(rx, t, re.I):
             cat = c
             break
     else:
-        if it["src"] in {"アニメ!アニメ!", "Crunchyroll", "Anime Corner", "MoguLive", "hololive"}:
+        if it["src"] in ANIME_FEEDS | {"MoguLive", "hololive"}:
             cat = "ani"
+    if collab:
+        cat = "evt"
+    elif goods:
+        cat = "gds"
     imp = 3 if re.search(HOT3, t, re.I) else 2 if re.search(HOT2, t, re.I) else 1
-    if it.get("_tt"):
-        imp = max(imp, 2)
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
-    return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label,
+    return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab,
             "points": [], "game": guess_game(full), "cbt_period": "", "cbt_platform": ""}
 
 
 def guess_game(text: str) -> str:
     low = text.lower()
-    for k, v in GLOSSARY.items():
-        if k.lower() in low:
-            return v
-    for ch in YOUTUBE:
-        n = re.sub(r"\s*\(.*?\)", "", ch["name"]).strip()
-        if len(n) >= 3 and n.lower() in low:
-            return n
+    for g in GAMES:
+        for a in g:
+            if len(a) >= 2 and (a.lower() in low if not _is_ascii(a) else re.search(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(?![A-Za-z0-9])", text, re.I)):
+                return g[0]
     return ""
 
 

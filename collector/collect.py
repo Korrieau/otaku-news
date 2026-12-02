@@ -196,6 +196,37 @@ def fetch_taptap() -> list[dict]:
     return list(games.values())
 
 
+TAPTAP_EVENT_KO = {"首发": "출시", "上线": "출시", "测试": "테스트", "删档测试": "테스트", "不删档测试": "테스트", "预约": "사전예약", "开启预约": "사전예약",
+                   "版本更新": "업데이트", "新版本更新": "업데이트", "更新": "업데이트", "公测": "정식 오픈", "内测": "테스트", "付费测试": "테스트"}
+
+
+def fetch_taptap_calendar(days: int = 30) -> list[dict]:
+    """TapTap game calendar (launch / test / pre-registration events) for the next `days` days."""
+    import time
+    out = []
+    cst = timezone(timedelta(hours=8))
+    start = datetime.now(cst).replace(hour=0, minute=0, second=0, microsecond=0)
+    for d in range(days):
+        day = start + timedelta(days=d)
+        url = f"https://www.taptap.cn/webapiv2/calendar/v1/event-list?day={int(day.timestamp())}&X-UA={TAPTAP_XUA}"
+        try:
+            data = HTTP.get(url, timeout=15).json()["data"]
+        except Exception:
+            continue
+        for key in ("list_a", "list_b", "list_c"):
+            for e in data.get(key) or []:
+                a = e.get("app_card_info") or {}
+                tags = {t.get("value") for t in a.get("tags", []) if isinstance(t, dict)}
+                out.append({"event_id": e.get("id"), "app_id": a.get("id"), "title": a.get("title", ""), "type": e.get("sub_event_type_title") or "",
+                            "date": day.strftime("%Y-%m-%d"), "tags": sorted(tags)[:5], "rec": a.get("rec_text") or "",
+                            "banner": ((e.get("banner") or {}).get("url") or (a.get("banner") or {}).get("url") or (a.get("icon") or {}).get("url", "")),
+                            "icon": (a.get("icon") or {}).get("url", ""), "url": f"https://www.taptap.cn/app/{a.get('id')}",
+                            "sub": bool(tags & TAPTAP_TAGS)})
+        time.sleep(0.3)
+    log("taptap calendar ok", len(out), "events,", sum(1 for x in out if x["sub"]), "subculture")
+    return out
+
+
 def fetch_youtube() -> list[dict]:
     vids = []
     cutoff = NOW - timedelta(days=21)
@@ -344,6 +375,10 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
         if not rules.is_sub(it):
             continue
         it.update(rules.classify(it))
+        if it.get("_cal"):
+            cal = it["_cal"]
+            it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
+                       "goods": False, "collab": False})
         if it.get("_tt"):
             it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1]})
         kept.append(it)
@@ -483,6 +518,11 @@ def main():
     raw.extend(fetch_famitsu())
     tap = fetch_taptap()
     videos = fetch_youtube()
+    calendar = fetch_taptap_calendar()
+    cn_games = set(state.get("cn_games", []))
+    cn_games |= {g["title"] for g in tap} | {e["title"] for e in calendar if e["sub"]}
+    state["cn_games"] = sorted(cn_games)[-600:]
+    rules.add_runtime_keywords(cn_games)
 
     # TapTap: a game becomes a news item the first time it enters the reserve/new ranking
     tt_seen: dict = state.setdefault("taptap_seen", {})
@@ -498,6 +538,17 @@ def main():
                     "image": g["banner"] or g["icon"], "published": iso(NOW), "src": "TapTap",
                     "domain": "taptap.cn", "region": "CN", "kind": "news", "_tt": str(g["app_id"]), "_ko": True,
                     "_rank": min(g["ranks"].values())})
+
+    # TapTap calendar events (subculture games or games in the dictionary)
+    cal_new = [e for e in calendar if e["title"] and (e["sub"] or rules.mentions_game(e["title"]))]
+    cal_names = rules.translate([e["title"] for e in cal_new], "zh-CN", tcache)
+    for e, nk in zip(cal_new, cal_names):
+        kind = TAPTAP_EVENT_KO.get(e["type"], e["type"] or "일정")
+        name = nk if nk == e["title"] or e["title"] in rules.GLOSSARY else f"{nk} ({e['title']})"
+        raw.append({"id": hid(f"tapcal{e['event_id']}"), "url": e["url"], "title": f"[중국 {kind} {e['date'][5:].replace('-', '.')}] {name}",
+                    "text": f"TapTap 일정: {e['date']} {e['type']} · 태그: {', '.join(e['tags'])}", "image": e["banner"] or e["icon"],
+                    "published": iso(NOW), "src": "TapTap", "domain": "taptap.cn", "region": "CN", "kind": "news",
+                    "_ko": True, "_cal": {"date": e["date"], "label": kind, "cbt": "测" in e["type"] or kind == "테스트", "game": name}})
 
     # 2) new items only
     by_id = {}
@@ -566,7 +617,7 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank"):
+        for k in ("feed_url", "_ko", "_rank", "_cal"):
             it.pop(k, None)
         it["ai"] = client is not None
         items[it["id"]] = it
