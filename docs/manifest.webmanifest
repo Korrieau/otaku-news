@@ -1,6 +1,6 @@
 {
-  "name": "오타쿠news",
-  "short_name": "오타쿠news",
+  "name": "OTAKU NEWS",
+  "short_name": "OTAKU NEWS",
   "description": "서브컬쳐 게임·애니·버튜버 소식 모음",
   "start_url": "./#home",
   "scope": "./",

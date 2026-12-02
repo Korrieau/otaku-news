@@ -270,7 +270,8 @@ def fetch_youtube() -> list[dict]:
 def fetch_gnews() -> list[dict]:
     """Google News search results for goods/collab queries (links decoded later for kept items)."""
     out = []
-    for q, lang in GNEWS:
+    for spec in GNEWS:
+        q, lang, qtype = (spec + ("",))[:3]
         hl, gl, ceid, region = {"ja": ("ja", "JP", "JP:ja", "JP"), "ko": ("ko", "KR", "KR:ko", "KR"),
                                 "zh-CN": ("zh-CN", "CN", "CN:zh-Hans", "CN"), "zh-TW": ("zh-TW", "TW", "TW:zh-Hant", "TW"),
                                 "en": ("en-US", "US", "US:en", "US")}[lang]
@@ -288,7 +289,7 @@ def fetch_gnews() -> list[dict]:
                 title = title[: -len(pubname) - 3]
             out.append({"id": hid("gn" + title), "url": e.get("link", ""), "title": title, "text": "", "image": "",
                         "published": iso(min(pub, NOW)), "src": pubname[:20], "domain": "", "region": region,
-                        "kind": "news", "gn": True})
+                        "kind": "news", "gn": True, "gq": qtype})
         time.sleep(0.8)
     log("gnews ok", len(out))
     return out
@@ -305,12 +306,24 @@ def resolve_gnews(it: dict):
         pass
 
 
-def og_image(url: str) -> str:
+def og_meta(url: str) -> tuple[str, str]:
     try:
         r = HTTP.get(url, timeout=10)
         h = r.text[:300000]
     except Exception:
-        return ""
+        return "", ""
+    desc = ""
+    for pat in (r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)',
+                r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\']',
+                r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']+)'):
+        m = re.search(pat, h, re.I)
+        if m:
+            desc = clean(m.group(1), 400)
+            break
+    return og_image_from(url, h), desc
+
+
+def og_image_from(url: str, h: str) -> str:
     for pat in (r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)',
                 r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
                 r'<meta[^>]+name=["\']twitter:image["\'][^>]+content=["\']([^"\']+)'):
@@ -435,9 +448,10 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     for sl, group in by_lang.items():
         for x in group:
             x["title_orig"] = x["title"] if sl != "ko" else ""
-            x["summary_orig"] = x["text"][:160] if sl != "ko" else ""
+            sm = x["text"] if x.get("_tt") or x.get("_cal") or x.get("_bili") else rules.summarize(x["text"], x["title"], 150 if sl == "ko" else 110)
+            x["summary_orig"] = sm if sl != "ko" else ""
             x["lang"] = sl
-            x["summary"] = x["text"][:160]
+            x["summary"] = sm
         apply_translation(group, cache)
     # keep translation cache small
     if len(cache) > 4000:
@@ -602,7 +616,7 @@ def main():
     b_seen: dict = state.setdefault("bili_seen", {})
     b_new = [g for g in bili if g["title"] and str(g["title"]) not in b_seen and (g["sub"] or rules.mentions_game(g["title"]))]
     b_names = rules.translate([g["title"] for g in b_new], "zh-CN", tcache)
-    b_desc = rules.translate([g["desc"] for g in b_new], "zh-CN", tcache)
+    b_desc = rules.translate([rules.summarize(g["desc"], g["title"], 90) for g in b_new], "zh-CN", tcache)
     for g, nk, dk in zip(b_new, b_names, b_desc):
         name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
         raw.append({"id": hid("bili" + g["title"]), "url": g["url"], "title": f"[빌리빌리 예약 {g['rank']}위] {name}",
@@ -675,11 +689,23 @@ def main():
     for it in gn:  # sequential: decoder is rate limited
         resolve_gnews(it)
     # prefer the article's large og:image over small RSS thumbnails
-    need = [it for it in kept if it["src"] != "TapTap" and "news.google.com" not in it["url"]]
+    need = [it for it in kept if it["src"] not in ("TapTap", "bilibili") and "news.google.com" not in it["url"]]
+    refill = []
     with ThreadPoolExecutor(8) as ex:
-        for it, img in zip(need, ex.map(lambda x: og_image(x["url"]), need)):
+        for it, (img, desc) in zip(need, ex.map(lambda x: og_meta(x["url"]), need)):
             if img:
                 it["image"] = img
+            # empty/too-short summary (Google News, thin RSS) -> article description
+            if desc and len(it.get("summary") or "") < 40:
+                sm = rules.summarize(desc, it.get("title_orig") or it["title"], 150 if it.get("lang", "ko") == "ko" else 110)
+                if sm and sm not in (it.get("title_orig"), it["title"]):
+                    if it.get("lang", "ko") != "ko":
+                        it["summary_orig"] = sm
+                        refill.append(it)
+                    else:
+                        it["summary"] = sm
+    if refill:
+        apply_translation(refill, state.setdefault("tr", {}))
     for d in {it["domain"] for it in kept if it["domain"]} | {"taptap.cn", "youtube.com"}:
         ensure_icon(d)
 
@@ -687,6 +713,13 @@ def main():
     cutoff = iso(NOW - timedelta(days=KEEP_DAYS))
     # once AI is on, drop items that were stored without AI (raw titles)
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff}
+    for x in items.values():  # one-time cleanup of summaries stored before the summarizer
+        if x.get("sv") != 2:
+            if x.get("summary") and x.get("src") not in ("TapTap", "bilibili"):
+                x["summary"] = rules.tidy(x["summary"])
+            if "upd" not in x:
+                x["upd"] = not x.get("goods") and bool(re.search(rules.UPD_RE, (x.get("title_orig") or "") + " " + x["title"], re.I)) and bool(rules.mentions_game((x.get("title_orig") or "") + " " + x["title"]))
+            x["sv"] = 2
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
@@ -694,9 +727,10 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili"):
+        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq"):
             it.pop(k, None)
         it["ai"] = client is not None
+        it["sv"] = 2
         items[it["id"]] = it
     items_list = sorted(items.values(), key=lambda x: x["published"], reverse=True)[:500]
 
@@ -765,7 +799,7 @@ def test_push():
     sub = load_subscription()
     if not sub:
         raise SystemExit("no subscription or VAPID_PRIVATE_KEY")
-    send_push(sub, "오타쿠news 알림 연결 완료", "이제 중요한 소식이 생기면 알려드릴게요")
+    send_push(sub, "OTAKU NEWS 알림 연결 완료", "이제 중요한 소식이 생기면 알려드릴게요")
 
 
 if __name__ == "__main__":

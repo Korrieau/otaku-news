@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>오타쿠news</title>
+<title>OTAKU NEWS</title>
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="오타쿠news">
+<meta name="apple-mobile-web-app-title" content="OTAKU NEWS">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -46,7 +46,7 @@
 </svg>
 
 <header class="hdr">
-  <div class="logo" aria-label="오타쿠news"><span class="ko">오타쿠</span><span class="en">news</span><svg class="star" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
+  <div class="logo" aria-label="OTAKU NEWS"><span class="en">OTAKU NEWS</span><svg class="star" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
   <span class="upd" id="updLabel"></span>
   <button class="icon-btn bell" id="bellBtn" aria-label="중요 소식"><svg viewBox="0 0 40 40" width="26" height="26" style="width:26px;height:26px"><use href="#t-bell"/></svg><span class="bang" hidden>0</span></button>
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
@@ -70,6 +70,10 @@
     <div class="cal"><div class="cal-h"><button id="calPrev" aria-label="이전 달"><svg><use href="#i-left"/></svg></button><b id="calTitle"></b><button id="calNext" aria-label="다음 달"><svg><use href="#i-arrow"/></svg></button></div><div class="grid7" id="calGrid"></div></div>
     <div class="evlist" id="evList"></div>
   </div>
+</section>
+<section class="sheetpage" id="sp-game" aria-label="게임">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b id="gameTitle"></b></div>
+  <div class="sp-body wrap" id="gameBody"></div>
 </section>
 <section class="sheetpage" id="sp-issue" aria-label="이슈">
   <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>이슈</b></div>

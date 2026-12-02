@@ -204,3 +204,16 @@ ANIME_CH = {"Aniplex", "KADOKAWAanime", "TOHO animation", "MAPPA", "ufotable", "
 VTUBER_CH = {"hololive", "스텔라이브", "니지산지 KR", "hololive KR"}
 for _c in YOUTUBE:
     _c["cat"] = "anime" if _c["name"] in ANIME_CH else "vtuber" if _c["name"] in VTUBER_CH else "game"
+
+
+# Per-game update searches (Google News). (query, language, "upd") -> kept when the title names a known game.
+UPDATE_GAMES = [
+    ("원신", "原神"), ("붕괴: 스타레일", "スターレイル"), ("젠레스 존 제로", "ゼンレスゾーンゼロ"), ("명조", "鳴潮"),
+    ("블루 아카이브", "ブルーアーカイブ"), ("승리의 여신 니케", "NIKKE"), ("명일방주", "アークナイツ"), ("엔드필드", "エンドフィールド"),
+    ("우마무스메", "ウマ娘"), ("페이트 그랜드 오더", "FGO"), ("프로젝트 세카이", "プロセカ"), ("학원 아이돌마스터", "学マス"),
+    ("트릭컬", None), ("림버스 컴퍼니", None), ("브라운더스트2", None), ("에픽세븐", None), ("카오스 제로 나이트메어", None),
+    ("헤븐 번즈 레드", "ヘブバン"), ("벽람항로", "アズールレーン"), ("리버스 1999", "リバース1999"), ("소녀전선2", None),
+    ("듀엣 나이트 어비스", None), ("이환", "異環"), ("아주르 프로밀리아", "アズールプロミリア"), ("홀로라이브 드림즈", "ホロライブドリームス"),
+    ("그랑블루 판타지", "グラブル"), ("프린세스 커넥트", "プリコネ"), ("무기미도", None), ("스텔라 소라", "ステラソラ"), ("인피니티 니키", None),
+]
+GNEWS += [(f"{ko} 업데이트", "ko", "upd") for ko, ja in UPDATE_GAMES] + [(f"{ja} アップデート", "ja", "upd") for ko, ja in UPDATE_GAMES if ja]

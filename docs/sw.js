@@ -1,5 +1,5 @@
-/* 오타쿠news service worker: offline shell, fresh data, push */
-const V = "on-v8";
+/* OTAKU NEWS service worker: offline shell, fresh data, push */
+const V = "on-v10";
 const SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -25,8 +25,8 @@ self.addEventListener("fetch", (e) => {
 });
 self.addEventListener("push", (e) => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "오타쿠news", body: e.data && e.data.text() }; }
-  e.waitUntil(self.registration.showNotification(d.title || "오타쿠news", {
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: "OTAKU NEWS", body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || "OTAKU NEWS", {
     body: d.body || "새 소식이 있어요", icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { url: d.url || "./" }, tag: d.tag || undefined,
   }));
 });

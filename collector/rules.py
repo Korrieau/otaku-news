@@ -120,6 +120,7 @@ LABELS = [(r"출시|発売|配信開始|リリース|上线|launch|release", "�
 GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu", "インサイド グッズ"}
 GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
 ANINEW_RE = r"アニメ化|放送決定|放送開始|公開決定|新作アニメ|新連載|連載開始|第1巻|1巻発売|애니화|애니메이션화|신작 애니|신연재|动画化|定档|新番|anime adaptation|new anime"
+GUIDE_RE = r"攻略|ランキング｜|最強|おすすめ|とは｜|まとめ｜|マップナビ|リセマラ|評価|公略|공략|티어|리세마라|추천 캐릭|최강|덱 추천|tier list|guide|best team|攻略站"
 WORK_RE = r"《|『|動畫|動漫|遊戲|手遊|二次元|anime|game|manga|アニメ|ゲーム|漫画|マンガ|애니|게임|만화|VTuber|ホロライブ|にじさんじ"
 FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
 COLLAB_RE = r"聯動|聯名|联名|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
@@ -131,6 +132,8 @@ def is_sub(it: dict) -> bool:
     t = (title + " " + it.get("text", "")).lower()
     if any(b in t for b in BLACK) or re.search(KIDS_RE, title, re.I):
         return False
+    if it.get("gq") == "upd":  # per-game update search: keep when the title names a known (non-anime) game
+        return mentions_game(title) and not re.search(GOODS_RE + "|" + GUIDE_RE, title, re.I)
     if it.get("gn") and re.search(ANINEW_RE, title, re.I):
         return True  # anime adaptation / new series / new manga
     if it.get("gn"):  # Google News goods/collab search: figure/prize words, or goods/collab about a known game
@@ -148,6 +151,61 @@ def is_sub(it: dict) -> bool:
     if it["src"] in SUB_FEEDS or any(h in it.get("feed_url", "") for h in SUB_URL_HINTS):
         return True
     return mentions_game(title + " " + it.get("text", "")[:300])
+
+
+# ---------- summary: clean, sentence-cut extract ----------
+BOILER = [r"The post .*? appeared first on .*$", r"(続きを読む|続きはこちら|全文を読む|Read more|Continue reading|阅读全文|더보기|기사 원문|원문 보기).*$",
+          r"\(c\)\s?.*$", r"©.*$", r"Copyright.*$", r"【画像】|【写真】|\[画像\]|画像はこちら|写真提供.*?[。\s]", r"^\s*(>>|>|■|●|◆|・|-|\*)+\s*",
+          r"\[[^\]]{0,80}\]\s*$", r"関連記事.*$", r"「[^」]{1,20}」\s?(で|に|から)見る", r"「[^」]{1,20}」\s?(으로|로|에서)\s?본다", r"\b\d{6,}\b", r"(「[^」]{1,15}」\s*){2,}", r"^\d{1,2}(時|시)\s",
+          r"(再販)?予約(開始|受付中?)\s?■?", r"(재판매 )?예약 ?(개시|접수)\s?■?", r"^\d{4}(年|년)\s?\d{1,2}(月|월)\s?\d{1,2}(日|일)\s?",
+          r"관련 ?기사.*$", r"▲[^▲]*?\((사진|이미지|자료)\s?(제공|출처)?\s?[:=：][^)]*\)", r"\((사진|이미지|자료)\s?(제공|출처)?\s?[:=：][^)]*\)", r"^\s*\[[^\]]{1,30}\]\s*", r"무단 ?전재.*$", r"ⓒ.*$", r"\S+@\S+\.\S+"]
+SENT_END = re.compile(r"(?<=[。！？!?])\s*|(?<=[.!?])\s+|(?<=다\.)\s*|(?<=요\.)\s*|\s*>>\s*")
+
+
+def summarize(text: str, title: str = "", n: int = 150) -> str:
+    """Pick the first meaningful 1-2 sentences, cut at a sentence end, never mid-word."""
+    s = re.sub(r"\s+", " ", text or "").strip()
+    s = re.sub(r"\s*(>>|■|◆|●)\s*", "。" if re.search(r"[\u3040-\u9fff]", s) else ". ", s).lstrip("。. ")
+    for p in BOILER:
+        s = re.sub(p, " ", s, flags=re.I).strip()
+    s = re.sub(r"\s+", " ", s).strip(" .。")
+    if title:  # drop a leading repeat of the title
+        t = re.sub(r"\s+", " ", title).strip()
+        if t and s.startswith(t):
+            s = s[len(t):].lstrip(" :：-—|")
+    sents = [x.strip(" ・-") for x in SENT_END.split(s) if x and len(x.strip()) > 4]
+    out = ""
+    for x in sents:
+        if re.fullmatch(r"[\W\d\s]+", x) or (title and x in title):
+            continue
+        if not out:
+            out = x
+        elif len(out) + len(x) + 1 <= n:
+            out += (" " if re.search(r"[A-Za-z0-9.]$", out) else "") + x
+        else:
+            break
+        if len(out) >= n * 0.6:
+            break
+    if len(out) > n:
+        cut = out[:n]
+        sp = max(cut.rfind(" "), cut.rfind("、"), cut.rfind("，"), cut.rfind(","))
+        out = (cut[:sp] if sp > n * 0.6 else cut).rstrip(" ,、，") + "…"
+    return out
+
+
+
+def tidy(s: str) -> str:
+    """Clean an already-translated summary: drop captions/boilerplate and a dangling half sentence."""
+    s = summarize(s, "", 160)
+    if len(re.sub(r"[\d\s.,:年月日時시월일년「」『』…]", "", s)) < 12:
+        return ""
+    if not s or s.endswith(("。", ".", "!", "?", "！", "？", "…", "다", "요")):
+        return s
+    ends = [m.end() for m in re.finditer(r"[。！？!?]|(?<=[다요])\.|\.(?=\s)", s)]
+    return s[:ends[-1]] if ends and ends[-1] > len(s) * 0.4 else s.rstrip(" ,、，") + "…"
+
+UPD_RE = (r"アップデート|大型更新|版本更新|新版本|版本前瞻|前瞻特别节目|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|"
+          r"생방송|生放送|特别节目|新章|新シーズン|새 시즌|시즌 ?\d|周年|주년|周年|patch notes|version \d|\bupdate\b|新卡池|卡池|限定|신규 이벤트 스토리|メインストーリー|메인 스토리")
 
 
 def classify(it: dict) -> dict:
@@ -170,7 +228,8 @@ def classify(it: dict) -> dict:
     imp = 3 if re.search(HOT3, t, re.I) else 2 if re.search(HOT2, t, re.I) else 1
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
-    return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab,
+    upd = not goods and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I))) and bool(mentions_game(t) or it.get("gq") == "upd")
+    return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab, "upd": upd,
             "points": [], "game": guess_game(full), "cbt_period": "", "cbt_platform": ""}
 
 

@@ -1,4 +1,4 @@
-/* 오타쿠news app v2 — channel pager */
+/* OTAKU NEWS app v2 — channel pager */
 (function () {
   "use strict";
   const REPO = "Korrieau/otaku-news";
@@ -26,7 +26,7 @@
   const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
   const catOf = (x) => (CAT[x.cat] ? x.cat : "upd");
   const CHANNELS = [
-    ["home", "홈"], ["game", "게임"], ["new", "신작"], ["anime", "애니"], ["manga", "만화"],
+    ["home", "홈"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["anime", "애니"], ["manga", "만화"],
     ["goods", "굿즈"], ["collab", "콜라보"], ["video", "영상"], ["vtuber", "버튜버"],
   ];
   const ANIME_SRC = new Set(["アニメ!アニメ!", "Crunchyroll", "Anime Corner"]);
@@ -37,7 +37,7 @@
   };
 
   let FEED = { items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} };
-  const ST = { gameRg: "all", gameName: "", newSeg: "plan", aniSeg: "week", wday: null, mangaSeg: "rank", goodsMk: "all", colRg: "all", vidCat: "all" };
+  const ST = { gameRg: "all", gameName: "", newSeg: "plan", aniSeg: "rank", gameView: "news", updView: "game", updGame: "", wday: null, mangaSeg: "rank", goodsMk: "all", colRg: "all", vidCat: "all" };
 
   // ---------- helpers ----------
   function ago(iso) {
@@ -108,7 +108,7 @@
     if (picks.length < 3) picks = it.filter((x) => x.image).slice(0, 6);
     const ban = picks.map((x, i) => { const c = catOf(x); return `<button class="bslide${i ? "" : " on"}" data-id="${esc(x.id)}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 360)}<span class="bshade"></span>${ribbon(c)}<span class="btxt"><span class="meta">${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</span><h3>${esc(x.title)}</h3></span></button>`; }).join("");
     const today = kstDate(), dow = (kstNow().getUTCDay() + 6) % 7;
-    const air = (FEED.ranks.anime_week || []).filter((a) => a.weekday === dow).sort((a, b) => a.time.localeCompare(b.time)).slice(0, 4);
+    const aniTop = (FEED.ranks.anime_season || []).slice(0, 3);
     const up = FEED.items.filter((x) => x.event_date && x.event_date >= today && !x.goods && !x.collab).sort((a, b) => a.event_date.localeCompare(b.event_date)).slice(0, 4);
     const games = FEED.items.filter((x) => isGame(x)).slice(0, 4);
     const orc = (FEED.ranks.manga_oricon || []).slice(0, 3);
@@ -118,7 +118,7 @@
       ${ban ? `<div class="banner rise" id="banner"><div class="bslides" id="pickList">${ban}</div><div class="bdots" id="bdots">${picks.map((_, i) => `<button class="${i ? "" : "on"}" data-b="${i}" aria-label="${i + 1}번"></button>`).join("")}</div></div>` : ""}
       ${up.length ? `<div class="sub-h"><b>다가오는 일정</b><button data-goch="new">신작 →</button></div><div class="panelbox hl-strip">${up.map((x) => `<button class="mini" data-id="${esc(x.id)}"><span class="cv has-img" style="background:${GR[catOf(x)]}"><span class="mono">${mono(x)}</span>${img(x.image, 80)}</span><span><b>${esc(x.game || x.title)}</b><small>${esc(x.event_date.slice(5).replace("-", "."))} · ${esc(x.event_label || "일정")}</small></span></button>`).join("")}</div>` : ""}
       ${games.length ? `<div class="sub-h"><b>게임 소식</b><button data-goch="game">게임 →</button></div><div class="panelbox hl-strip">${games.map(mini).join("")}</div>` : ""}
-      ${air.length ? `<div class="sub-h"><b>오늘 방영 애니</b><button data-goch="anime">애니 →</button></div><div class="panelbox">${air.map(slotRow).join("")}</div>` : ""}
+      ${aniTop.length ? `<div class="sub-h"><b>이번 분기 애니 TOP 3</b><button data-goch="anime">애니 →</button></div><div class="rank">${aniTop.map((a) => `<a class="rk-row" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="no">${a.rank}</span><span class="cv has-img">${img(a.image, 60)}</span><span><b>${esc(nm(a))}</b><small>${esc(a.studio)}</small></span></a>`).join("")}</div>` : ""}
       ${orc.length ? `<div class="sub-h"><b>만화 판매 TOP 3</b><button data-goch="manga">만화 →</button></div><div class="rank">${orc.map(oriconRow).join("")}</div>` : ""}
       ${goods.length ? `<div class="sub-h"><b>새 굿즈</b><button data-goch="goods">굿즈 →</button></div><div class="ggrid">${goods.map(gcard).join("")}</div>` : ""}`;
   };
@@ -132,12 +132,76 @@
     const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 14);
     if (ST.gameRg !== "all") arr = arr.filter((x) => x.region === ST.gameRg);
     if (ST.gameName) arr = arr.filter((x) => x.game === ST.gameName);
+    if (ST.gameView === "bygame") {
+      const games = gameIndex();
+      return `<div class="ph"><h2>GAME<small>게임별 주요 소식</small></h2><span class="count">${games.length}개</span></div>${seg("gameView", [["news", "전체 소식"], ["bygame", "게임별"]], ST.gameView)}
+        <div class="gtiles">${games.map((g) => `<button class="gtile" data-game="${esc(g.name)}"><span class="gt-bg has-img">${img(g.image, 120)}</span><span class="gt-in"><b>${esc(g.name)}</b><small>소식 ${g.n}${g.upd ? ` · 업데이트 ${g.upd}` : ""}</small><em>${esc(g.latest)}</em></span>${g.hot ? '<span class="hot">!</span>' : ""}</button>`).join("")}</div>`;
+    }
     return `<div class="ph"><h2>GAME<small>서브컬쳐 게임 소식</small></h2><span class="count">${arr.length}건</span></div>
+      ${seg("gameView", [["news", "전체 소식"], ["bygame", "게임별"]], ST.gameView)}
       ${seg("gameRg", [["all", "전체"], ["KR", "한국"], ["CN", "중국"], ["JP", "일본"], ["GL", "글로벌"]], ST.gameRg)}
       ${top.length ? chips("gameName", [["", "모든 게임"], ...top.map(([g, n]) => [g, `${g} ${n}`])], ST.gameName) : ""}
       ${list(arr, card, 80)}`;
   };
 
+  const UPD_RX = /アップデート|大型更新|版本更新|新版本|前瞻|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|생방송|生放送|特别节目|新章|周年|주년|새 시즌|update|卡池/i;
+  const isUpd = (x) => isGame(x) && x.game && !/^\[/.test(x.game) && (x.upd || (x.upd == null && UPD_RX.test((x.title_orig || "") + " " + x.title)));
+  function updRow(x) {
+    return `<button class="u-row" data-id="${esc(x.id)}"><span class="u-th has-img">${img(x.image, 90)}</span><span class="u-tx"><b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
+  }
+  PAGES.update = () => {
+    const all = FEED.items.filter(isUpd);
+    const byG = {};
+    all.forEach((x) => (byG[x.game] = byG[x.game] || []).push(x));
+    const games = Object.entries(byG).sort((a, b) => (b[1][0].published > a[1][0].published ? 1 : -1));
+    const head = `<div class="ph"><h2>UPDATE<small>게임별 업데이트 · 픽업 · 생방송</small></h2><span class="count">${all.length}건</span></div>
+      ${seg("updView", [["game", "게임별"], ["latest", "최신순"]], ST.updView)}`;
+    if (!all.length) return head + empty("업데이트 소식이 아직 없어요", "다음 수집 때 채워집니다");
+    if (ST.updView === "latest") {
+      const arr = ST.updGame ? byG[ST.updGame] || [] : all;
+      return head + chips("updGame", [["", "전체"], ...games.map(([g, a]) => [g, `${g} ${a.length}`])], ST.updGame) + `<div class="u-list">${arr.slice(0, 80).map(updRow).join("")}</div>`;
+    }
+    return head + games.map(([g, a]) => {
+      const cover = (a.find((x) => x.image) || {}).image;
+      return `<section class="u-game"><button class="u-gh" data-game="${esc(g)}"><span class="u-gi has-img">${img(cover, 60)}</span><b>${esc(g)}</b><small>${a.length}건 · ${ago(a[0].published)}</small><span class="u-more">전체 →</span></button>
+        <div class="u-list">${a.slice(0, 3).map(updRow).join("")}</div></section>`;
+    }).join("");
+  };
+  const baseCh = (n) => String(n || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+  function gameItems(name) { return FEED.items.filter((x) => x.game === name); }
+  function gameIndex() {
+    const m = {};
+    for (const x of FEED.items) {
+      if (!x.game || ANIME_IPS.has(x.game) || /^\[/.test(x.game)) continue;
+      const g = (m[x.game] = m[x.game] || { name: x.game, n: 0, upd: 0, hot: 0, image: "", latest: "", t: "" });
+      g.n++; if (isUpd(x)) g.upd++; if (x.importance >= 3) g.hot++;
+      if (!g.image && x.image && !x.goods) g.image = x.image;
+      if (x.published > g.t && !x.goods) { g.t = x.published; g.latest = x.title; }
+    }
+    return Object.values(m).sort((a, b) => b.upd * 2 + b.n - (a.upd * 2 + a.n));
+  }
+  function gameVideos(name) {
+    const b = baseCh(name);
+    return FEED.videos.map((v, i) => [v, i]).filter(([v]) => { const c = baseCh(v.ch); return c && (c === b || b.startsWith(c) || c.startsWith(b)); });
+  }
+  function openGame(name) {
+    const arr = gameItems(name), today = kstDate();
+    const upd = arr.filter(isUpd);
+    upd.sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1));
+    const ev = arr.filter((x) => x.event_date && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const vids = gameVideos(name).slice(0, 4);
+    const gc = arr.filter((x) => x.goods || x.collab);
+    const cover = (arr.find((x) => x.image && !x.goods) || {}).image;
+    $("#gameTitle").textContent = name;
+    $("#gameBody").innerHTML = `${cover ? `<div class="g-cover has-img">${img(cover, 200)}<span class="g-name">${esc(name)}</span></div>` : ""}
+      ${ev.length ? `<div class="sub-h"><b>다가오는 일정</b></div><div class="tl">${ev.map((x) => `<div class="tl-day">${dayLabel(x.event_date, today)}</div>` + tlRow(x)).join("")}</div>` : ""}
+      <div class="sub-h"><b>주요 업데이트</b><small>${upd.length}건</small></div>${upd.length ? `<div class="list">${upd.slice(0, 15).map(card).join("")}</div>` : empty("업데이트 소식이 아직 없어요", "")}
+      ${vids.length ? `<div class="sub-h"><b>공식 영상</b></div><div class="vfeed">${vids.map(([v, i]) => vcard(v, i)).join("")}</div>` : ""}
+      ${gc.length ? `<div class="sub-h"><b>굿즈 · 콜라보</b></div><div class="ggrid">${gc.slice(0, 6).map(gcard).join("")}</div>` : ""}
+      <div class="sub-h"><b>전체 소식</b><small>${arr.length}건</small></div>${list(arr, card, 40)}`;
+    closeMenu(); $$(".sheetpage.on").forEach((s) => s.classList.remove("on"));
+    $("#sp-game").classList.add("on"); $("#sp-game .sp-body").scrollTop = 0;
+  }
   function kindOf(x) { const l = (x.event_label || "") + " " + x.title; return /출시|정식|launch/i.test(l) ? ["출시", "k-launch"] : /테스트|CBT|베타/i.test(l) || x.cbt ? ["테스트", "k-test"] : /사전|예약/.test(l) ? ["사전등록", "k-pre"] : /업데이트/.test(l) ? ["업데이트", "k-upd"] : ["일정", "k-etc"]; }
   const WD = ["일", "월", "화", "수", "목", "금", "토"];
   function dayLabel(d, today) { const t = new Date(d + "T00:00:00+09:00"); const diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5); return `${d.slice(5).replace("-", ".")} (${WD[new Date(d + "T12:00:00Z").getUTCDay()]})<small>${diff === 0 ? "오늘" : diff > 0 ? `D-${diff}` : ""}</small>`; }
@@ -206,7 +270,7 @@
     } else {
       body = list(FEED.items.filter((x) => (ANIME_SRC.has(x.src) || (x.cat === "ani" && RX.anime.test((x.title_orig || "") + x.title))) && !RX.manga.test(x.title_orig || "")), card, 60);
     }
-    return `<div class="ph"><h2>ANIME<small>방영표 · 순위 · 신작</small></h2></div>${seg("aniSeg", [["week", "방영표"], ["rank", "인기 순위"], ["new", "신작"], ["news", "소식"]], ST.aniSeg)}${body}`;
+    return `<div class="ph"><h2>ANIME<small>인기 순위 · 신작 · 소식</small></h2></div>${seg("aniSeg", [["rank", "인기 순위"], ["new", "신작"], ["news", "소식"]], ST.aniSeg)}${body}`;
   };
 
   function oriconRow(m) {
@@ -308,6 +372,7 @@
     const sg = t.closest(".segs button"); if (sg) { const id = sg.parentElement.dataset.seg; ST[id] = sg.dataset.v; rerenderOwner(sg); return; }
     const cp = t.closest(".chips button"); if (cp) { const id = cp.parentElement.dataset.chip; ST[id] = cp.dataset.v; rerenderOwner(cp); return; }
     const wk = t.closest("[data-wk] button"); if (wk) { ST.wday = +wk.dataset.v; rerenderOwner(wk); return; }
+    const gt = t.closest("[data-game]"); if (gt) { openGame(gt.dataset.game); return; }
     const bd = t.closest("[data-b]"); if (bd) { showSlide(+bd.dataset.b); restartBanner(); return; }
     const c = t.closest("[data-id]"); if (c && c.dataset.id) { const x = FEED.items.find((i) => i.id === c.dataset.id); if (x) openNews(x); return; }
     const v = t.closest("[data-v]"); if (v && v.classList.contains("vf")) { openVid(FEED.videos[+v.dataset.v]); return; }
