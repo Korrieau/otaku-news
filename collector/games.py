@@ -126,3 +126,32 @@ COMPANIES = ['鹰角网络', 'Hypergryph', '米哈游', 'miHoYo', 'HoYoverse', '
 
 # English titles from Wikipedia "List of gacha games" (keyword only)
 WIKI_EN = ['A3!', 'Action Taimanin', 'Alchemy Stars', 'Another Eden', 'Arknights', 'Arknights: Endfield', 'Artery Gear: Fusion', 'Azur Lane', 'BanG Dream! Girls Band Party!', 'Bleach: Brave Souls', 'Blue Archive', 'Blue Protocol: Star Resonance', 'Brave Frontier', 'Chaos Zero Nightmare', 'D4DJ Groovy Mix', 'DanMachi: Memoria Freese', 'Disney Twisted-Wonderland', 'Dragalia Lost', 'Dragon Ball Z: Dokkan Battle', 'Duet Night Abyss', 'Ensemble Stars!! Music', 'Epic Seven', 'Fate/Grand Order', 'Final Fantasy Brave Exvius', 'Final Fantasy VII: Ever Crisis', 'Gakuen Idolmaster', 'Genshin Impact', "Girls' Frontline", "Girls' Frontline 2: Exilium", "Girls' Frontline: Neural Cloud", 'Goddess of Victory: Nikke', 'Granblue Fantasy', 'Heaven Burns Red', 'Hatsune Miku: Colorful Stage!', 'Hololive Dreams', 'Honkai Impact 3rd', 'Honkai: Star Rail', 'Identity V', 'Infinity Nikki', 'Kingdom Hearts χ', 'KonoSuba: Fantastic Days', 'Langrisser Mobile', 'Limbus Company', 'Love and Deepspace', 'Love Live! School Idol Festival', 'Magia Exedra', 'Magia Record', 'Naruto Shippuden: Ultimate Ninja Blazing', 'Neverness to Everness', 'Nier Reincarnation', 'Ni no Kuni: Cross Worlds', 'Onmyōji', 'Octopath Traveler: Champions of the Continent', 'One Piece Bounty Rush', 'One Piece Treasure Cruise', 'Path To Nowhere', 'Persona 5: The Phantom X', 'IDOLA: Phantasy Star Saga', 'Pokémon Masters EX', 'Princess Connect! Re:Dive', 'Punishing: Gray Raven', 'Reverse: 1999', 'Schoolgirl Strikers 2/Twinkle Melodies', 'SD Gundam Capsule Fighter Online', 'Seven Knights', 'Seven Knights 2', 'Shin Megami Tensei: Liberation Dx2', 'Shoujo Kageki Revue Starlight -Re LIVE-', 'SINoALICE', 'Solo Leveling: ARISE', 'Stella Sora', 'Sword Art Online: Integral Factor', 'Tears of Themis', 'The Seven Deadly Sins: Grand Cross', 'Tokyo 7th Sisters', 'Tokyo Afterschool Summoners', 'Touhou LostWord', 'Touken Ranbu: Online', 'Tower of Fantasy', 'The Alchemist Code', 'Trickcal: Chibi Go', 'Uma Musume: Pretty Derby', 'Uta no Prince-sama Shining Live', 'War of the Visions: Final Fantasy Brave Exvius', 'White Cat Project', 'Wuthering Waves', 'Zenless Zone Zero']
+
+# Traditional Chinese (Taiwan) titles for major games
+GAMES_TW = [
+    ["블루 아카이브", "蔚藍檔案"], ["붕괴: 스타레일", "崩壞：星穹鐵道"], ["젠레스 존 제로", "絕區零"], ["승리의 여신: 니케", "勝利女神：妮姬"],
+    ["우마무스메", "賽馬娘"], ["프로젝트 세카이", "世界計畫"], ["벽람항로", "碧藍航線"], ["소녀전선", "少女前線"], ["명일방주", "明日方舟"],
+    ["페이트 그랜드 오더", "命運-冠位指定"], ["학원 아이돌마스터", "學園偶像大師"], ["프린세스 커넥트", "超異域公主連結"], ["붕괴3rd", "崩壞3rd"],
+    ["원신", "原神"], ["명조", "鳴潮"], ["트릭컬 리바이브", "Trickcal"], ["에픽세븐", "第七史詩"], ["리버스: 1999", "重返未來：1999"],
+]
+GAMES += GAMES_TW
+
+# Major anime / manga IPs (for collab, goods and anime news)
+ANIME_IPS = [
+    ["진격의 거인", "進撃の巨人", "進擊的巨人", "进击的巨人", "Attack on Titan"], ["귀멸의 칼날", "鬼滅の刃", "鬼滅之刃", "鬼灭之刃", "Demon Slayer"],
+    ["주술회전", "呪術廻戦", "咒術迴戰", "咒术回战", "Jujutsu Kaisen"], ["체인소 맨", "チェンソーマン", "鏈鋸人", "Chainsaw Man"],
+    ["원피스", "ONE PIECE", "航海王", "海贼王"], ["나루토", "NARUTO", "火影忍者"], ["드래곤볼", "ドラゴンボール", "七龍珠", "Dragon Ball"],
+    ["죠죠의 기묘한 모험", "ジョジョ", "JOJO的奇妙冒險", "JoJo's Bizarre Adventure", "JOJO"], ["원펀맨", "ワンパンマン", "一拳超人", "One-Punch Man"],
+    ["스파이 패밀리", "SPY×FAMILY", "間諜家家酒", "Spy x Family"], ["장송의 프리렌", "葬送のフリーレン", "葬送的芙莉蓮", "Frieren"],
+    ["최애의 아이", "推しの子", "我推的孩子", "Oshi no Ko"], ["블루 록", "ブルーロック", "藍色監獄", "Blue Lock"],
+    ["약사의 혼잣말", "薬屋のひとりごと", "藥師少女的獨語", "The Apothecary Diaries"], ["하이큐", "ハイキュー", "排球少年", "Haikyu"],
+    ["하츠네 미쿠", "初音ミク", "初音未來", "Hatsune Miku"], ["에반게리온", "エヴァンゲリオン", "エヴァ", "福音戰士", "Evangelion"],
+    ["건담", "ガンダム", "鋼彈", "高达", "Gundam"], ["세일러 문", "セーラームーン", "美少女戰士", "Sailor Moon"], ["명탐정 코난", "名探偵コナン", "名偵探柯南", "Detective Conan"],
+    ["마법소녀 마도카 마기카", "まどか☆マギカ", "魔法少女小圓", "Madoka"], ["Re:제로", "リゼロ", "Re:從零開始", "Re:Zero"],
+    ["전생했더니 슬라임이었던 건에 대하여", "転生したらスライムだった件", "轉生史萊姆", "Slime"], ["소드 아트 온라인", "ソードアート・オンライン", "刀劍神域", "Sword Art Online"],
+    ["봇치 더 록", "ぼっち・ざ・ろっく", "孤獨搖滾", "Bocchi the Rock"], ["나의 히어로 아카데미아", "僕のヒーローアカデミア", "我的英雄學院", "My Hero Academia"],
+    ["은혼", "銀魂", "Gintama"], ["동방 프로젝트", "東方Project", "東方", "Touhou"], ["포켓몬", "ポケモン", "寶可夢", "Pokémon"],
+    ["그 비스크 돌은 사랑을 한다", "着せ恋", "その着せ替え人形は恋をする", "My Dress-Up Darling"], ["가면라이더", "仮面ライダー"], ["울트라맨", "ウルトラマン"],
+    ["단다단", "ダンダダン", "膽大黨", "Dandadan"], ["카구야 님은 고백받고 싶어", "かぐや様", "Kaguya-sama"], ["봇치", "ぼっち"],
+]
+GAMES += ANIME_IPS

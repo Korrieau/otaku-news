@@ -115,9 +115,10 @@ LABELS = [(r"출시|発売|配信開始|リリース|上线|launch|release", "�
 
 GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu", "インサイド グッズ"}
 GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
+WORK_RE = r"《|『|「|“|動畫|動漫|遊戲|手遊|二次元|anime|game|manga|アニメ|ゲーム|漫画|マンガ|애니|게임|만화|VTuber|ホロライブ|にじさんじ"
 FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
-COLLAB_RE = r"聯動|聯名|联名|合作|합작|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
-KIDS_RE = r"スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
+COLLAB_RE = r"聯動|聯名|联名|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
+KIDS_RE = r"信用卡|クレジットカード|신용카드|スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
 
 
 def is_sub(it: dict) -> bool:
@@ -128,6 +129,8 @@ def is_sub(it: dict) -> bool:
     if it.get("gn"):  # Google News goods/collab search: figure/prize words, or goods/collab about a known game
         if re.search(FIG_RE, title, re.I):
             return True
+        if re.search(COLLAB_RE, title, re.I) and re.search(WORK_RE, title, re.I):
+            return True  # collab with an anime/game work (any IP)
         return bool(re.search(GOODS_RE + "|" + COLLAB_RE, title, re.I)) and mentions_game(title)
     if it["src"] in GOODS_FEEDS:
         return bool(re.search(GOODS_RE, title, re.I)) or mentions_game(title)
@@ -212,6 +215,42 @@ def _gtx(lines: list[str], sl: str) -> list[str] | None:
     return out if len(out) == len(lines) else None
 
 
+_CLAUDE_STATE = {"ok": None, "fails": 0}
+CLAUDE_SYS = ("너는 서브컬쳐 게임·애니 뉴스 번역가다. 입력은 JSON 문자열 배열이다. 각 항목을 자연스러운 한국어 기사 제목/문장으로 번역한다. "
+              "게임·캐릭터·작품·회사 이름은 한국에서 쓰는 정식 명칭을 쓰고(예: ウマ娘=우마무스메, 原神=원신, 学マス=학원 아이돌마스터, 着せ恋=그 비스크 돌은 사랑을 한다), "
+              "모르면 원문 발음대로 음역한다. 인명은 음역한다. 이미 한국어인 부분은 그대로 둔다. 의역은 하되 사실을 바꾸지 않는다. "
+              "출력은 입력과 같은 개수·순서의 JSON 문자열 배열 하나만. 다른 말, 코드블록 금지.")
+
+
+def _claude_ready() -> bool:
+    import os
+    import shutil
+    if _CLAUDE_STATE["ok"] is None:
+        _CLAUDE_STATE["ok"] = bool(os.environ.get("CLAUDE_CODE_OAUTH_TOKEN")) and bool(shutil.which("claude"))
+    return _CLAUDE_STATE["ok"] and _CLAUDE_STATE["fails"] < 3
+
+
+def _claude_tr(lines: list[str]) -> list[str] | None:
+    """Translate with Claude Haiku through the Claude Code CLI (subscription token). None on failure."""
+    import json as _json
+    import subprocess
+    cmd = ["claude", "-p", _json.dumps(lines, ensure_ascii=False), "--model", "haiku", "--output-format", "json",
+           "--system-prompt", CLAUDE_SYS, "--max-turns", "1"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=240)
+        res = _json.loads(r.stdout)
+        text = res.get("result", "") if isinstance(res, dict) else ""
+        text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
+            return out
+        print("claude translate: size mismatch", len(out) if isinstance(out, list) else type(out))
+    except Exception as ex:
+        print("claude translate failed:", type(ex).__name__, (r.stderr[:200] if "r" in locals() else ""))
+    _CLAUDE_STATE["fails"] += 1
+    return None
+
+
 def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
     """Translate to Korean, keeping order. Uses and fills `cache` (src text -> ko).
     Texts that could not be translated come back unchanged and are not cached (retried next run)."""
@@ -225,17 +264,23 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
     chunks, cur, size = [], [], 0
     for t in todo:
         n = len(t) + 1
-        if cur and size + n > 4500:
+        if cur and (size + n > 4500 or len(cur) >= 40):
             chunks.append(cur)
             cur, size = [], 0
         cur.append(t)
         size += n
     if cur:
         chunks.append(cur)
+    use_claude = _claude_ready()
     for k, chunk in enumerate(chunks):
-        if k:
+        if k and not use_claude:
             time.sleep(1.2)
         src = [_apply_glossary(t.replace("\n", " ")) for t in chunk]
+        out = _claude_tr(src) if use_claude else None
+        if out is not None:
+            for t, o in zip(chunk, out):
+                cache[t] = o.strip()
+            continue
         out = _gtx(src, sl)
         if out is None:
             time.sleep(4)
