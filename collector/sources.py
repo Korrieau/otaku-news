@@ -124,11 +124,24 @@ YOUTUBE = [
     {"name": "인피니티 니키", "id": "UCb9j4NrCfwOZucU0VQunegA"},
     {"name": "에테르 게이저", "id": "UCOQQOafLaOY8TENJApgMKgw"},
     {"name": "러브 앤 딥스페이스", "id": "UCSYnLE11DE8q5Q9eqbG5eTw"},
-    {"name": "Path to Nowhere", "id": "UCvYsNXlwS6ZTkG0BzCGNjFQ"},
+    {"name": "무기미도", "id": "UCtJIA9gv6Jw5l6ObmMNJAww"},
+    {"name": "무기미도 (글로벌)", "id": "UCvYsNXlwS6ZTkG0BzCGNjFQ"},
     {"name": "학원 아이돌마스터", "id": "UC2dXx-3RXeeP8hA5AGt8vuw"},
     {"name": "아이돌마스터", "id": "UCe3uJZIjfYwNNR0S6W3GvEA"},
     {"name": "뱅드림", "id": "UCN-bFIdJM0gQlgX7h6LKcZA"},
     {"name": "러브라이브! 하스노소라", "id": "UCxUgvwrVfqVpyak4cuKcevQ"},
+    # New / upcoming
+    {"name": "몬길: STAR DIVE", "id": "UCrn3H0BHw8GfkS1rSxB6VxA"},
+    {"name": "몬길: STAR DIVE (글로벌)", "id": "UCsnkSQS7hdq8YNw1JFtpB6Q"},
+    {"name": "미래시: 보이지 않는 미래", "id": "UCmtdlGhnYxhlWha33eU77vA"},
+    {"name": "어비스디아 (링게임즈)", "id": "UCm-8Qc4YStTVfHhz_oLjEQA"},
+    {"name": "어비스디아 (일본)", "id": "UCrw9x4ZeauCA6dyl2Sk1K1g"},
+    {"name": "펄인블루 (일본)", "id": "UCb6mJcC7xh5ovM9Hjri_MWA"},
+    {"name": "일곱 개의 대죄: 오리진", "id": "UCWVxnmAekZ2xQeO8jaE3F6A"},
+    {"name": "망각전야 (Morimens)", "id": "UCmypF8gN8kHYBcbziVEQRcg"},
+    {"name": "적조: 제로 에라", "id": "UCd9pCUFYwxWDVFIfWJbM6-Q"},
+    {"name": "아주르 프로밀리아 (중화권)", "id": "UClvx9tI9765ChDFcpB4eIYA"},
+    {"name": "교착전선", "id": "UCJiKNJla46FN6z59A0JPtug"},
     # Anime
     {"name": "Aniplex", "id": "UC14QT5j2nQI8lKBCGtrrBQA"},
     {"name": "KADOKAWAanime", "id": "UCY5fcqgSrQItPAX_Z5Frmwg"},
@@ -136,4 +149,11 @@ YOUTUBE = [
     {"name": "hololive", "id": "UCJFZiqLMntJufDCHc6bQixg"},
     {"name": "스텔라이브", "id": "UC2b4WRE5BZ6SIUWBeJU8rwg"},
     {"name": "니지산지 KR", "id": "UCStzBFfjwFYb0qSYHnzFZvw"},
+]
+
+# Subculture games without an official channel yet (used to keep their news).
+WATCH_GAMES = [
+    "파레이돌리아", "프로젝트 RX", "프로젝트 C", "프로젝트 스피릿", "펄인블루", "몬길", "미래시", "어비스디아",
+    "일곱 개의 대죄", "실버 팰리스", "망각전야", "쁘띠 플래닛", "아주르 프로밀리아", "이환", "아난타", "넥서스 아니마",
+    "블루코버넌트", "엔드필드", "스텔라 소라", "트릭컬", "스노우브레이크", "레조넌스",
 ]

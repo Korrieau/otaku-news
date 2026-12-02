@@ -208,6 +208,9 @@
     $("#popMedia").innerHTML = x.image ? `<div class="popimg">${img(x.image)}</div>` : "";
     $("#popIcon").setAttribute("href", "#t-news");
     $("#popLink").href = x.url; $("#popLink").innerHTML = '<svg><use href="#i-check"/></svg>원문 보기';
+    $("#popOrig").textContent = x.title_orig ? "원문: " + x.title_orig : ""; $("#popOrig").hidden = !x.title_orig;
+    const ask = `다음 기사를 한국어로 읽기 쉽게 요약해줘. 핵심 3줄, 날짜·보상·플랫폼 같은 구체 정보, 서브컬쳐 팬 입장에서 중요한 점 순서로.\n제목: ${x.title_orig || x.title}\n링크: ${x.url}`;
+    $("#popClaude").href = "https://claude.ai/new?q=" + encodeURIComponent(ask); $("#popClaude").hidden = false;
     pop.classList.add("on");
   }
   function openVid(v) {
@@ -216,6 +219,7 @@
     $("#popRegion").textContent = "YouTube";
     $("#popMedia").innerHTML = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?playsinline=1&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
     $("#popSum").textContent = ""; $("#popPts").innerHTML = ""; $("#popPtsLbl").hidden = true;
+    $("#popOrig").hidden = true; $("#popClaude").hidden = true;
     $("#popMeta").innerHTML = `${ico("youtube.com")}${esc(v.ch)}`;
     $("#popIcon").setAttribute("href", "#t-video");
     $("#popLink").href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;

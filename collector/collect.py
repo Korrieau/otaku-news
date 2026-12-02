@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
+import rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -115,7 +116,7 @@ def fetch_feed(src: dict) -> list[dict]:
         out.append({
             "id": hid(link), "url": link, "title": clean(e.get("title", ""), 200), "text": clean(body),
             "image": img_from_entry(e), "published": iso(min(pub, NOW)), "src": src["name"],
-            "domain": src["domain"], "region": src["region"], "kind": src.get("kind", "news"),
+            "domain": src["domain"], "region": src["region"], "kind": src.get("kind", "news"), "feed_url": src["url"],
         })
     log("feed ok", src["name"], len(out))
     return out
@@ -226,7 +227,7 @@ def fetch_youtube() -> list[dict]:
             vids.extend(r)
     vids.sort(key=lambda v: v["published"], reverse=True)
     log("youtube ok", len(vids))
-    return vids[:100]
+    return vids[:120]
 
 
 def og_image(url: str) -> str:
@@ -320,17 +321,49 @@ def ai_batch(client, batch: list[dict], today: str) -> list[ItemOut] | None:
     return resp.parsed_output.items
 
 
-def heuristic(batch: list[dict]) -> list[ItemOut]:
-    out = []
-    for n, it in enumerate(batch):
-        t = it["title"]
-        cat = "new" if re.search(r"신작|사전|예약|출시|CBT|테스트|新作|事前|リリース|beta|launch", t, re.I) else \
-              "ani" if re.search(r"애니|アニメ|VTuber|버튜버|ホロライブ|anime", t, re.I) else \
-              "evt" if re.search(r"콜라보|コラボ|굿즈|グッズ|행사|イベント", t) else "upd"
-        out.append(ItemOut(i=n, keep=True, cat=cat, importance=1, title_ko=t, summary_ko=it["text"][:120],
-                           points=[], game="", event_date="", event_label="", cbt="테스트" in t or "CBT" in t,
-                           cbt_period="", cbt_platform=""))
-    return out
+def apply_translation(items: list[dict], cache: dict):
+    """Fill Korean title/summary from title_orig/summary_orig; mark items still waiting for translation."""
+    by_lang: dict[str, list[dict]] = {}
+    for x in items:
+        if x.get("title_orig") and x.get("lang", "ko") != "ko":
+            by_lang.setdefault(x["lang"], []).append(x)
+    for sl, group in by_lang.items():
+        texts = [x["title_orig"] for x in group] + [x.get("summary_orig", "") for x in group]
+        rules.translate(texts, sl, cache)
+        for x in group:
+            x["title"] = cache.get(x["title_orig"], x["title_orig"])
+            if x.get("summary_orig"):
+                x["summary"] = cache.get(x["summary_orig"], x["summary_orig"])
+            x["tr_pending"] = x["title_orig"] not in cache
+
+
+def rule_pass(new: list[dict], state: dict) -> list[dict]:
+    """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
+    kept = []
+    for it in new:
+        if not rules.is_sub(it):
+            continue
+        it.update(rules.classify(it))
+        if it.get("_tt"):
+            it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1]})
+        kept.append(it)
+    cache = state.setdefault("tr", {})
+    by_lang: dict[str, list[dict]] = {}
+    for it in kept:
+        by_lang.setdefault("ko" if it.get("_ko") else rules.LANG.get(it["region"], "en"), []).append(it)
+    for sl, group in by_lang.items():
+        for x in group:
+            x["title_orig"] = x["title"] if sl != "ko" else ""
+            x["summary_orig"] = x["text"][:160] if sl != "ko" else ""
+            x["lang"] = sl
+            x["summary"] = x["text"][:160]
+        apply_translation(group, cache)
+    # keep translation cache small
+    if len(cache) > 4000:
+        for k in list(cache)[: len(cache) - 3000]:
+            cache.pop(k, None)
+    log("rules kept", len(kept), "of", len(new))
+    return kept
 
 
 BRIEF_SYSTEM = "너는 서브컬쳐 게임 소식 편집자다. 주어진 오늘의 주요 소식에서 가장 중요한 3개를 골라 각 한 줄(35자 이내) 한국어 요약으로 답한다. 줄마다 '- '로 시작한다. 다른 말은 하지 않는다."
@@ -442,17 +475,20 @@ def main():
     tap = fetch_taptap()
     videos = fetch_youtube()
 
-    # TapTap games become news items the first time they enter a ranking
+    # TapTap: a game becomes a news item the first time it enters the reserve/new ranking
     tt_seen: dict = state.setdefault("taptap_seen", {})
-    for g in tap:
-        key = str(g["app_id"])
-        if key in tt_seen:
-            continue
-        lists = ", ".join({"reserve": "예약 순위", "new": "신작 순위", "hot": "인기 순위"}[k] + f" {v}위" for k, v in g["ranks"].items())
-        raw.append({"id": hid(g["url"]), "url": g["url"], "title": f"TapTap {lists} 진입: {g['title']}",
-                    "text": f"{g['rec']} 태그: {', '.join(g['tags'])}. 예약자 {g['reserve']:,}명.",
+    tcache = state.setdefault("tr", {})
+    fresh_tt = [g for g in tap if str(g["app_id"]) not in tt_seen and ({"reserve", "new"} & set(g["ranks"]))]
+    names_ko = rules.translate([g["title"] for g in fresh_tt], "zh-CN", tcache)
+    recs_ko = rules.translate([g["rec"] for g in fresh_tt], "zh-CN", tcache)
+    for g, nk, rk in zip(fresh_tt, names_ko, recs_ko):
+        name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
+        ranks = " · ".join({"reserve": "예약", "new": "신작", "hot": "인기"}[k] + f" {v}위" for k, v in g["ranks"].items())
+        raw.append({"id": hid(g["url"]), "url": g["url"], "title": f"[TapTap {ranks}] {name}",
+                    "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {', '.join(g['tags'])}",
                     "image": g["banner"] or g["icon"], "published": iso(NOW), "src": "TapTap",
-                    "domain": "taptap.cn", "region": "CN", "kind": "news", "_tt": key})
+                    "domain": "taptap.cn", "region": "CN", "kind": "news", "_tt": str(g["app_id"]), "_ko": True,
+                    "_rank": min(g["ranks"].values())})
 
     # 2) new items only
     by_id = {}
@@ -472,28 +508,29 @@ def main():
         client = anthropic.Anthropic()
     today = datetime.now(KST).strftime("%Y-%m-%d")
     kept: list[dict] = []
-    done_ids: list[str] = []
-    for s in range(0, len(new), 30):
-        batch = new[s:s + 30]
-        res = heuristic(batch) if client is None else ai_batch(client, batch, today)
-        if res is None:
-            continue  # not marked seen -> retried next run
-        for r in res:
-            if not 0 <= r.i < len(batch):
-                continue
-            it = batch[r.i]
-            done_ids.append(it["id"])
-            if not r.keep:
-                continue
-            it.update({"cat": r.cat, "importance": max(0, min(3, r.importance)), "title": r.title_ko or it["title"],
-                       "summary": r.summary_ko, "points": r.points[:3], "game": r.game,
-                       "event_date": r.event_date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", r.event_date or "") else "",
-                       "event_label": r.event_label, "cbt": r.cbt, "cbt_period": r.cbt_period, "cbt_platform": r.cbt_platform})
-            kept.append(it)
-        # mark all items in the answered batch as seen (even ones the model skipped)
-        for it in batch:
-            done_ids.append(it["id"])
-    if client is not None:  # without AI, keep items re-processable once the API key is added
+    if client is None:
+        kept = rule_pass(new, state)
+        for it in new:
+            seen[it["id"]] = iso(NOW)
+    else:
+        done_ids: list[str] = []
+        for s in range(0, len(new), 30):
+            batch = new[s:s + 30]
+            res = ai_batch(client, batch, today)
+            if res is None:
+                continue  # not marked seen -> retried next run
+            for r in res:
+                if not 0 <= r.i < len(batch):
+                    continue
+                it = batch[r.i]
+                if not r.keep:
+                    continue
+                it.update({"cat": r.cat, "importance": max(0, min(3, r.importance)), "title_orig": it["title"],
+                           "title": r.title_ko or it["title"], "summary": r.summary_ko, "points": r.points[:3], "game": r.game,
+                           "event_date": r.event_date if re.fullmatch(r"\d{4}-\d{2}-\d{2}", r.event_date or "") else "",
+                           "event_label": r.event_label, "cbt": r.cbt, "cbt_period": r.cbt_period, "cbt_platform": r.cbt_platform})
+                kept.append(it)
+            done_ids += [it["id"] for it in batch]
         for i in set(done_ids):
             seen[i] = iso(NOW)
     for it in new:
@@ -512,19 +549,26 @@ def main():
     # 5) merge + prune
     cutoff = iso(NOW - timedelta(days=KEEP_DAYS))
     # once AI is on, drop items that were stored without AI (raw titles)
-    items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff and (client is None or x.get("ai"))}
+    items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff}
+    pending = [x for x in items.values() if x.get("tr_pending")][:150]
+    if pending:
+        apply_translation(pending, state.setdefault("tr", {}))
+        log("retranslated", sum(1 for x in pending if not x.get("tr_pending")), "of", len(pending))
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
+        for k in ("feed_url", "_ko", "_rank"):
+            it.pop(k, None)
         it["ai"] = client is not None
         items[it["id"]] = it
     items_list = sorted(items.values(), key=lambda x: x["published"], reverse=True)[:500]
 
     # TapTap chart (subculture games in the reserve ranking) with cached Korean names from news items
-    names = {x["url"]: x.get("game") or "" for x in items_list if x["src"] == "TapTap"}
+    zh_titles = [g["title"] for g in tap]
+    names = dict(zip(zh_titles, rules.translate(zh_titles, "zh-CN", tcache)))
     charts = []
     for g in sorted([g for g in tap if "reserve" in g["ranks"]], key=lambda g: g["ranks"]["reserve"])[:15]:
-        charts.append({"title": g["title"], "title_ko": names.get(g["url"], ""), "rank": g["ranks"]["reserve"],
+        charts.append({"title": g["title"], "title_ko": names.get(g["title"], ""), "rank": g["ranks"]["reserve"],
                        "reserve": g["reserve"], "icon": g["icon"], "banner": g["banner"], "url": g["url"], "tags": g["tags"]})
 
     briefing = feed.get("briefing", [])

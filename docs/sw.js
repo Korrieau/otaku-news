@@ -1,5 +1,5 @@
 /* 오타쿠news service worker: offline shell, fresh data, push */
-const V = "on-v2";
+const V = "on-v3";
 const SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
