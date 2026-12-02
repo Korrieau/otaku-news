@@ -253,6 +253,10 @@ def fetch_youtube() -> list[dict]:
             pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
             if pub < cutoff:
                 continue
+            # anime label channels also post live-action films/music: keep anime-related uploads only
+            if ch.get("cat") == "anime" and not re.search(r"アニメ|ノンクレジット|\bOP\b|\bED\b|anime|애니|动画|劇場版.*(アニメ|ガンダム|コナン)|ガンダム|ラブライブ|コナン|鬼滅|呪術", title, re.I) \
+                    and not rules.mentions_game(title):
+                continue
             out.append({"id": vid, "title": title, "ch": ch["name"], "cat": ch.get("cat", "game"), "published": iso(pub),
                         "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
             if len(out) >= 2:
@@ -285,10 +289,13 @@ def fetch_gnews() -> list[dict]:
             pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
             title = clean(e.get("title", ""), 200)
             pubname = (e.get("source") or {}).get("title", "") or "Google News"
+            pubdom = re.sub(r"^www\.", "", ((e.get("source") or {}).get("href", "") + "/").split("/")[2] if "//" in (e.get("source") or {}).get("href", "") else "")
+            if not rules.trusted_domain(pubdom):
+                continue  # only the fixed source list
             if title.endswith(" - " + pubname):
                 title = title[: -len(pubname) - 3]
             out.append({"id": hid("gn" + title), "url": e.get("link", ""), "title": title, "text": "", "image": "",
-                        "published": iso(min(pub, NOW)), "src": pubname[:20], "domain": "", "region": region,
+                        "published": iso(min(pub, NOW)), "src": pubname[:20], "domain": pubdom, "region": region,
                         "kind": "news", "gn": True, "gq": qtype})
         time.sleep(0.8)
     log("gnews ok", len(out))
@@ -754,7 +761,57 @@ def main():
         it["ai"] = client is not None
         it["sv"] = 3
         items[it["id"]] = it
-    items_list = sorted(items.values(), key=lambda x: x["published"], reverse=True)[:500]
+    # in-app reader: article body + images + key points (new items first, then backfill)
+    import article
+    ART = DATA / "a"
+    ART.mkdir(parents=True, exist_ok=True)
+    cand = sorted([x for x in items.values() if not x.get("art") and (x.get("art_try") or 0) < 2 and x["src"] not in ("TapTap", "bilibili")
+                   and "news.google.com" not in x["url"]], key=lambda x: x["published"], reverse=True)[:70]
+
+    def get_html(x):
+        try:
+            r = HTTP.get(x["url"], timeout=12)
+            return article.decode(r) if r.ok else ""
+        except Exception:
+            return ""
+    with ThreadPoolExecutor(6) as ex:
+        pages = list(ex.map(get_html, cand))
+    tcache = state.setdefault("tr", {})
+    made = 0
+    for x, h in zip(cand, pages):
+        x["art_try"] = (x.get("art_try") or 0) + 1
+        if not h:
+            continue
+        try:
+            b = article.build(h, x["url"], x.get("lang") or "ko", x["title"], tcache)
+        except Exception as e:  # noqa: BLE001
+            log("article fail", x["url"], e)
+            b = None
+        if not b:
+            continue
+        save_json(ART / f"{x['id']}.json", b)
+        x["art"] = 1
+        made += 1
+        if b["imgs"] and (not x.get("image") or re.search(r"thumbnail|_s\.|-\d{2,3}x\d{2,3}\.|/s\d{2,3}/|150x|200x", x.get("image", ""))):
+            x["image"] = b["imgs"][0]
+        if b["points"]:
+            x["points"] = b["points"]
+            x["summary"] = b["points"][0] + (" " + b["points"][1] if len(b["points"]) > 1 and len(b["points"][0]) < 70 else "")
+    log("articles", made, "of", len(cand))
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通"}
+    for k in list(items):
+        x = items[k]
+        low = (x.get("title_orig") or "").lower() + " " + x["title"].lower()
+        if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK):
+            items.pop(k)
+    from dedup import cluster
+    before = len(items)
+    items_list = sorted(cluster(list(items.values())), key=lambda x: x["published"], reverse=True)[:500]
+    log("dedup", before, "->", len(items_list))
+    keep_ids = {x["id"] for x in items_list}
+    for p in (DATA / "a").glob("*.json"):
+        if p.stem not in keep_ids:
+            p.unlink()
 
     # TapTap chart (subculture games in the reserve ranking) with cached Korean names from news items
     zh_titles = [g["title"] for g in tap]
@@ -788,9 +845,31 @@ def main():
     try:
         tr = state.setdefault("tr", {})
         orc = rankings.oricon_comics()
+        # merge special/limited editions into the regular volume and re-rank
+        mg, order = {}, []
+        for r_ in orc:
+            base = re.sub(r"^(.*?\s\d+)\s.*(付き|版).*$", r"\1", r_["title"])
+            base = re.sub(r"\s*(特装版|限定版|同梱版|特別版|豪華版|通常版)$", "", base).strip()
+            if base in mg:
+                mg[base].setdefault("editions", 1)
+                mg[base]["editions"] += 1
+                continue
+            r_["title"] = base
+            mg[base] = r_
+            order.append(base)
+        orc = [mg[b] for b in order]
+        for i_, r_ in enumerate(orc):
+            r_["rank"] = i_ + 1
         for r_, k in zip(orc, rules.translate([x["title"] for x in orc], "ja", tr)):
             r_["title_ko"] = k if k != r_["title"] else ""
         sea = rankings.anilist_season()
+        try:
+            fm = rankings.filmarks_trend()
+            if len(fm) >= 10:
+                sea["season"] = fm
+                sea["season_name"] = "Filmarks 일본 화제작"
+        except Exception as ex:  # noqa: BLE001
+            log("filmarks fail", ex)
         for lst in (sea["season"], sea["week"]):
             for r_, k in zip(lst, rules.translate([x["title"] for x in lst], "ja", tr)):
                 r_["title_ko"] = k if k != r_["title"] else ""

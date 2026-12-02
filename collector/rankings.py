@@ -116,3 +116,28 @@ def bilibili_reserve(pages: int = 5) -> list[dict]:
             break
     print("bilibili reserve", len(out))
     return out
+
+
+def filmarks_trend(n: int = 20) -> list[dict]:
+    """Japan-based anime popularity: Filmarks 'trending anime' (recent marks/clips by Japanese users)."""
+    from bs4 import BeautifulSoup
+    r = requests.get("https://filmarks.com/list-anime/trend", headers={"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148"}, timeout=20)
+    r.raise_for_status()
+    soup = BeautifulSoup(r.text, "lxml")
+    rows = []
+    for blk in soup.select("div.js-block-link[data-href]"):
+        t = blk.select_one(".p-content-cassette__title")
+        if not t:
+            continue
+        im = blk.select_one(".p-content-cassette__jacket img")
+        info = [li.get_text(strip=True) for li in blk.select(".p-content-cassette__other-info-list li")]
+        score = blk.select_one(".c-rating__score")
+        clip = blk.select_one(".p-content-cassette__action--clip span")
+        img = im.get("src", "") if im else ""
+        img = re.sub(r"/fitpad/\d+/\d+/", "/fitpad/400/560/", img)
+        rows.append({"rank": len(rows) + 1, "title": t.get_text(strip=True), "image": img, "url": "https://filmarks.com" + blk["data-href"],
+                     "studio": " · ".join(x for x in info if not re.search(r"公開|分$|話", x))[:40], "date": next((x for x in info if "公開" in x), ""),
+                     "score": score.get_text(strip=True) if score else "", "clips": clip.get_text(strip=True) if clip else ""})
+        if len(rows) >= n:
+            break
+    return rows

@@ -78,6 +78,10 @@
   <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b id="gameTitle"></b><button class="follow" id="followBtn">☆ 팔로우</button></div>
   <div class="sp-body wrap" id="gameBody"></div>
 </section>
+<section class="sheetpage reader" id="sp-read" aria-label="기사">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><span class="rd-src" id="rdSrc"></span><button class="icon-btn" id="rdShare" aria-label="공유"><svg><use href="#i-share"/></svg></button></div>
+  <div class="sp-body" id="rdBody"></div>
+</section>
 <section class="sheetpage" id="sp-search" aria-label="검색">
   <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><input class="qfield" id="qField" type="search" placeholder="게임, 작품, 키워드 검색" autocomplete="off" enterkeyhint="search" aria-label="검색어"></div>
   <div class="sp-body wrap" id="qOut"></div>
@@ -146,9 +150,13 @@
 </div>
 
 <div class="vpop" id="vpop" role="dialog" aria-modal="true" aria-label="영상">
-  <button class="vclose" id="vclose" aria-label="닫기"><svg><use href="#i-x"/></svg></button>
-  <div class="vbox"><div class="vframe" id="vframe"></div><b id="vtitle"></b><small id="vch"></small>
-    <a class="btn sub" id="vyt" href="#" target="_blank" rel="noopener">유튜브 앱에서 보기</a></div>
+  <div class="vp-bar"><button class="icon-btn" id="vclose" aria-label="닫기"><svg><use href="#i-left"/></svg></button><b>영상</b></div>
+  <div class="vframe" id="vframe"></div>
+  <div class="vp-scroll">
+    <div class="vp-info"><b id="vtitle"></b><small id="vch"></small><a class="vp-yt" id="vyt" href="#" target="_blank" rel="noopener">YouTube 앱에서 열기</a></div>
+    <div class="vp-next-h">다음 영상</div>
+    <div id="vnext"></div>
+  </div>
 </div>
 <div class="guide" id="guide" hidden>
   <div class="gbox"><b>앱으로 설치해서 쓰세요</b>

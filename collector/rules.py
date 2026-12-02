@@ -37,11 +37,35 @@ GLOSSARY = {
     "ラブライブ": "러브라이브", "あんさんぶるスターズ": "앙상블 스타즈", "あんスタ": "앙상블 스타즈", "崩坏：因缘精灵": "붕괴: 넥서스 아니마",
     "インフィニティニキ": "인피니티 니키", "无限暖暖": "인피니티 니키", "恋与深空": "러브 앤 딥스페이스", "女神异闻录：夜幕魅影": "페르소나5: 더 팬텀 X",
 }
-POSTFIX = {"말딸": "우마무스메", "가챠": "가챠"}
+POSTFIX = {"말딸": "우마무스메", "캐라": "캐릭터", "코라보": "콜라보", "아프데": "업데이트", "실장": "추가", "존나게": "존 제로", "시크릿 이벤트": "이벤트",
+           "상반!": "출시!", "의상!": "추가!", "피겨화": "피규어화", "피겨": "피규어", "가챠": "뽑기"}
 
 # Feeds whose whole output is subculture (no keyword check needed)
 SUB_FEEDS = {"アニメ!アニメ!", "Crunchyroll", "Anime Corner", "MoguLive", "hololive", "QooApp", "TapTap"}
 SUB_URL_HINTS = ("ruliweb.com/news/board/1004",)
+
+# Google News results are kept only from these publishers (fixed source list)
+TRUSTED = (
+    # JP game / anime / hobby
+    "famitsu.com", "4gamer.net", "inside-games.jp", "automaton-media.com", "dengekionline.com", "news.denfaminicogamer.jp", "gamer.ne.jp",
+    "animeanime.jp", "natalie.mu", "animatetimes.com", "gamespark.jp", "prtimes.jp", "collabo-cafe.com", "hobby.watch.impress.co.jp",
+    "game.watch.impress.co.jp", "hobby.dengeki.com", "figsoku.net", "hobbyjapan.co.jp", "news.walkerplus.com", "mantan-web.jp", "anime.eiga.com",
+    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "appmedia.jp", "game8.jp", "gamewith.jp", "goodsmile.com", "kotobukiya.co.jp",
+    "amiami.jp", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
+    # KR
+    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com",
+    # CN / TW
+    "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
+    "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
+    # EN
+    "siliconera.com", "gematsu.com", "crunchyroll.com", "animecorner.me", "animenewsnetwork.com", "automaton-media.com",
+)
+
+
+def trusted_domain(d: str) -> bool:
+    d = (d or "").lower()
+    return any(d == t or d.endswith("." + t) for t in TRUSTED)
+
 
 HANGUL = re.compile(r"[\uac00-\ud7a3]")
 
@@ -55,6 +79,15 @@ for _g in GAMES:
     for _a in _g[1:]:
         if not _is_ascii(_a) and not HANGUL.search(_a) and len(_a) >= 2:
             GLOSSARY.setdefault(_a, _g[0])
+ABBR = {"崩铁": "붕괴: 스타레일", "星铁": "붕괴: 스타레일", "绝区": "젠레스 존 제로", "鸣潮": "명조", "方舟": "명일방주", "碧蓝档案": "블루 아카이브", "蔚蓝档案": "블루 아카이브",
+        "碧蓝航线": "벽람항로", "少前2": "소녀전선2", "少前": "소녀전선", "尘白": "스노우브레이크", "无期迷途": "무기미도", "战双": "퍼니싱: 그레이 레이븐", "重返未来": "리버스: 1999",
+        "恋与深空": "러브 앤 딥스페이스", "无限暖暖": "인피니티 니키", "异环": "이환", "终末地": "엔드필드", "米哈游": "미호요", "鹰角": "하이퍼그리프", "库洛": "쿠로 게임즈",
+        "スタレ": "스타레일", "ブルアカ": "블루 아카이브", "グラブル": "그랑블루 판타지", "プリコネ": "프린세스 커넥트", "ウマ娘": "우마무스메", "プロセカ": "프로젝트 세카이",
+        "デレステ": "데레스테", "シャニマス": "샤니마스", "学マス": "학원 아이돌마스터", "ヘブバン": "헤븐 번즈 레드", "メガニケ": "승리의 여신: 니케", "アズレン": "벽람항로",
+        "アークナイツ": "명일방주", "エンドフィールド": "엔드필드", "鳴潮": "명조", "ゼンゼロ": "젠레스 존 제로", "原神": "원신", "モンスト": "몬스터 스트라이크", "パズドラ": "퍼즐앤드래곤",
+        "アプデ": "업데이트", "实装": "추가", "実装": "추가", "复刻": "복각", "復刻": "복각", "联动": "콜라보", "コラボ": "콜라보", "前瞻": "사전 방송", "生放送": "생방송", "周年": "주년"}
+for _k, _v in ABBR.items():
+    GLOSSARY.setdefault(_k, _v)
 _kw = set()
 for _g in GAMES:
     _kw.update(_g)
@@ -96,6 +129,7 @@ BLACK = [w.lower() for w in [
     "그래픽카드", "gpu", "cpu", "모니터", "노트북", "스마트폰 출시", "ssd", "グラボ", "ゲーミングpc",
     "뽀로로", "핑크퐁", "아기상어", "웹툰", "고포류", "포커", "맞고", "바카라", "카지노", "축구", "야구", "fifa", "efootball", "골프", "농구", "nba",
     "eスポーツ大会結果", "競馬", "パチンコ", "パチスロ", "スロット",
+    "앵그리버드", "angry birds", "愤怒的小鸟", "アングリーバード", "spades", "solitaire", "솔리테어", "nfl", "monopoly", "모노폴리", "roblox", "로블록스", "fortnite festival",
     "どこで見れる", "見放題", "どこで見られる", "グラビア", "子供用", "キッズ", "xr kaigi", "メタバース", "where to watch", "where to stream",
 ]]
 ANIME_FEEDS = {"アニメ!アニメ!", "Crunchyroll", "Anime Corner"}
@@ -269,10 +303,23 @@ def find_date(text: str) -> tuple[str, str]:
 
 # ---------------------------------------------------------------- translation
 
+_GKEYS: list = []
+
+
 def _apply_glossary(s: str) -> str:
-    for k in sorted(GLOSSARY, key=len, reverse=True):
-        s = s.replace(k, GLOSSARY[k])
+    """Swap known names for tokens the translator leaves alone (ZZG<n>Q); _restore puts the Korean names back."""
+    global _GKEYS
+    if len(_GKEYS) != len(GLOSSARY):
+        _GKEYS = sorted(GLOSSARY, key=len, reverse=True)
+    for k in _GKEYS:
+        if k in s:
+            s = s.replace(k, f" ZZG{_GKEYS.index(k)}Q ")
     return s
+
+
+def _restore(s: str) -> str:
+    s = re.sub(r"ZZG(\d+)Q", lambda m: GLOSSARY[_GKEYS[int(m.group(1))]] if int(m.group(1)) < len(_GKEYS) else "", s, flags=re.I)
+    return re.sub(r"\s{2,}", " ", s).replace(" 」", "」").replace("「 ", "「").replace("『 ", "『").replace(" 』", "』").replace("《 ", "《").replace(" 》", "》").strip()
 
 
 def _gtx(lines: list[str], sl: str) -> list[str] | None:
@@ -351,7 +398,7 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
         out = _claude_tr(src) if use_claude else None
         if out is not None:
             for t, o in zip(chunk, out):
-                cache[t] = o.strip()
+                cache[t] = _restore(o)
             continue
         out = _gtx(src, sl)
         if out is None:
@@ -360,6 +407,7 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
         if out is None:
             continue  # rate limited or failed: leave for next run
         for t, o in zip(chunk, out):
+            o = _restore(o)
             for a_, b_ in POSTFIX.items():
                 o = o.replace(a_, b_)
             cache[t] = o.strip()
