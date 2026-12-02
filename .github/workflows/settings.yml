@@ -1,0 +1,52 @@
+name: settings
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "notify mode: all | hot | morning | off"
+        required: false
+        default: ""
+      sub:
+        description: "encrypted push subscription (from the app)"
+        required: false
+        default: ""
+      test:
+        description: "1 = send a test notification"
+        required: false
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: data-write
+  cancel-in-progress: false
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - name: Save settings
+        run: python collector/save_settings.py
+        env:
+          MODE: ${{ inputs.mode }}
+          SUB: ${{ inputs.sub }}
+      - name: Commit
+        run: |
+          git config user.name "otaku-news-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add collector/settings.json collector/subscription.enc 2>/dev/null || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "settings: update"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+      - name: Test notification
+        if: ${{ inputs.test == '1' }}
+        run: |
+          pip install -q -r collector/requirements.txt
+          python collector/collect.py --test-push
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}

@@ -1,0 +1,16 @@
+{
+  "name": "오타쿠news",
+  "short_name": "오타쿠news",
+  "description": "서브컬쳐 게임·애니·버튜버 소식 모음",
+  "start_url": "./#home",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EFFBFD",
+  "theme_color": "#ffffff",
+  "lang": "ko",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
