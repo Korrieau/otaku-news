@@ -165,6 +165,9 @@ SENT_END = re.compile(r"(?<=[。！？!?])\s*|(?<=[.!?])\s+|(?<=다\.)\s*|(?<=�
 def summarize(text: str, title: str = "", n: int = 150) -> str:
     """Pick the first meaningful 1-2 sentences, cut at a sentence end, never mid-word."""
     s = re.sub(r"\s+", " ", text or "").strip()
+    s = re.sub(r"https?://\S+|www\.\S+|\S+\.(com|net|jp|kr|cn)/\S*", " ", s)
+    if re.search(r"\bhttps?\b", s):
+        return ""
     s = re.sub(r"\s*(>>|■|◆|●)\s*", "。" if re.search(r"[\u3040-\u9fff]", s) else ". ", s).lstrip("。. ")
     for p in BOILER:
         s = re.sub(p, " ", s, flags=re.I).strip()

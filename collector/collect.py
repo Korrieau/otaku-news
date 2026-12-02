@@ -714,12 +714,12 @@ def main():
     # once AI is on, drop items that were stored without AI (raw titles)
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff}
     for x in items.values():  # one-time cleanup of summaries stored before the summarizer
-        if x.get("sv") != 2:
+        if x.get("sv") != 3:
             if x.get("summary") and x.get("src") not in ("TapTap", "bilibili"):
                 x["summary"] = rules.tidy(x["summary"])
             if "upd" not in x:
                 x["upd"] = not x.get("goods") and bool(re.search(rules.UPD_RE, (x.get("title_orig") or "") + " " + x["title"], re.I)) and bool(rules.mentions_game((x.get("title_orig") or "") + " " + x["title"]))
-            x["sv"] = 2
+            x["sv"] = 3
     # backfill empty summaries of stored items from the article description (capped per run)
     blank = [x for x in items.values() if not x.get("summary") and x.get("src") not in ("TapTap", "bilibili")
              and "news.google.com" not in x["url"] and not x.get("og_tried")][:150]
@@ -752,7 +752,7 @@ def main():
         for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq"):
             it.pop(k, None)
         it["ai"] = client is not None
-        it["sv"] = 2
+        it["sv"] = 3
         items[it["id"]] = it
     items_list = sorted(items.values(), key=lambda x: x["published"], reverse=True)[:500]
 
