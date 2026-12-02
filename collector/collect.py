@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
+import anime  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -694,8 +695,21 @@ def main():
         briefing = make_briefing(client, recent)
     state["briefing"] = briefing
 
+    # anime / manga new releases (regenerated every run; titles translated with cache)
+    try:
+        ani_rows = anime.collect()
+    except Exception as ex:
+        log("anime fail", type(ex).__name__)
+        ani_rows = []
+    if ani_rows:
+        ko = rules.translate([a["title"] for a in ani_rows], "ja", state.setdefault("tr", {}))
+        for a, k in zip(ani_rows, ko):
+            a["title_ko"] = k if k != a["title"] else ""
+    else:
+        ani_rows = feed.get("anime", [])
+
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
-           "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", [])}
+           "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows}
     save_json(DATA / "feed.json", out)
 
     # prune state

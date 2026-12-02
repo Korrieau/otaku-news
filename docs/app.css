@@ -439,3 +439,13 @@ body{touch-action:pan-y}
 .gbox p,.gbox ol{margin:0;font-size:13.5px;line-height:1.6}
 .gbox ol{padding-left:20px}
 html,body{margin:0;padding-left:0;padding-right:0}
+
+/* anime / manga */
+.agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.acard{display:grid;gap:5px;text-decoration:none;color:inherit;min-width:0}
+.acover{aspect-ratio:2/3;max-width:100%;border-radius:10px;overflow:hidden;position:relative;background:linear-gradient(135deg,#8C6CFF,#C7B6FF);display:grid;place-items:center;box-shadow:var(--shadow)}
+.acover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acover .when{position:absolute;left:5px;bottom:5px;z-index:1;background:rgba(10,12,40,.75);color:#fff;font:700 10px/1 var(--f-disp);padding:4px 6px;border-radius:5px}
+.acard b{font:700 12px/1.35 var(--f-body);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.acard small{font-size:10.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.tl-item{text-decoration:none;color:inherit}

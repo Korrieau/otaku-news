@@ -119,6 +119,7 @@
   }
   function renderCbt() {
     $$("#cbtTabs button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.t === cbtTab));
+    if (cbtTab === "anime") { renderAnime(); return; }
     if (cbtTab === "chart") {
       $("#cbtList").innerHTML = FEED.charts.length ? `<div class="charts">${FEED.charts.map(chartRow).join("")}</div><p class="updated">TapTap 예약 순위 중 2차원 태그 게임만 표시</p>` : empty("순위 데이터가 없어요", "다음 수집 때 다시 시도합니다");
       return;
@@ -147,6 +148,38 @@
       h += "</div>";
     }
     $("#cbtList").innerHTML = h;
+  }
+
+  const aname = (a) => a.title_ko || a.title;
+  const aWhen = (d) => !d ? "미정" : d.length === 10 ? d.slice(5).replace("-", ".") : d.length === 7 ? `${d.slice(0, 4)}.${d.slice(5)}` : d;
+  function acard(a) {
+    return `<a class="acard" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="acover has-img">${img(a.cover || a.image, 150)}<span class="when">${esc(aWhen(a.date))}</span></span>
+      <b>${esc(aname(a))}</b><small>${esc([a.kind, a.studio].filter(Boolean).join(" · "))}</small></a>`;
+  }
+  function renderAnime() {
+    const A = FEED.anime || [], today = kstDate();
+    const wd = ["일", "월", "화", "수", "목", "금", "토"];
+    const tv = A.filter((a) => a.type === "anime" && a.date && a.date.length === 10 && a.date >= today).sort((p, q) => (p.date + (p.time || "")).localeCompare(q.date + (q.time || "")));
+    const later = A.filter((a) => a.type === "anime" && (!a.date || a.date.length < 10) ).sort((p, q) => (q.popularity || 0) - (p.popularity || 0)).slice(0, 18);
+    const airing = A.filter((a) => a.type === "anime" && a.src === "AniList" && a.date && a.date.length === 10 && a.date < today).sort((p, q) => (q.popularity || 0) - (p.popularity || 0)).slice(0, 12);
+    const manga = A.filter((a) => a.type === "manga").sort((p, q) => (q.popularity || 0) - (p.popularity || 0)).slice(0, 18);
+    const news = FEED.items.filter((x) => /アニメ化|放送決定|公開決定|新連載|連載開始|애니화|애니메이션화|신연재|动画化|定档|adaptation/i.test((x.title_orig || "") + " " + x.title)).slice(0, 20);
+    let h = "";
+    if (tv.length) {
+      h += '<div class="sec" style="margin-top:18px"><h2 style="font-size:17px">ON AIR<small>일본 TV 신작 첫 방영</small></h2></div><div class="tl">';
+      let last = "";
+      for (const a of tv) {
+        if (a.date !== last) { const t = new Date(a.date + "T00:00:00+09:00"); const diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5); h += `<div class="tl-day">${a.date.slice(5).replace("-", ".")} (${wd[t.getDay()]})<small>${diff === 0 ? "오늘" : "D-" + diff}</small></div>`; last = a.date; }
+        h += `<a class="tl-item" href="${esc(a.url)}" target="_blank" rel="noopener"><span class="ti has-img" style="background:${GR.ani}"><span class="mono">${esc((aname(a)[0] || "A"))}</span>${img(a.cover || a.image, 80)}</span>
+          <span><b><span class="tl-kind k-launch">${esc(a.time || "방영")}</span>${esc(aname(a))}</b><small>${esc(a.title_ko ? a.title : "")}</small><small>${esc([a.kind, a.studio].filter(Boolean).join(" · "))}</small></span></a>`;
+      }
+      h += "</div>";
+    }
+    if (later.length) h += `<div class="sec" style="margin-top:22px"><h2 style="font-size:17px">COMING<small>방영 예정 기대작</small></h2></div><div class="agrid">${later.map(acard).join("")}</div>`;
+    if (airing.length) h += `<div class="sec" style="margin-top:22px"><h2 style="font-size:17px">NEW SEASON<small>방영 중인 신작</small></h2></div><div class="agrid">${airing.map(acard).join("")}</div>`;
+    if (manga.length) h += `<div class="sec" style="margin-top:22px"><h2 style="font-size:17px">MANGA<small>신작 만화</small></h2></div><div class="agrid">${manga.map(acard).join("")}</div>`;
+    if (news.length) h += `<div class="sec" style="margin-top:22px"><h2 style="font-size:17px">NEWS<small>애니화 · 신연재 소식</small></h2></div><div class="list">${news.map(card).join("")}</div>`;
+    $("#cbtList").innerHTML = h || empty("애니·만화 정보가 아직 없어요", "다음 수집 때 채워집니다");
   }
 
   function gcard(x, i) {
@@ -190,6 +223,10 @@
     for (const x of FEED.items) {
       if (!x.event_date) continue;
       (ev[x.event_date] = ev[x.event_date] || []).push(x);
+    }
+    for (const a of FEED.anime || []) {
+      if (a.type !== "anime" || !a.date || a.date.length !== 10) continue;
+      (ev[a.date] = ev[a.date] || []).push({ id: "", cat: "ani", title: a.title_ko || a.title, game: a.title_ko || a.title, event_label: `${a.kind} 첫 방영${a.time ? " " + a.time : ""}` });
     }
     return ev;
   }

@@ -148,8 +148,14 @@ YOUTUBE = [
     {"name": "적조: 제로 에라", "id": "UCd9pCUFYwxWDVFIfWJbM6-Q"},
     {"name": "아주르 프로밀리아 (중화권)", "id": "UClvx9tI9765ChDFcpB4eIYA"},
     {"name": "교착전선", "id": "UCJiKNJla46FN6z59A0JPtug"},
-    # Anime
+    # Anime (Japanese studios / labels)
     {"name": "Aniplex", "id": "UC14QT5j2nQI8lKBCGtrrBQA"},
+    {"name": "TOHO animation", "id": "UC14Yc2Qv92DMuyNRlHvpo2Q"},
+    {"name": "MAPPA", "id": "UCjfAEJZdfbIjVHdo5yODfyQ"},
+    {"name": "ufotable", "id": "UCRc3mprfrE8qaugB1VfQXiA"},
+    {"name": "포니캐년 애니", "id": "UCb-ekPowbBlQhyt7ZXPiu5Q"},
+    {"name": "반다이남코 필름웍스", "id": "UCQ5URCSs1f5Cz9rh-cDGxNQ"},
+    {"name": "KING AMUSEMENT CREATIVE", "id": "UCR61XV4ROXhkcfLO31hTGuw"},
     {"name": "KADOKAWAanime", "id": "UCY5fcqgSrQItPAX_Z5Frmwg"},
     # VTuber
     {"name": "hololive", "id": "UCJFZiqLMntJufDCHc6bQixg"},
@@ -176,6 +182,9 @@ GNEWS = [
     ("プロセカ グッズ", "ja"), ("FGO グッズ", "ja"), ("スターレイル グッズ", "ja"), ("ホロライブ グッズ", "ja"),
     ("学マス グッズ", "ja"), ("アークナイツ グッズ", "ja"), ("鳴潮 グッズ", "ja"), ("ゼンゼロ グッズ", "ja"),
     ("서브컬처 굿즈 출시", "ko"), ("게임 콜라보 굿즈", "ko"), ("게임 팝업스토어 굿즈", "ko"), ("애니메이트 굿즈 게임", "ko"),
+    # Anime / manga new titles (Japan & China first)
+    ("アニメ化決定", "ja"), ("TVアニメ 放送決定", "ja"), ("劇場版 アニメ 公開決定", "ja"), ("新連載 マンガ 開始", "ja"),
+    ("コミックス 第1巻 発売", "ja"), ("动画化 决定", "zh-CN"), ("新番 定档 动画", "zh-CN"),
     # Collabs by region
     ("ゲーム コラボ 開催", "ja"), ("アニメ コラボ 開催決定", "ja"), ("コラボカフェ", "ja"),
     ("게임 콜라보 이벤트", "ko"), ("서브컬처 콜라보 카페", "ko"), ("애니 콜라보 팝업", "ko"),
