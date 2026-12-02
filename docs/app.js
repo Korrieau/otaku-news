@@ -399,12 +399,12 @@
     const today = kstNow().toISOString().slice(0, 10), tmr = new Date(kstNow().getTime() + 864e5).toISOString().slice(0, 10);
     const soon = allEvents().filter((e) => e.date === today || e.date === tmr).slice(0, 4);
     const issues = FEED.items.filter((x) => catOf(x) === "iss").length, upd = FEED.items.filter(isUpd).length;
-    const tile = (attr, ico, label, n) => `<button class="my-t" ${attr}><span class="my-i">${ico}</span><b>${label}</b>${n ? `<i>${n}</i>` : ""}</button>`;
+    const tile = (attr, ico, label, n) => `<button class="my-t" ${attr}><span class="my-i"><svg><use href="#${ico}"/></svg></span><b>${label}</b>${n ? `<i>${n}</i>` : ""}</button>`;
     $("#menuNav").innerHTML = `<h2 class="my-h">MY<small>${up ? `마지막 수집 ${ago(up.toISOString())} · 소식 ${FEED.items.length}건` : "아직 수집 전"}</small></h2>
       <button class="my-collect" id="menuCollect"><span><b>지금 수집하기</b><small>새 소식을 바로 가져와요 (1~2분)</small></span><span class="arr"><svg><use href="#i-arrow"/></svg></span></button>
       <div class="my-grid">
-        ${tile('data-act="search"', "🔍", "검색")}${tile('data-act="hot"', "🔥", "중요 소식", hot)}${tile('data-sheet="calendar"', "📅", "일정")}${tile('data-sheet="issue"', "⚠️", "이슈", issues)}
-        ${tile('data-goch="update"', "⬆️", "업데이트", upd)}${tile('data-goch="video"', "▶️", "영상")}${tile('id="readAll"', "✓", "모두 읽음", unread)}${tile('data-sheet="prefs"', "⚙️", "설정·알림")}
+        ${tile('data-act="search"', "i-search", "검색")}${tile('data-act="hot"', "t-bell", "중요 소식", hot)}${tile('data-sheet="calendar"', "t-cal", "일정")}${tile('data-sheet="issue"', "t-issue", "이슈", issues)}
+        ${tile('data-goch="update"', "i-refresh", "업데이트", upd)}${tile('data-goch="video"', "t-video", "영상")}${tile('id="readAll"', "i-check", "모두 읽음", unread)}${tile('data-sheet="prefs"', "t-gear", "설정·알림")}
       </div>
       <section class="my-sec"><div class="my-st"><b>내 게임</b><button data-goch-game>${fol.length ? "편집" : "추가"} →</button></div>
         ${fol.length ? `<div class="my-games">${fol.map((g) => `<button data-game="${esc(g.name)}"><span class="has-img">${img(g.image, 60)}</span><small>${esc(g.name)}</small>${g.hot ? "<i></i>" : ""}</button>`).join("")}</div>` : `<p class="my-empty">게임 화면에서 ★ 팔로우하면 여기 모이고, 홈 상단에 먼저 보여요.</p>`}</section>

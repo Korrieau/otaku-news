@@ -839,3 +839,8 @@ body.shell{position:relative}
 .my{grid-template-columns:minmax(0,1fr)}.my>*{min-width:0}.my-ev{min-width:0}.my-ev b{min-width:0;flex:1}
 .my-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .menu .x{display:grid;place-items:center;z-index:2;border-radius:50%;background:var(--card,#fff);box-shadow:0 2px 8px rgba(0,0,0,.08)}.menu .x svg{width:18px;height:18px}
+.my-i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#3B4FE4,#28C3FF);font-size:0}
+.my-i svg{width:20px;height:20px}
+.my-t:nth-child(2) .my-i{background:linear-gradient(135deg,#EC4F9B,#FF8FC4)}.my-t:nth-child(4) .my-i{background:linear-gradient(135deg,#EC4F9B,#FFA31A)}
+.my-t:nth-child(3) .my-i{background:linear-gradient(135deg,#28C3FF,#7BE2F2)}.my-t:nth-child(6) .my-i{background:linear-gradient(135deg,#8C6CFF,#C7B6FF)}
+.my-t:nth-child(7) .my-i{background:linear-gradient(135deg,#1FB5A0,#7BE2C8)}.my-t:nth-child(8) .my-i{background:linear-gradient(135deg,#2B2F86,#5B61C9)}
