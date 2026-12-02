@@ -720,6 +720,28 @@ def main():
             if "upd" not in x:
                 x["upd"] = not x.get("goods") and bool(re.search(rules.UPD_RE, (x.get("title_orig") or "") + " " + x["title"], re.I)) and bool(rules.mentions_game((x.get("title_orig") or "") + " " + x["title"]))
             x["sv"] = 2
+    # backfill empty summaries of stored items from the article description (capped per run)
+    blank = [x for x in items.values() if not x.get("summary") and x.get("src") not in ("TapTap", "bilibili")
+             and "news.google.com" not in x["url"] and not x.get("og_tried")][:150]
+    if blank:
+        fill = []
+        with ThreadPoolExecutor(8) as ex:
+            for x, (_, desc) in zip(blank, ex.map(lambda y: og_meta(y["url"]), blank)):
+                x["og_tried"] = True
+                sm = rules.summarize(desc, x.get("title_orig") or x["title"], 150 if x.get("lang", "ko") == "ko" else 110) if desc else ""
+                if not sm:
+                    continue
+                if x.get("lang", "ko") != "ko":
+                    x["summary_orig"] = sm
+                    fill.append(x)
+                else:
+                    x["summary"] = sm
+        if fill:
+            apply_translation(fill, state.setdefault("tr", {}))
+        log("summary backfill", sum(1 for x in blank if x.get("summary")), "of", len(blank))
+    for x in items.values():  # re-check update flag with the guide filter
+        if x.get("upd") and re.search(rules.GUIDE_RE, (x.get("title_orig") or "") + " " + x["title"], re.I):
+            x["upd"] = False
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))

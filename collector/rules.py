@@ -120,7 +120,7 @@ LABELS = [(r"출시|発売|配信開始|リリース|上线|launch|release", "�
 GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu", "インサイド グッズ"}
 GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
 ANINEW_RE = r"アニメ化|放送決定|放送開始|公開決定|新作アニメ|新連載|連載開始|第1巻|1巻発売|애니화|애니메이션화|신작 애니|신연재|动画化|定档|新番|anime adaptation|new anime"
-GUIDE_RE = r"攻略|ランキング｜|最強|おすすめ|とは｜|まとめ｜|マップナビ|リセマラ|評価|公略|공략|티어|리세마라|추천 캐릭|최강|덱 추천|tier list|guide|best team|攻略站"
+GUIDE_RE = r"予想|予測|育成要素|優先度|まとめ|徹底解説|やり方|入手方法|우선도|육성 요소|정리|공략법|예상|攻略|ランキング｜|最強|おすすめ|とは｜|まとめ｜|マップナビ|リセマラ|評価|公略|공략|티어|리세마라|추천 캐릭|최강|덱 추천|tier list|guide|best team|攻略站"
 WORK_RE = r"《|『|動畫|動漫|遊戲|手遊|二次元|anime|game|manga|アニメ|ゲーム|漫画|マンガ|애니|게임|만화|VTuber|ホロライブ|にじさんじ"
 FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
 COLLAB_RE = r"聯動|聯名|联名|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
@@ -168,7 +168,7 @@ def summarize(text: str, title: str = "", n: int = 150) -> str:
     s = re.sub(r"\s*(>>|■|◆|●)\s*", "。" if re.search(r"[\u3040-\u9fff]", s) else ". ", s).lstrip("。. ")
     for p in BOILER:
         s = re.sub(p, " ", s, flags=re.I).strip()
-    s = re.sub(r"\s+", " ", s).strip(" .。")
+    s = re.sub(r"\s+", " ", s).strip(" .。,、，")
     if title:  # drop a leading repeat of the title
         t = re.sub(r"\s+", " ", title).strip()
         if t and s.startswith(t):
@@ -228,7 +228,7 @@ def classify(it: dict) -> dict:
     imp = 3 if re.search(HOT3, t, re.I) else 2 if re.search(HOT2, t, re.I) else 1
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
-    upd = not goods and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I))) and bool(mentions_game(t) or it.get("gq") == "upd")
+    upd = not goods and not re.search(GUIDE_RE, t, re.I) and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I))) and bool(mentions_game(t) or it.get("gq") == "upd")
     return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab, "upd": upd,
             "points": [], "game": guess_game(full), "cbt_period": "", "cbt_platform": ""}
 
