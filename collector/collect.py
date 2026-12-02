@@ -42,7 +42,7 @@ HTTP = requests.Session()
 HTTP.headers.update({"User-Agent": UA, "Accept-Language": "ko,ja;q=0.9,en;q=0.8,zh;q=0.7"})
 
 MODEL = "claude-haiku-5-5"
-MAX_NEW_PER_RUN = 260
+MAX_NEW_PER_RUN = 600
 KEEP_DAYS = 10
 NO_AI = "--no-ai" in sys.argv or not os.environ.get("ANTHROPIC_API_KEY")
 
@@ -98,12 +98,16 @@ def img_from_entry(e) -> str:
 
 
 def fetch_feed(src: dict) -> list[dict]:
-    try:
-        r = HTTP.get(src["url"], timeout=20)
-        r.raise_for_status()
-        fp = feedparser.parse(r.content)
-    except Exception as ex:
-        log("feed fail", src["name"], src["url"], type(ex).__name__)
+    fp = None
+    for attempt in range(2):  # one retry for slow sites
+        try:
+            r = HTTP.get(src["url"], timeout=30)
+            r.raise_for_status()
+            fp = feedparser.parse(r.content)
+            break
+        except Exception as ex:
+            log("feed fail", src["name"], src["url"], type(ex).__name__, "(retrying)" if attempt == 0 else "")
+    if fp is None:
         return []
     out = []
     for e in fp.entries[:60]:
