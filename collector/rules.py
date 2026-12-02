@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from games import COMPANIES, GAMES, WIKI_EN
+from games import ANIME_IPS, COMPANIES, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
 LANG = {"KR": "ko", "JP": "ja", "CN": "zh-CN", "TW": "zh-TW", "GL": "en", "US": "en"}

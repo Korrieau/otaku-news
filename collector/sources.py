@@ -27,6 +27,10 @@ FEEDS = [
     {"name": "電撃ホビー", "url": "https://hobby.dengeki.com/feed/", "region": "JP", "domain": "hobby.dengeki.com"},
     {"name": "FuRyu", "url": "https://www.furyu.jp/news/rss", "region": "JP", "domain": "furyu.jp"},
     {"name": "インサイド グッズ", "url": "https://www.inside-games.jp/rss/category/goods.rdf", "region": "JP", "domain": "inside-games.jp"},
+    # China / Japan game industry & smartphone media
+    {"name": "游戏陀螺", "url": "https://www.youxituoluo.com/feed", "region": "CN", "domain": "youxituoluo.com"},
+    {"name": "AppBank", "url": "https://www.appbank.net/feed", "region": "JP", "domain": "appbank.net"},
+    {"name": "Game*Spark", "url": "https://www.gamespark.jp/rss/index.rdf", "region": "JP", "domain": "gamespark.jp"},
     # China / Global
     {"name": "QooApp", "url": "https://news.qoo-app.com/feed", "region": "GL", "domain": "qoo-app.com"},
     {"name": "触乐", "url": "https://www.chuapp.com/feed", "region": "CN", "domain": "chuapp.com"},
@@ -193,3 +197,10 @@ GNEWS = [
     ("anime game collaboration event", "en"), ("gacha game collab", "en"), ("anime collab cafe merch", "en"),
     ("블루 아카이브 굿즈", "ko"), ("원신 굿즈", "ko"), ("니케 굿즈", "ko"), ("트릭컬 굿즈", "ko"), ("명일방주 굿즈", "ko"),
 ]
+
+
+# Video groups for the app's video channel filter
+ANIME_CH = {"Aniplex", "KADOKAWAanime", "TOHO animation", "MAPPA", "ufotable", "포니캐년 애니", "반다이남코 필름웍스", "KING AMUSEMENT CREATIVE"}
+VTUBER_CH = {"hololive", "스텔라이브", "니지산지 KR", "hololive KR"}
+for _c in YOUTUBE:
+    _c["cat"] = "anime" if _c["name"] in ANIME_CH else "vtuber" if _c["name"] in VTUBER_CH else "game"

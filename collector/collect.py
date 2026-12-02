@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
 import anime  # noqa: E402
+import rankings  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
@@ -177,7 +178,7 @@ def fetch_taptap() -> list[dict]:
     games: dict[int, dict] = {}
     for lst in TAPTAP_LISTS:
         rows = []
-        for start in range(0, 60, 10):  # API allows at most 10 per page
+        for start in range(0, 150 if lst == "reserve" else 60, 10):  # API allows at most 10 per page
             url = f"https://www.taptap.cn/webapiv2/app-top/v2/hits?type_name={lst}&from={start}&limit=10&X-UA={TAPTAP_XUA}"
             try:
                 rows += HTTP.get(url, timeout=20).json()["data"]["list"]
@@ -252,7 +253,7 @@ def fetch_youtube() -> list[dict]:
             pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
             if pub < cutoff:
                 continue
-            out.append({"id": vid, "title": title, "ch": ch["name"], "published": iso(pub),
+            out.append({"id": vid, "title": title, "ch": ch["name"], "cat": ch.get("cat", "game"), "published": iso(pub),
                         "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
             if len(out) >= 2:
                 break
@@ -422,6 +423,8 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
             cal = it["_cal"]
             it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
                        "goods": False, "collab": False})
+        if it.get("_bili"):
+            it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1], "goods": False, "collab": False})
         if it.get("_tt"):
             it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1]})
         kept.append(it)
@@ -594,6 +597,20 @@ def main():
                     "published": iso(NOW), "src": "TapTap", "domain": "taptap.cn", "region": "CN", "kind": "news",
                     "_ko": True, "_cal": {"date": e["date"], "label": kind, "cbt": "测" in e["type"] or kind == "테스트", "game": name}})
 
+    # bilibili pre-registration ranking (Chinese new games)
+    bili = rankings.bilibili_reserve()
+    b_seen: dict = state.setdefault("bili_seen", {})
+    b_new = [g for g in bili if g["title"] and str(g["title"]) not in b_seen and (g["sub"] or rules.mentions_game(g["title"]))]
+    b_names = rules.translate([g["title"] for g in b_new], "zh-CN", tcache)
+    b_desc = rules.translate([g["desc"] for g in b_new], "zh-CN", tcache)
+    for g, nk, dk in zip(b_new, b_names, b_desc):
+        name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
+        raw.append({"id": hid("bili" + g["title"]), "url": g["url"], "title": f"[빌리빌리 예약 {g['rank']}위] {name}",
+                    "text": f"{dk} · {g['dev']} · 태그: {', '.join(g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
+                    "src": "bilibili", "domain": "biligame.com", "region": "CN", "kind": "news", "_ko": True, "_rank": g["rank"], "_bili": g["title"]})
+    for g in bili:
+        rules.add_runtime_keywords([g["title"]] if g["sub"] else [])
+
     # 2) new items only
     by_id = {}
     for it in raw:
@@ -649,6 +666,8 @@ def main():
     for it in new:
         if it.get("_tt") and it["id"] in seen:
             tt_seen[it["_tt"]] = iso(NOW)
+        if it.get("_bili") and it["id"] in seen:
+            b_seen[it["_bili"]] = iso(NOW)
     log("kept", len(kept))
 
     # 4) images + source icons
@@ -675,7 +694,7 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank", "_cal", "gn"):
+        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili"):
             it.pop(k, None)
         it["ai"] = client is not None
         items[it["id"]] = it
@@ -708,8 +727,28 @@ def main():
     else:
         ani_rows = feed.get("anime", [])
 
+    # rankings (regenerated every run)
+    ranks = {}
+    try:
+        tr = state.setdefault("tr", {})
+        orc = rankings.oricon_comics()
+        for r_, k in zip(orc, rules.translate([x["title"] for x in orc], "ja", tr)):
+            r_["title_ko"] = k if k != r_["title"] else ""
+        sea = rankings.anilist_season()
+        for lst in (sea["season"], sea["week"]):
+            for r_, k in zip(lst, rules.translate([x["title"] for x in lst], "ja", tr)):
+                r_["title_ko"] = k if k != r_["title"] else ""
+        for r_, k in zip(bili, rules.translate([x["title"] for x in bili], "zh-CN", tr)):
+            r_["title_ko"] = k if k != r_["title"] else ""
+        ranks = {"manga_oricon": orc, "anime_season": sea["season"], "anime_week": sea["week"], "season_name": sea.get("season_name", ""),
+                 "bili_reserve": [b for b in bili if b["sub"]][:30]}
+    except Exception as ex:
+        log("rankings fail", type(ex).__name__, ex)
+    ranks = ranks or feed.get("ranks", {})
+
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
-           "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows}
+           "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
+           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
     save_json(DATA / "feed.json", out)
 
     # prune state

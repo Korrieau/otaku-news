@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&family=Poppins:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="app.css">
 </head>
-<body>
+<body class="shell">
 <div class="splash" id="splash" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -41,155 +41,67 @@
     <symbol id="t-video" viewBox="0 0 40 40"><rect class="ic-fill" x="5" y="9" width="30" height="23" rx="6" stroke="#fff" stroke-width="3"/><path fill="#fff" d="M17 15.5v10l8.5-5z"/></symbol>
     <symbol id="t-cal" viewBox="0 0 40 40"><rect class="ic-fill" x="6" y="9" width="28" height="25" rx="5" stroke="#fff" stroke-width="3"/><path class="ic-line" d="M13 6v6M27 6v6M6 17h28"/><circle cx="14" cy="24" r="2" fill="#fff"/><circle cx="20" cy="24" r="2" fill="#fff"/><circle cx="26" cy="24" r="2" fill="#fff"/></symbol>
     <symbol id="t-bell" viewBox="0 0 40 40"><path class="ic-fill" d="M20 6a9 9 0 0 1 9 9v7l3 5H8l3-5v-7a9 9 0 0 1 9-9z" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path class="ic-line" d="M16 31a4 4 0 0 0 8 0"/></symbol>
+    <symbol id="t-gear" viewBox="0 0 40 40"><circle class="ic-fill" cx="20" cy="20" r="13" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="4.5" fill="#fff"/><path class="ic-line" d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M32 8l-3.5 3.5M11.5 28.5L8 32"/></symbol>
   </defs>
 </svg>
 
 <header class="hdr">
-  <button class="icon-btn back-btn" id="backBtn" aria-label="뒤로" hidden><svg><use href="#i-left"/></svg></button>
   <div class="logo" aria-label="오타쿠news"><span class="ko">오타쿠</span><span class="en">news</span><svg class="star" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
-  <button class="icon-btn bell" id="bellBtn" aria-label="새 중요 소식"><svg viewBox="0 0 40 40" width="28" height="28" style="width:28px;height:28px"><use href="#t-bell"/></svg><span class="bang" hidden>0</span></button>
+  <span class="upd" id="updLabel"></span>
+  <button class="icon-btn bell" id="bellBtn" aria-label="중요 소식"><svg viewBox="0 0 40 40" width="26" height="26" style="width:26px;height:26px"><use href="#t-bell"/></svg><span class="bang" hidden>0</span></button>
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
 </header>
+<nav class="chanbar" id="chanbar" aria-label="채널"></nav>
 
-<main id="main">
-  <section class="view" id="v-home" data-view="home">
-    <div class="hero">
-      <div class="wave"></div>
-      <div class="hero-in wrap">
-        <div class="hero-top rise">
-          <div class="date" id="today">TODAY<b>--.-- ---</b></div>
-          <button class="ring" id="collectBtn" aria-label="지금 수집하기">
-            <svg class="txt" viewBox="0 0 100 100"><defs><path id="circ" d="M50 50m-40 0a40 40 0 1 1 80 0a40 40 0 1 1-80 0"/></defs>
-              <text font-family="Poppins" font-weight="900" font-size="11.5" letter-spacing="2.2" fill="currentColor"><textPath href="#circ">COLLECT NOW ✦ OTAKU NEWS ✦ </textPath></text></svg>
-            <span class="core"><svg><use href="#i-refresh"/></svg></span>
-          </button>
-        </div>
-        <div class="cloud rise" style="animation-delay:.08s">
-          <span class="nametag"><svg><use href="#i-spark"/></svg>오늘의 브리핑</span>
-          <ul id="brief"></ul>
-        </div>
-      </div>
-    </div>
-    <div class="wrap">
-      <div class="sec rise" style="animation-delay:.12s"><h2>PICK UP<small>오늘의 핵심</small></h2></div>
-      <div class="banner rise" id="banner" style="animation-delay:.16s"><div class="bslides" id="pickList"></div><div class="bdots" id="bdots"></div></div>
-      <div class="sec rise" style="animation-delay:.2s"><h2>LATEST<small>최신 소식</small></h2><button class="more" data-go="news">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
-      <div class="list rise" id="homeList" style="animation-delay:.24s"></div>
-      <div class="sec rise" style="animation-delay:.28s"><h2>NEW GAME<small>신작 · 테스트</small></h2><button class="more" data-go="cbt">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
-      <div class="list rise" id="homeCbt" style="animation-delay:.32s"></div>
-      <div class="sec rise" style="animation-delay:.34s"><h2>GOODS<small>새 굿즈</small></h2><button class="more" data-go="goods">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
-      <div class="ggrid rise" id="homeGoods" style="animation-delay:.36s"></div>
-    </div>
-  </section>
+<main class="pager" id="pager"></main>
 
-  <section class="view" id="v-news" data-view="news">
-    <div class="wrap">
-      <div class="sec rise"><h2>NEWS<small>뉴스</small></h2></div>
-      <div class="capsule rise" id="catFilter" role="group" aria-label="종류 필터" style="animation-delay:.05s"></div>
-      <div class="tablist" id="rgFilter" role="group" aria-label="지역 필터"><button data-r="all" aria-pressed="true">전체</button><button data-r="KR" aria-pressed="false">한국</button><button data-r="CN" aria-pressed="false">중국</button><button data-r="JP" aria-pressed="false">일본</button><button data-r="TW" aria-pressed="false">대만</button><button data-r="US" aria-pressed="false">미국</button><button data-r="GL" aria-pressed="false">글로벌</button></div>
-      <div class="list" id="newsList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-cbt" data-view="cbt">
-    <div class="wrap">
-      <div class="sec rise"><h2>NEW GAME<small>신작 · 테스트 · 사전예약</small></h2></div>
-      <div class="tablist" id="cbtTabs" role="group" aria-label="신작 보기"><button data-t="news" aria-pressed="true">게임</button><button data-t="test" aria-pressed="false">테스트</button><button data-t="anime" aria-pressed="false">애니·만화</button><button data-t="chart" aria-pressed="false">중국 순위</button></div>
-      <div class="list" id="cbtList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-issue" data-view="issue">
-    <div class="wrap">
-      <div class="sec rise"><h2>ISSUE<small>논란 · 매출 · 업계 이슈</small></h2></div>
-      <div class="list" id="issueList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-goods" data-view="goods">
-    <div class="wrap">
-      <div class="sec rise"><h2>GOODS<small>굿즈 · 피규어 · 프라이즈</small></h2></div>
-      <div class="tablist" id="goodsTabs" role="group" aria-label="굿즈 보기"><button data-t="all" aria-pressed="true">전체</button><button data-t="game" aria-pressed="false">게임 공식 굿즈</button><button data-t="fig" aria-pressed="false">피규어</button></div>
-      <div class="ggrid" id="goodsList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-collab" data-view="collab">
-    <div class="wrap">
-      <div class="sec rise"><h2>COLLAB<small>콜라보 · 카페 · 팝업</small></h2></div>
-      <div class="list" id="collabList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-video" data-view="video">
-    <div class="wrap">
-      <div class="sec rise"><h2>VIDEO<small>공식 채널 새 영상</small></h2></div>
-      <div class="vgrid" id="vidList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-calendar" data-view="calendar">
-    <div class="wrap">
-      <div class="sec rise"><h2>CALENDAR<small>출시 · 테스트 · 방송 · 행사</small></h2></div>
-      <div class="cal rise" style="animation-delay:.05s">
-        <div class="cal-h"><button id="calPrev" aria-label="이전 달"><svg><use href="#i-left"/></svg></button><b id="calTitle"></b><button id="calNext" aria-label="다음 달"><svg><use href="#i-arrow"/></svg></button></div>
-        <div class="grid7" id="calGrid"></div>
-      </div>
-      <div class="evlist" id="evList"></div>
-    </div>
-  </section>
-
-  <section class="view" id="v-prefs" data-view="prefs">
-    <div class="wrap">
-      <div class="sec rise"><h2>SETTING<small>설정</small></h2></div>
-      <div class="settings rise" style="animation-delay:.05s">
-        <div class="row"><h4><i></i>화면 모드</h4>
-          <div class="seg" id="themeSeg" role="group" aria-label="화면 모드"><button data-t="auto">자동</button><button data-t="light">라이트</button><button data-t="dark">다크</button></div></div>
-        <div class="row"><h4><i></i>테마 색</h4><p>인게임처럼 UI 색을 바꿉니다.</p>
-          <div class="swatches" id="accentSw"><button class="sw" data-a="sky" style="background:#28C3FF" aria-label="하늘"></button><button class="sw" data-a="pink" style="background:#FF5FA8" aria-label="핑크"></button><button class="sw" data-a="purple" style="background:#8C6CFF" aria-label="보라"></button></div></div>
-        <div class="row"><h4><i></i>알림 단계</h4>
-          <div class="diff"><div class="diff-in" id="diffSel"><button style="background:#3CCB6B" data-d="all">전부 받기</button><button style="background:#F5B800" data-d="hot">중요만 즉시 + 아침 묶음</button><button style="background:#FF5FA8" data-d="morning">아침 묶음만</button><button style="background:#8C6CFF" data-d="off">끄기</button><small id="diffNow"></small></div></div>
-          <p class="note">밤 11시 ~ 아침 8시에는 알림이 오지 않고, 아침에 묶어서 옵니다.</p></div>
-        <div class="row"><h4><i></i>알림 연결 (처음 한 번)</h4>
-          <p class="note">1) 아래 버튼으로 알림 키를 만들고 복사합니다.<br>2) GitHub 저장소 Settings → Secrets and variables → Actions → New repository secret에서 이름 <b>VAPID_PRIVATE_KEY</b>로 붙여넣습니다.<br>3) '알림 켜기'를 누릅니다.</p>
-          <button class="btn sub" id="pushKeyBtn">1. 알림 키 만들기</button>
-          <div id="pushStep1" hidden style="display:grid;gap:8px">
-            <input class="field" id="vapidOut" readonly aria-label="알림 키">
-            <button class="btn sub" id="copyKey">키 복사</button>
-            <a class="btn sub" href="https://github.com/Korrieau/otaku-news/settings/secrets/actions/new" target="_blank" rel="noopener">2. GitHub 비밀값 등록 화면 열기</a>
-          </div>
-          <button class="btn" id="pushOnBtn">3. 알림 켜기</button>
-          <span id="pushState" class="note"></span></div>
-        <div class="row"><h4><i></i>GitHub 토큰</h4><p class="note">'지금 수집' 버튼과 알림 설정 저장에 씁니다. 이 폰에만 저장됩니다. 권한은 otaku-news 저장소의 Actions 읽기/쓰기만 주면 됩니다.</p>
-          <input class="field" id="tokenField" type="password" placeholder="github_pat_..." autocomplete="off" aria-label="GitHub 토큰"></div>
-        <p class="updated" id="dataInfo"></p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<nav class="tabs" aria-label="탭">
-  <button class="tab" data-go="home"><svg viewBox="0 0 40 40"><use href="#t-home"/></svg><span class="lb">홈</span></button>
-  <button class="tab" data-go="news"><svg viewBox="0 0 40 40"><use href="#t-news"/></svg><span class="lb">뉴스</span><span class="bang" hidden>0</span></button>
-  <button class="tab" data-go="cbt"><svg viewBox="0 0 40 40"><use href="#t-cbt"/></svg><span class="lb">신작</span></button>
-  <button class="tab" data-go="goods"><svg viewBox="0 0 40 40"><use href="#t-goods"/></svg><span class="lb">굿즈</span></button>
-  <button class="tab" data-go="collab"><svg viewBox="0 0 40 40"><use href="#t-collab"/></svg><span class="lb">콜라보</span></button>
-  <button class="tab" data-go="video"><svg viewBox="0 0 40 40"><use href="#t-video"/></svg><span class="lb">영상</span></button>
+<nav class="dock" aria-label="바로가기">
+  <button class="dk" data-sheet="home"><svg viewBox="0 0 40 40"><use href="#t-home"/></svg><span>홈</span></button>
+  <button class="dk" data-sheet="calendar"><svg viewBox="0 0 40 40"><use href="#t-cal"/></svg><span>캘린더</span></button>
+  <button class="dk-main" id="collectBtn" aria-label="지금 수집"><svg><use href="#i-refresh"/></svg></button>
+  <button class="dk" data-sheet="issue"><svg viewBox="0 0 40 40"><use href="#t-issue"/></svg><span>이슈</span></button>
+  <button class="dk" data-sheet="prefs"><svg viewBox="0 0 40 40"><use href="#t-gear"/></svg><span>설정</span></button>
 </nav>
+
+<!-- full-screen sub pages -->
+<section class="sheetpage" id="sp-calendar" aria-label="캘린더">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>캘린더</b></div>
+  <div class="sp-body wrap">
+    <div class="cal"><div class="cal-h"><button id="calPrev" aria-label="이전 달"><svg><use href="#i-left"/></svg></button><b id="calTitle"></b><button id="calNext" aria-label="다음 달"><svg><use href="#i-arrow"/></svg></button></div><div class="grid7" id="calGrid"></div></div>
+    <div class="evlist" id="evList"></div>
+  </div>
+</section>
+<section class="sheetpage" id="sp-issue" aria-label="이슈">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>이슈</b></div>
+  <div class="sp-body wrap"><div class="list" id="issueList"></div></div>
+</section>
+<section class="sheetpage" id="sp-prefs" aria-label="설정">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>설정</b></div>
+  <div class="sp-body wrap">
+    <div class="settings">
+      <div class="row"><h4><i></i>화면 모드</h4>
+        <div class="seg" id="themeSeg" role="group" aria-label="화면 모드"><button data-t="auto">자동</button><button data-t="light">라이트</button><button data-t="dark">다크</button></div></div>
+      <div class="row"><h4><i></i>테마 색</h4>
+        <div class="swatches" id="accentSw"><button class="sw" data-a="sky" style="background:#28C3FF" aria-label="하늘"></button><button class="sw" data-a="pink" style="background:#FF5FA8" aria-label="핑크"></button><button class="sw" data-a="purple" style="background:#8C6CFF" aria-label="보라"></button></div></div>
+      <div class="row"><h4><i></i>알림 단계</h4>
+        <div class="diff"><div class="diff-in" id="diffSel"><button style="background:#3CCB6B" data-d="all">전부 받기</button><button style="background:#F5B800" data-d="hot">중요만 즉시 + 아침 묶음</button><button style="background:#FF5FA8" data-d="morning">아침 묶음만</button><button style="background:#8C6CFF" data-d="off">끄기</button><small id="diffNow"></small></div></div>
+        <p class="note">밤 11시 ~ 아침 8시에는 알림이 오지 않고, 아침에 묶어서 옵니다.</p></div>
+      <div class="row"><h4><i></i>알림 연결 (처음 한 번)</h4>
+        <p class="note">1) 알림 키를 만들고 복사 → 2) GitHub 저장소 Settings → Secrets and variables → Actions → New repository secret에 이름 <b>VAPID_PRIVATE_KEY</b>로 붙여넣기 → 3) 알림 켜기</p>
+        <button class="btn sub" id="pushKeyBtn">1. 알림 키 만들기</button>
+        <div id="pushStep1" hidden><input class="field" id="vapidOut" readonly aria-label="알림 키"><button class="btn sub" id="copyKey">키 복사</button>
+          <a class="btn sub" href="https://github.com/Korrieau/otaku-news/settings/secrets/actions/new" target="_blank" rel="noopener">2. GitHub 비밀값 등록 화면</a></div>
+        <button class="btn" id="pushOnBtn">3. 알림 켜기</button><span id="pushState" class="note"></span></div>
+      <div class="row"><h4><i></i>GitHub 토큰</h4><p class="note">'지금 수집' 버튼과 알림 설정 저장에 씁니다. 이 폰에만 저장됩니다. 권한은 otaku-news 저장소의 Actions 읽기/쓰기만.</p>
+        <input class="field" id="tokenField" type="password" placeholder="github_pat_..." autocomplete="off" aria-label="GitHub 토큰"></div>
+      <p class="updated" id="dataInfo"></p>
+    </div>
+  </div>
+</section>
 
 <div class="menu" id="menu" role="dialog" aria-label="메뉴">
   <button class="x" id="menuClose" aria-label="메뉴 닫기"><svg><use href="#i-x"/></svg></button>
-  <nav>
-    <button data-go="home"><b>HOME</b><small>홈</small></button><span class="sep"></span>
-    <button data-go="news"><b>NEWS</b><small>뉴스</small></button><span class="sep"></span>
-    <button data-go="cbt"><b>NEW GAME</b><small>신작 · 테스트 · 중국 일정</small></button><span class="sep"></span>
-    <button data-go="goods"><b>GOODS</b><small>굿즈 · 피규어</small></button><span class="sep"></span>
-    <button data-go="collab"><b>COLLAB</b><small>콜라보</small></button><span class="sep"></span>
-    <button data-go="issue"><b>ISSUE</b><small>이슈</small></button><span class="sep"></span>
-    <button data-go="video"><b>VIDEO</b><small>공식 영상</small></button><span class="sep"></span>
-    <button data-go="calendar"><b>CALENDAR</b><small>캘린더</small></button><span class="sep"></span>
-    <button data-go="prefs"><b>SETTING</b><small>설정</small></button>
-  </nav>
+  <nav id="menuNav"></nav>
   <button class="cta" id="menuCollect">지금 수집하기<span class="arr"><svg><use href="#i-arrow"/></svg></span></button>
 </div>
 
@@ -231,7 +143,6 @@
   <div class="doing"><svg viewBox="0 0 64 64"><path fill="#fff" d="M38 6l20 20-7 7-5-5-26 26a5 5 0 0 1-7-7l26-26-5-5z"/></svg><b>Working!</b><small>새 소식을 모으는 중</small></div>
   <div class="result"><b>New!</b><em id="newCount">0</em><small>새 소식이 도착했어요</small></div>
 </div>
-<div class="wipe" id="wipe" aria-hidden="true"><i></i></div>
 <div class="toast" id="toast" role="status"><svg><use href="#i-spark"/></svg><span id="toastTx"></span></div>
 <script src="app.js"></script>
 </body>
