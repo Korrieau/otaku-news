@@ -108,7 +108,7 @@ def anilist_lists() -> dict:
     return {
         "upcoming": [_row(m, "anime") for m in d["up"]["media"]],
         "airing": [_row(m, "anime") for m in d["air"]["media"]],
-        "manga": [_row(m, "manga") for m in d["manga"]["media"]] + [r for r in (_row(m, "manga") for m in d["mup"]["media"]) if not r["date"] or r["date"] >= today.strftime("%Y")],
+        "manga": [r for r in (_row(m, "manga") for m in d["manga"]["media"]) if r["date"] >= (today - timedelta(days=45)).strftime("%Y-%m")] + [r for r in (_row(m, "manga") for m in d["mup"]["media"]) if not r["date"] or r["date"] >= today.strftime("%Y")],
     }
 
 
