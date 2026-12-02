@@ -28,7 +28,7 @@
     new: "linear-gradient(135deg,#28C3FF,#7BE2F2)", upd: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", iss: "linear-gradient(135deg,#EC4F9B,#FFA3CF)",
     ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
   };
-  const RGN = { KR: "한국", CN: "중국", JP: "일본", GL: "글로벌" };
+  const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
   const catOf = (x) => (CAT[x.cat] ? x.cat : "upd");
 
   let FEED = { items: [], videos: [], charts: [], briefing: [] };
@@ -46,21 +46,29 @@
     const t = (x.game || x.src || "N").replace(/[^\p{L}\p{N}]/gu, "");
     return esc(t.slice(0, /[A-Za-z]/.test(t[0]) ? 2 : 1).toUpperCase());
   }
-  const img = (src) => src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb>` : "";
+  // min = smallest acceptable natural width; smaller images look blurry when enlarged, so they fall back to the color tile
+  const img = (src, min = 0, alt2 = "") => src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb data-min="${min}"${alt2 ? ` data-alt="${esc(alt2)}"` : ""}>` : "";
   const ico = (d) => d ? `<img class="srcico" src="icons/src/${esc(d)}.png" alt="" loading="lazy" data-fb>` : "";
   const ribbon = (c) => `<span class="ribbon ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
   const tag = (c) => `<span class="tag ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
   // broken image -> fall back to gradient tile
+  function dropImg(t) { t.parentElement && t.parentElement.classList.remove("has-img"); t.remove(); }
   document.addEventListener("error", (e) => {
     const t = e.target;
-    if (t.tagName === "IMG" && t.hasAttribute("data-fb")) { t.parentElement && t.parentElement.classList.remove("has-img"); t.remove(); }
+    if (t.tagName !== "IMG" || !t.hasAttribute("data-fb")) return;
+    if (t.dataset.alt) { const a = t.dataset.alt; t.removeAttribute("data-alt"); t.src = a; return; }
+    dropImg(t);
+  }, true);
+  document.addEventListener("load", (e) => {
+    const t = e.target;
+    if (t.tagName === "IMG" && t.hasAttribute("data-fb") && t.naturalWidth < (+t.dataset.min || 0)) dropImg(t);
   }, true);
 
   // ---------- render ----------
   function card(x, i) {
     const c = catOf(x);
     return `<button class="card rise" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
-      <div class="sq${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image)}</div>
+      <div class="sq${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 120)}</div>
       <div class="tx"><div class="meta">${tag(c)}<span class="rg">${esc(x.region)}</span>${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div>
       <h3>${esc(x.title)}</h3><p>${esc(x.summary || "")}</p></div>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }
@@ -82,7 +90,14 @@
     const since = Date.now() - 48 * 3600e3;
     let picks = it.filter((x) => x.importance >= 2 && new Date(x.published) > since).sort((a, b) => b.importance - a.importance || (b.published > a.published ? 1 : -1)).slice(0, 6);
     if (picks.length < 3) picks = [...it].sort((a, b) => (b.importance || 0) - (a.importance || 0)).slice(0, 6);
-    $("#pickList").innerHTML = picks.length ? picks.map(pickCard).join("") : empty("아직 소식이 없어요", "수집이 끝나면 채워집니다");
+    picks = [...picks.filter((x) => x.image), ...picks.filter((x) => !x.image)].slice(0, 6);
+    $("#pickList").innerHTML = picks.length ? picks.map((x, i) => {
+      const c = catOf(x);
+      return `<button class="bslide${i ? "" : " on"}" data-id="${esc(x.id)}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 360)}<span class="bshade"></span>${ribbon(c)}
+        <span class="btxt"><span class="meta">${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</span><h3>${esc(x.title)}</h3></span></button>`;
+    }).join("") : empty("아직 소식이 없어요", "수집이 끝나면 채워집니다");
+    $("#bdots").innerHTML = picks.map((_, i) => `<button class="${i ? "" : "on"}" data-b="${i}" aria-label="${i + 1}번 소식"></button>`).join("");
+    startBanner();
     $("#homeList").innerHTML = it.slice(0, 5).map(card).join("");
     const nw = FEED.items.filter((x) => catOf(x) === "new").slice(0, 3);
     $("#homeCbt").innerHTML = nw.length ? nw.map(card).join("") : (FEED.charts[0] ? chartRow(FEED.charts[0]) : "");
@@ -108,17 +123,36 @@
       $("#cbtList").innerHTML = FEED.charts.length ? `<div class="charts">${FEED.charts.map(chartRow).join("")}</div><p class="updated">TapTap 예약 순위 중 2차원 태그 게임만 표시</p>` : empty("순위 데이터가 없어요", "다음 수집 때 다시 시도합니다");
       return;
     }
-    const list = cbtTab === "test" ? FEED.items.filter((x) => x.cbt) : FEED.items.filter((x) => catOf(x) === "new");
-    $("#cbtList").innerHTML = list.length ? list.slice(0, 60).map((x, i) => {
-      const extra = (x.cbt_period || x.cbt_platform) ? `<dl class="dl" style="margin-top:4px">${x.cbt_period ? `<dt>기간</dt><dd>${esc(x.cbt_period)}</dd>` : ""}${x.cbt_platform ? `<dt>기기</dt><dd>${esc(x.cbt_platform)}</dd>` : ""}</dl>` : "";
-      return card(x, i).replace("</p></div>", `</p>${extra}</div>`);
-    }).join("") : empty(cbtTab === "test" ? "테스트 소식이 아직 없어요" : "신작 소식이 아직 없어요", "새 소식이 들어오면 여기에 모입니다");
+    const list = cbtTab === "test" ? FEED.items.filter((x) => x.cbt) : FEED.items.filter((x) => catOf(x) === "new" || x.cbt);
+    if (!list.length) { $("#cbtList").innerHTML = empty(cbtTab === "test" ? "테스트 소식이 아직 없어요" : "신작 소식이 아직 없어요", "새 소식이 들어오면 여기에 모입니다"); return; }
+    const today = kstDate();
+    const kindOf = (x) => { const l = (x.event_label || "") + " " + x.title; return /출시|정식|launch/i.test(l) ? ["출시", "k-launch"] : /테스트|CBT|베타/i.test(l) || x.cbt ? ["테스트", "k-test"] : /사전/.test(l) ? ["사전등록", "k-pre"] : /업데이트/.test(l) ? ["업데이트", "k-upd"] : ["소식", "k-etc"]; };
+    const up = list.filter((x) => x.event_date && x.event_date >= today).sort((p, q) => p.event_date.localeCompare(q.event_date));
+    const rest = list.filter((x) => !(x.event_date && x.event_date >= today));
+    const wd = ["일", "월", "화", "수", "목", "금", "토"];
+    const dayLabel = (d) => { const t = new Date(d + "T00:00:00+09:00"); const diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5); return `${d.slice(5).replace("-", ".")} (${wd[t.getDay()]})<small>${diff === 0 ? "오늘" : diff > 0 ? `D-${diff}` : ""}</small>`; };
+    const row = (x) => { const c = catOf(x), k = kindOf(x); return `<button class="tl-item" data-id="${esc(x.id)}"><span class="ti${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 100)}</span>
+      <span><b><span class="tl-kind ${k[1]}">${k[0]}</span>${esc(x.game || x.title)}</b><small>${esc(x.game ? x.title : x.summary || "")}</small><small>${esc(RGN[x.region] || x.region)} · ${esc(x.src)}</small></span></button>`; };
+    let h = "";
+    if (up.length) {
+      h += '<div class="sec" style="margin-top:18px"><h2 style="font-size:17px">UPCOMING<small>다가오는 일정</small></h2></div><div class="tl">';
+      let last = "";
+      for (const x of up) { if (x.event_date !== last) { h += `<div class="tl-day">${dayLabel(x.event_date)}</div>`; last = x.event_date; } h += row(x); }
+      h += "</div>";
+    }
+    if (rest.length) {
+      h += '<div class="sec" style="margin-top:22px"><h2 style="font-size:17px">LATEST<small>최근 신작 소식</small></h2></div><div class="tl">';
+      let last = "";
+      for (const x of rest.slice(0, 50)) { const d = kstDate(new Date(x.published)); if (d !== last) { h += `<div class="tl-day past">${dayLabel(d)}</div>`; last = d; } h += row(x); }
+      h += "</div>";
+    }
+    $("#cbtList").innerHTML = h;
   }
 
   function gcard(x, i) {
     const c = catOf(x);
     return `<button class="gcard rise" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
-      <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image)}</div>
+      <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image, 200)}</div>
       <div class="meta">${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div><h3>${esc(x.title)}</h3></button>`;
   }
   const isFig = (x) => /피규어|フィギュア|figure|ねんどろいど|넨도로이드|figma|プライズ|프라이즈|scale|스케일/i.test((x.title_orig || "") + " " + x.title);
@@ -128,7 +162,7 @@
     if (goodsTab === "game") list = list.filter((x) => x.game);
     if (goodsTab === "fig") list = list.filter(isFig);
     $("#goodsList").innerHTML = list.length ? list.slice(0, 80).map(gcard).join("") : empty("굿즈 소식이 아직 없어요", "새 굿즈·피규어 소식이 들어오면 모입니다");
-    $("#homeGoods").innerHTML = FEED.items.filter((x) => x.goods && x.image).slice(0, 10).map(gcard).join("");
+    $("#homeGoods").innerHTML = FEED.items.filter((x) => x.goods && x.image).slice(0, 4).map(gcard).join("");
   }
   function renderCollab() {
     const list = FEED.items.filter((x) => x.collab);
@@ -145,7 +179,7 @@
 
   function renderVideo() {
     $("#vidList").innerHTML = FEED.videos.length ? FEED.videos.map((v, i) => `<button class="vid rise" data-v="${i}" style="animation-delay:${Math.min(i, 8) * 0.03}s">
-      <div class="vthumb has-img" style="background:${GR.upd}">${img(v.thumb)}<span class="play"><svg><use href="#i-play"/></svg></span></div>
+      <div class="vthumb has-img" style="background:${GR.upd}">${img(v.thumb, 0, v.thumb_fb || "")}<span class="play"><svg><use href="#i-play"/></svg></span></div>
       <h3>${esc(v.title)}</h3><small>${esc(v.ch)} · ${ago(v.published)}</small></button>`).join("") : empty("영상이 없어요", "공식 채널에 새 영상이 올라오면 모입니다");
   }
 
@@ -201,14 +235,21 @@
     }
     show(v);
   }
+  const TAB_VIEWS = ["home", "news", "cbt", "goods", "collab", "video"];
+  const stack = [];
+  let goingBack = false;
   function show(v) {
+    if (cur && cur !== v && !goingBack) { stack.push(cur); if (stack.length > 20) stack.shift(); }
+    goingBack = false;
     cur = v;
+    $("#backBtn").hidden = TAB_VIEWS.includes(v);
     $$(".view").forEach((s) => s.classList.toggle("on", s.dataset.view === v));
     $$(".tab").forEach((t) => (t.dataset.go === v ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current")));
     if (location.hash !== "#" + v) history.replaceState(null, "", "#" + v);
     closeMenu(); window.scrollTo({ top: 0 });
   }
   window.addEventListener("hashchange", () => go(location.hash.slice(1)));
+  $("#backBtn").onclick = () => { let p = stack.pop(); while (p === cur) p = stack.pop(); goingBack = true; go(p || "home"); };
 
   // ---------- menu / popup ----------
   const menu = $("#menu"), pop = $("#pop");
@@ -234,18 +275,15 @@
     pop.classList.add("on");
   }
   function openVid(v) {
-    pop.style.setProperty("--cat", CAT.upd[2]);
-    $("#popTitle").textContent = v.title; $("#popCat").textContent = "영상"; $("#popSrc").textContent = `${v.ch} · ${ago(v.published)}`;
-    $("#popRegion").textContent = "YouTube";
-    $("#popMedia").innerHTML = `<div class="player"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?playsinline=1&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`;
-    $("#popSum").textContent = ""; $("#popPts").innerHTML = ""; $("#popPtsLbl").hidden = true;
-    $("#popOrig").hidden = true; $("#popClaude").hidden = true;
-    $("#popMeta").innerHTML = `${ico("youtube.com")}${esc(v.ch)}`;
-    $("#popIcon").setAttribute("href", "#t-video");
-    $("#popLink").href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
-    $("#popLink").innerHTML = '<svg><use href="#i-play"/></svg>유튜브에서 보기';
-    pop.classList.add("on");
+    $("#vframe").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}?playsinline=1&autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+    $("#vtitle").textContent = v.title; $("#vch").textContent = `${v.ch} · ${ago(v.published)}`;
+    $("#vyt").href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+    $("#vpop").classList.add("on");
   }
+  function closeVid() { $("#vpop").classList.remove("on"); $("#vframe").innerHTML = ""; }
+  $("#vclose").onclick = closeVid;
+  $("#vpop").addEventListener("click", (e) => { if (e.target.id === "vpop") closeVid(); });
+
   function closePop() { pop.classList.remove("on"); $("#popMedia").innerHTML = ""; }
 
   document.addEventListener("click", (e) => {
@@ -255,7 +293,7 @@
     if (e.target.closest("[data-close]") || e.target === pop) closePop();
     if (e.target.id === "moreNews") { newsLimit += 40; renderNews(); }
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePop(); closeMenu(); } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closePop(); closeMenu(); closeVid(); } });
 
   $("#catFilter").innerHTML = [["all", "전체"], ...Object.entries(CAT).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button data-c="${k}" aria-pressed="${k === "all"}">${l}</button>`).join("");
   $("#catFilter").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; curCat = b.dataset.c; newsLimit = 40; $$("#catFilter button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderNews(); });
@@ -393,6 +431,28 @@
     } catch (e) { out.className = "err-line"; out.textContent = "연결 실패: " + (e && e.message ? e.message : e); }
   };
   if (store.get("on-push")) { $("#pushState").className = "ok-line"; $("#pushState").textContent = "이 폰은 알림이 연결되어 있어요."; }
+
+  // ---------- banner ----------
+  let bTimer = null, bIdx = 0;
+  function showSlide(i) {
+    const s = $$("#pickList .bslide"); if (!s.length) return;
+    bIdx = (i + s.length) % s.length;
+    s.forEach((el, k) => el.classList.toggle("on", k === bIdx));
+    $$("#bdots button").forEach((el, k) => el.classList.toggle("on", k === bIdx));
+  }
+  function startBanner() { clearInterval(bTimer); bIdx = 0; bTimer = setInterval(() => showSlide(bIdx + 1), 5000); }
+  $("#bdots").addEventListener("click", (e) => { const b = e.target.closest("[data-b]"); if (!b) return; e.stopPropagation(); showSlide(+b.dataset.b); startBannerFrom(+b.dataset.b); });
+  function startBannerFrom(i) { clearInterval(bTimer); bIdx = i; bTimer = setInterval(() => showSlide(bIdx + 1), 5000); }
+  // swipe on banner changes slide without scrolling the page sideways
+  (() => { let x0 = null; const el = $("#banner");
+    el.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener("touchend", (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { showSlide(bIdx + (dx < 0 ? 1 : -1)); startBannerFrom(bIdx); } x0 = null; }, { passive: true });
+  })();
+
+  // ---------- install guide (Safari tab instead of home-screen app) ----------
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !store.get("on-guide")) $("#guide").hidden = false;
+  $("#guideOk").onclick = () => { $("#guide").hidden = true; store.set("on-guide", "1"); };
 
   // ---------- boot ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

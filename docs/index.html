@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="오타쿠news">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -45,6 +45,7 @@
 </svg>
 
 <header class="hdr">
+  <button class="icon-btn back-btn" id="backBtn" aria-label="뒤로" hidden><svg><use href="#i-left"/></svg></button>
   <div class="logo" aria-label="오타쿠news"><span class="ko">오타쿠</span><span class="en">news</span><svg class="star" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
   <button class="icon-btn bell" id="bellBtn" aria-label="새 중요 소식"><svg viewBox="0 0 40 40" width="28" height="28" style="width:28px;height:28px"><use href="#t-bell"/></svg><span class="bang" hidden>0</span></button>
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
@@ -71,13 +72,13 @@
     </div>
     <div class="wrap">
       <div class="sec rise" style="animation-delay:.12s"><h2>PICK UP<small>오늘의 핵심</small></h2></div>
-      <div class="carousel rise" id="pickList" style="animation-delay:.16s"></div>
+      <div class="banner rise" id="banner" style="animation-delay:.16s"><div class="bslides" id="pickList"></div><div class="bdots" id="bdots"></div></div>
       <div class="sec rise" style="animation-delay:.2s"><h2>LATEST<small>최신 소식</small></h2><button class="more" data-go="news">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
       <div class="list rise" id="homeList" style="animation-delay:.24s"></div>
       <div class="sec rise" style="animation-delay:.28s"><h2>NEW GAME<small>신작 · 테스트</small></h2><button class="more" data-go="cbt">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
       <div class="list rise" id="homeCbt" style="animation-delay:.32s"></div>
       <div class="sec rise" style="animation-delay:.34s"><h2>GOODS<small>새 굿즈</small></h2><button class="more" data-go="goods">전체 보기<svg><use href="#i-arrow"/></svg></button></div>
-      <div class="carousel rise" id="homeGoods" style="animation-delay:.36s"></div>
+      <div class="ggrid rise" id="homeGoods" style="animation-delay:.36s"></div>
     </div>
   </section>
 
@@ -85,7 +86,7 @@
     <div class="wrap">
       <div class="sec rise"><h2>NEWS<small>뉴스</small></h2></div>
       <div class="capsule rise" id="catFilter" role="group" aria-label="종류 필터" style="animation-delay:.05s"></div>
-      <div class="tablist" id="rgFilter" role="group" aria-label="지역 필터"><button data-r="all" aria-pressed="true">전체</button><button data-r="KR" aria-pressed="false">한국</button><button data-r="CN" aria-pressed="false">중국</button><button data-r="JP" aria-pressed="false">일본</button><button data-r="GL" aria-pressed="false">글로벌</button></div>
+      <div class="tablist" id="rgFilter" role="group" aria-label="지역 필터"><button data-r="all" aria-pressed="true">전체</button><button data-r="KR" aria-pressed="false">한국</button><button data-r="CN" aria-pressed="false">중국</button><button data-r="JP" aria-pressed="false">일본</button><button data-r="TW" aria-pressed="false">대만</button><button data-r="US" aria-pressed="false">미국</button><button data-r="GL" aria-pressed="false">글로벌</button></div>
       <div class="list" id="newsList"></div>
     </div>
   </section>
@@ -215,6 +216,17 @@
   </div>
 </div>
 
+<div class="vpop" id="vpop" role="dialog" aria-modal="true" aria-label="영상">
+  <button class="vclose" id="vclose" aria-label="닫기"><svg><use href="#i-x"/></svg></button>
+  <div class="vbox"><div class="vframe" id="vframe"></div><b id="vtitle"></b><small id="vch"></small>
+    <a class="btn sub" id="vyt" href="#" target="_blank" rel="noopener">유튜브 앱에서 보기</a></div>
+</div>
+<div class="guide" id="guide" hidden>
+  <div class="gbox"><b>앱으로 설치해서 쓰세요</b>
+    <p>지금은 사파리 웹페이지로 열려 있어서 위아래 주소창·도구막대가 보입니다.</p>
+    <ol><li>아래 <b>공유 버튼</b>(네모 위 화살표)</li><li><b>홈 화면에 추가</b></li><li><b>웹 앱으로 열기</b>가 켜져 있는지 확인 → <b>추가</b></li><li>홈 화면의 아이콘으로 실행</li></ol>
+    <button class="btn" id="guideOk">확인</button></div>
+</div>
 <div class="working" id="working" role="status" aria-live="polite">
   <div class="doing"><svg viewBox="0 0 64 64"><path fill="#fff" d="M38 6l20 20-7 7-5-5-26 26a5 5 0 0 1-7-7l26-26-5-5z"/></svg><b>Working!</b><small>새 소식을 모으는 중</small></div>
   <div class="result"><b>New!</b><em id="newCount">0</em><small>새 소식이 도착했어요</small></div>

@@ -9,7 +9,7 @@ import requests
 from games import COMPANIES, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
-LANG = {"KR": "ko", "JP": "ja", "CN": "zh-CN", "GL": "en"}
+LANG = {"KR": "ko", "JP": "ja", "CN": "zh-CN", "TW": "zh-TW", "GL": "en", "US": "en"}
 
 # Game / IP names: original -> Korean official name. Applied before translation so names stay correct.
 GLOSSARY = {
@@ -115,7 +115,8 @@ LABELS = [(r"출시|発売|配信開始|リリース|上线|launch|release", "�
 
 GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu", "インサイド グッズ"}
 GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
-COLLAB_RE = r"コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
+FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
+COLLAB_RE = r"聯動|聯名|联名|合作|합작|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
 KIDS_RE = r"スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
 
 
@@ -124,6 +125,10 @@ def is_sub(it: dict) -> bool:
     t = (title + " " + it.get("text", "")).lower()
     if any(b in t for b in BLACK) or re.search(KIDS_RE, title, re.I):
         return False
+    if it.get("gn"):  # Google News goods/collab search: figure/prize words, or goods/collab about a known game
+        if re.search(FIG_RE, title, re.I):
+            return True
+        return bool(re.search(GOODS_RE + "|" + COLLAB_RE, title, re.I)) and mentions_game(title)
     if it["src"] in GOODS_FEEDS:
         return bool(re.search(GOODS_RE, title, re.I)) or mentions_game(title)
     if it["src"] == "MoguLive":  # also covers VR/XR; keep only VTuber news
@@ -138,7 +143,7 @@ def is_sub(it: dict) -> bool:
 def classify(it: dict) -> dict:
     t = it["title"]
     full = t + " " + it.get("text", "")
-    goods = it["src"] in GOODS_FEEDS or bool(re.search(GOODS_RE, t, re.I))
+    goods = it["src"] in GOODS_FEEDS or bool(re.search(GOODS_RE, t, re.I)) or (it.get("gn") and bool(re.search(FIG_RE, t, re.I)))
     collab = bool(re.search(COLLAB_RE, t, re.I))
     cat = "upd"
     for c, rx in CAT_RULES:

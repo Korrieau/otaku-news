@@ -24,7 +24,7 @@ import requests
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
-from sources import FAMITSU, FEEDS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
+from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -252,7 +252,7 @@ def fetch_youtube() -> list[dict]:
             if pub < cutoff:
                 continue
             out.append({"id": vid, "title": title, "ch": ch["name"], "published": iso(pub),
-                        "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
+                        "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
             if len(out) >= 2:
                 break
         return out
@@ -263,6 +263,44 @@ def fetch_youtube() -> list[dict]:
     vids.sort(key=lambda v: v["published"], reverse=True)
     log("youtube ok", len(vids))
     return vids[:120]
+
+
+def fetch_gnews() -> list[dict]:
+    """Google News search results for goods/collab queries (links decoded later for kept items)."""
+    out = []
+    for q, lang in GNEWS:
+        hl, gl, ceid, region = {"ja": ("ja", "JP", "JP:ja", "JP"), "ko": ("ko", "KR", "KR:ko", "KR"),
+                                "zh-CN": ("zh-CN", "CN", "CN:zh-Hans", "CN"), "zh-TW": ("zh-TW", "TW", "TW:zh-Hant", "TW"),
+                                "en": ("en-US", "US", "US:en", "US")}[lang]
+        try:
+            r = HTTP.get("https://news.google.com/rss/search", params={"q": q + " when:3d", "hl": hl, "gl": gl, "ceid": ceid}, timeout=20)
+            fp = feedparser.parse(r.content)
+        except Exception:
+            continue
+        for e in fp.entries[:15]:
+            t = e.get("published_parsed")
+            pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
+            title = clean(e.get("title", ""), 200)
+            pubname = (e.get("source") or {}).get("title", "") or "Google News"
+            if title.endswith(" - " + pubname):
+                title = title[: -len(pubname) - 3]
+            out.append({"id": hid("gn" + title), "url": e.get("link", ""), "title": title, "text": "", "image": "",
+                        "published": iso(min(pub, NOW)), "src": pubname[:20], "domain": "", "region": region,
+                        "kind": "news", "gn": True})
+        time.sleep(0.8)
+    log("gnews ok", len(out))
+    return out
+
+
+def resolve_gnews(it: dict):
+    try:
+        from googlenewsdecoder import gnewsdecoder
+        r = gnewsdecoder(it["url"], interval=0.5)
+        if r.get("success"):
+            it["url"] = r["decoded_url"]
+            it["domain"] = re.sub(r"^www\.", "", it["url"].split("/")[2])
+    except Exception:
+        pass
 
 
 def og_image(url: str) -> str:
@@ -520,6 +558,7 @@ def main():
         for r in ex.map(fetch_feed, FEEDS):
             raw.extend(r)
     raw.extend(fetch_famitsu())
+    raw.extend(fetch_gnews())
     tap = fetch_taptap()
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
@@ -562,7 +601,16 @@ def main():
         if parse_iso(it["published"]) < NOW - window:
             continue
         by_id[it["id"]] = it
-    new = sorted(by_id.values(), key=lambda x: x["published"], reverse=True)[:MAX_NEW_PER_RUN]
+    # same press release in several outlets -> keep one (prefer direct feeds over Google News)
+    uniq, keys = {}, {x2: 1 for x2 in state.get("title_keys", [])}
+    for it in sorted(by_id.values(), key=lambda x: (bool(x.get("gn")), x["published"])):
+        k = re.sub(r"[\W_]+", "", it["title"].lower())[:36]
+        if k in keys or k in uniq:
+            seen[it["id"]] = iso(NOW)
+            continue
+        uniq[k] = it
+    state["title_keys"] = (list(keys) + list(uniq))[-3000:]
+    new = sorted(uniq.values(), key=lambda x: x["published"], reverse=True)[:MAX_NEW_PER_RUN]
     log("new candidates", len(new))
 
     # 3) AI judge + translate
@@ -603,11 +651,16 @@ def main():
     log("kept", len(kept))
 
     # 4) images + source icons
-    need = [it for it in kept if not it.get("image")]
+    gn = [it for it in kept if it.get("gn")]
+    for it in gn:  # sequential: decoder is rate limited
+        resolve_gnews(it)
+    # prefer the article's large og:image over small RSS thumbnails
+    need = [it for it in kept if it["src"] != "TapTap" and "news.google.com" not in it["url"]]
     with ThreadPoolExecutor(8) as ex:
         for it, img in zip(need, ex.map(lambda x: og_image(x["url"]), need)):
-            it["image"] = img
-    for d in {it["domain"] for it in kept} | {"taptap.cn", "youtube.com"}:
+            if img:
+                it["image"] = img
+    for d in {it["domain"] for it in kept if it["domain"]} | {"taptap.cn", "youtube.com"}:
         ensure_icon(d)
 
     # 5) merge + prune
@@ -621,7 +674,7 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank", "_cal"):
+        for k in ("feed_url", "_ko", "_rank", "_cal", "gn"):
             it.pop(k, None)
         it["ai"] = client is not None
         items[it["id"]] = it
