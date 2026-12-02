@@ -491,4 +491,33 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
             o = re.sub(r"(\d+)\s?월\s?(\d+)\s?일", r"\1월 \2일", o)
             o = re.sub(r"(\d+)\s?년\s?(\d+)월", r"\1년 \2월", o)
             cache[t] = o.strip()
+    _fix_residual(cache, [t for t in dict.fromkeys(texts) if t and t in cache])
     return [cache.get(t, t) for t in texts]
+
+
+RESID = re.compile(r"[\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf][\u3040-\u30ff\u4e00-\u9fff\u3400-\u4dbf・ー〜]*")
+
+
+def _fix_residual(cache: dict, keys: list):
+    """Outputs that still contain Chinese/Japanese: retranslate the whole text with sl=auto, then translate leftover word fragments."""
+    resid = lambda v: sum(len(m.group(0)) for m in RESID.finditer(v))  # noqa: E731
+    bad = [k for k in keys if resid(cache.get(k, "")) >= 2]
+    if not bad:
+        return
+    for i in range(0, len(bad), 40):
+        chunk = bad[i:i + 40]
+        out = _gtx([_apply_glossary(k.replace("\n", " ")) for k in chunk], "auto")
+        if out:
+            for k, o in zip(chunk, out):
+                o = _restore(o)
+                for a_, b_ in POSTFIX.items():
+                    o = o.replace(a_, b_)
+                if HANGUL.search(o) and resid(o) < resid(cache[k]):
+                    cache[k] = o.strip()
+    frags = sorted({m.group(0) for k in bad for m in RESID.finditer(cache.get(k, "")) if len(m.group(0)) >= 2 and not re.search(r"\d", m.group(0))})
+    if not frags:
+        return
+    out = _gtx([_apply_glossary(f) for f in frags], "auto") or []
+    done = {f: _restore(o).strip() for f, o in zip(frags, out) if o and not RESID.search(_restore(o))}
+    for k in bad:
+        cache[k] = re.sub(r"\s{2,}", " ", RESID.sub(lambda m: done.get(m.group(0), m.group(0)), cache[k])).strip()

@@ -626,7 +626,7 @@ def main():
     names_ko = rules.translate([g["title"] for g in fresh_tt], "zh-CN", tcache)
     recs_ko = rules.translate([g["rec"] for g in fresh_tt], "zh-CN", tcache)
     for g, nk, rk in zip(fresh_tt, names_ko, recs_ko):
-        name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
+        name = nk
         ranks = " · ".join({"reserve": "예약", "new": "신작", "hot": "인기"}[k] + f" {v}위" for k, v in g["ranks"].items())
         raw.append({"id": hid(g["url"]), "url": g["url"], "title": f"[TapTap {ranks}] {name}",
                     "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}",
@@ -639,7 +639,7 @@ def main():
     cal_names = rules.translate([e["title"] for e in cal_new], "zh-CN", tcache)
     for e, nk in zip(cal_new, cal_names):
         kind = TAPTAP_EVENT_KO.get(e["type"], e["type"] or "일정")
-        name = nk if nk == e["title"] or e["title"] in rules.GLOSSARY else f"{nk} ({e['title']})"
+        name = nk
         raw.append({"id": hid(f"tapcal{e['event_id']}"), "url": e["url"], "title": f"[중국 {kind} {e['date'][5:].replace('-', '.')}] {name}",
                     "text": f"TapTap 일정: {e['date']} {kind} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in e['tags'])}", "image": e["banner"] or e["icon"],
                     "published": iso(NOW), "src": "TapTap", "domain": "taptap.cn", "region": "CN", "kind": "news",
@@ -652,7 +652,7 @@ def main():
     b_names = rules.translate([g["title"] for g in b_new], "zh-CN", tcache)
     b_desc = rules.translate([rules.summarize(g["desc"], g["title"], 90) for g in b_new], "zh-CN", tcache)
     for g, nk, dk in zip(b_new, b_names, b_desc):
-        name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
+        name = nk
         raw.append({"id": hid("bili" + g["title"]), "url": g["url"], "title": f"[빌리빌리 예약 {g['rank']}위] {name}",
                     "text": f"{dk} · {g['dev']} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
                     "src": "bilibili", "domain": "biligame.com", "region": "CN", "kind": "news", "_ko": True, "_rank": g["rank"], "_bili": g["title"]})
@@ -791,7 +791,7 @@ def main():
         elif x.get("cat") == "iss":
             x["cat"] = "upd"
     # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
-    redo = [x for x in items.values() if x.get("tv") != 4 and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
+    redo = [x for x in items.values() if (x.get("tv") != 4 or rules.RESID.search(x["title"] + " " + (x.get("summary") or ""))) and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
     if redo:
         trc = state.setdefault("tr", {})
         for x in redo:
@@ -835,6 +835,15 @@ def main():
     import article
     ART = DATA / "a"
     ART.mkdir(parents=True, exist_ok=True)
+    for x in items.values():  # reader files that still hold Chinese/Japanese text -> rebuild with the new translator
+        if x.get("art") and not x.get("official") and not x.get("art_v"):
+            try:
+                b0 = json.loads((ART / f"{x['id']}.json").read_text())
+                if sum(len(m.group(0)) for p_ in b0.get("paras", []) for m in rules.RESID.finditer(p_)) >= 6:
+                    x["art"], x["art_try"] = 0, 0
+            except Exception:  # noqa: BLE001
+                pass
+            x["art_v"] = 1
     cand = sorted([x for x in items.values() if not x.get("art") and (x.get("art_try") or 0) < 2 and x["src"] not in ("TapTap", "bilibili")
                    and "news.google.com" not in x["url"]], key=lambda x: x["published"], reverse=True)[:70]
 

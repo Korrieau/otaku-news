@@ -67,7 +67,10 @@
   const ribbon = (c) => `<span class="ribbon ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
   const tag = (c) => `<span class="tag ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
   const empty = (t, s) => `<div class="empty"><b>${t}</b>${s}</div>`;
-  const nm = (o) => o.title_ko || o.title;
+  // display: Korean only (drop "(原文)" leftovers)
+  const ORIG_PAREN = /\s*[(（][^()（）]*[\u3040-\u30ff\u4e00-\u9fff][^()（）]*[)）]/g;
+  const ko = (s) => String(s || "").replace(ORIG_PAREN, "").trim();
+  const nm = (o) => ko(o.title_ko || o.title);
   function dropSlide(sl) {
     const all = $$("#pickList .bslide"); if (all.length <= 1) { dropImg(sl.querySelector("img")); return; }
     const i = all.indexOf(sl); sl.remove(); const dots = $$("#bdots button"); if (dots[i]) dots[i].remove();
@@ -389,8 +392,27 @@
   const pager = $("#pager"), chanbar = $("#chanbar");
   chanbar.innerHTML = CHANNELS.map(([k, l], i) => `<button data-ch="${i}" aria-current="${i === 0}">${l}</button>`).join("") + '<span class="ind" id="ind"></span>';
   pager.innerHTML = CHANNELS.map(([k]) => `<section class="page" data-page="${k}"><div class="page-in" id="pg-${k}"></div></section>`).join("");
-  $("#menuNav").innerHTML = CHANNELS.map(([k, l], i) => `<button data-goch="${k}"><b>${k.toUpperCase()}</b><small>${l}</small></button><span class="sep"></span>`).join("") +
-    `<button data-sheet="calendar"><b>CALENDAR</b><small>캘린더</small></button><span class="sep"></span><button data-sheet="issue"><b>ISSUE</b><small>이슈</small></button><span class="sep"></span><button data-sheet="prefs"><b>SETTING</b><small>설정</small></button>`;
+  function renderMenu() {
+    const up = FEED.updated_at ? new Date(FEED.updated_at) : null;
+    const unread = FEED.items.filter(isNew).length, hot = FEED.items.filter((x) => x.importance >= 3 && new Date(x.published) > Date.now() - 48 * 3600e3).length;
+    const idx = gameIndex(), fol = idx.filter((g) => ME.follow.has(g.name));
+    const today = kstNow().toISOString().slice(0, 10), tmr = new Date(kstNow().getTime() + 864e5).toISOString().slice(0, 10);
+    const soon = allEvents().filter((e) => e.date === today || e.date === tmr).slice(0, 4);
+    const issues = FEED.items.filter((x) => catOf(x) === "iss").length, upd = FEED.items.filter(isUpd).length;
+    const tile = (attr, ico, label, n) => `<button class="my-t" ${attr}><span class="my-i">${ico}</span><b>${label}</b>${n ? `<i>${n}</i>` : ""}</button>`;
+    $("#menuNav").innerHTML = `<h2 class="my-h">MY<small>${up ? `마지막 수집 ${ago(up.toISOString())} · 소식 ${FEED.items.length}건` : "아직 수집 전"}</small></h2>
+      <button class="my-collect" id="menuCollect"><span><b>지금 수집하기</b><small>새 소식을 바로 가져와요 (1~2분)</small></span><span class="arr"><svg><use href="#i-arrow"/></svg></span></button>
+      <div class="my-grid">
+        ${tile('data-act="search"', "🔍", "검색")}${tile('data-act="hot"', "🔥", "중요 소식", hot)}${tile('data-sheet="calendar"', "📅", "일정")}${tile('data-sheet="issue"', "⚠️", "이슈", issues)}
+        ${tile('data-goch="update"', "⬆️", "업데이트", upd)}${tile('data-goch="video"', "▶️", "영상")}${tile('id="readAll"', "✓", "모두 읽음", unread)}${tile('data-sheet="prefs"', "⚙️", "설정·알림")}
+      </div>
+      <section class="my-sec"><div class="my-st"><b>내 게임</b><button data-goch-game>${fol.length ? "편집" : "추가"} →</button></div>
+        ${fol.length ? `<div class="my-games">${fol.map((g) => `<button data-game="${esc(g.name)}"><span class="has-img">${img(g.image, 60)}</span><small>${esc(g.name)}</small>${g.hot ? "<i></i>" : ""}</button>`).join("")}</div>` : `<p class="my-empty">게임 화면에서 ★ 팔로우하면 여기 모이고, 홈 상단에 먼저 보여요.</p>`}</section>
+      <section class="my-sec"><div class="my-st"><b>오늘 · 내일 일정</b><button data-sheet="calendar">전체 →</button></div>
+        ${soon.length ? soon.map((e) => `<button class="my-ev" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><em>${e.date === today ? "오늘" : "내일"}</em><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><b>${esc(e.title)}</b></button>`).join("") : `<p class="my-empty">오늘·내일 잡힌 일정이 없어요.</p>`}</section>
+      <section class="my-sec"><div class="my-st"><b>채널 바로가기</b></div><div class="my-ch">${CHANNELS.map(([k, l]) => `<button data-goch="${k}">${l}</button>`).join("")}</div></section>`;
+    $("#menuCollect").onclick = collect;
+  }
   let curIdx = 0;
   function renderPage(k) { const el = $("#pg-" + k); if (el) el.innerHTML = PAGES[k](); if (k === "home") startBanner(); }
   function renderAll() { CHANNELS.forEach(([k]) => renderPage(k)); renderIssue(); renderCal(); updateMeta(); }
@@ -422,7 +444,7 @@
   // ---------- delegated clicks ----------
   const menu = $("#menu"), pop = $("#pop");
   function closeMenu() { menu.classList.remove("on"); }
-  $("#menuBtn").onclick = () => menu.classList.add("on");
+  $("#menuBtn").onclick = () => { renderMenu(); menu.classList.add("on"); };
   $("#menuClose").onclick = closeMenu;
   document.addEventListener("click", (e) => {
     const t = e.target;
@@ -438,7 +460,8 @@
     if (t.closest("#followBtn")) { toggleFollow(CUR_GAME); return; }
     if (t.closest("#readAll")) { FEED.items.forEach((x) => isNew(x) && markRead(x.id)); renderAll(); toast("모두 읽음 처리했어요"); return; }
     if (t.closest("#bellBtn2")) { $("#bellBtn").click(); return; }
-    if (t.closest("#searchBtn")) { openSearch(); return; }
+    if (t.closest("#searchBtn") || t.closest('[data-act="search"]')) { openSearch(); return; }
+    if (t.closest('[data-act="hot"]')) { closeMenu(); $("#bellBtn").click(); return; }
     if (t.closest("#popShare") || t.closest("#rdShare")) { sharePop(); return; }
     const pg = t.closest("#popGame"); if (pg) { const g = pg.dataset.g; closePop(); openGame(g); return; }
     const bd = t.closest("[data-b]"); if (bd) { showSlide(+bd.dataset.b); restartBanner(); return; }
@@ -615,6 +638,8 @@
       const r = await fetch("data/feed.json?ts=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
       FEED = Object.assign({ items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} }, await r.json());
+      FEED.items.forEach((x) => { x.title = ko(x.title) || x.title; if (x.game) x.game = ko(x.game) || x.game; if (x.summary) x.summary = ko(x.summary); });
+      (FEED.videos || []).forEach((v) => { v.title = ko(v.title) || v.title; });
       ANIME_IPS = new Set(FEED.anime_ips || []); gameIndex();
     } catch (e) { /* offline */ }
     renderAll();
@@ -649,7 +674,7 @@
       if (f.updated_at && f.updated_at !== before) { clearInterval(polling); polling = null; $("#newCount").textContent = f.new_count || 0; w.classList.add("on", "done"); setTimeout(() => w.classList.remove("on", "done"), 2200); }
     }, 20000);
   }
-  $("#collectBtn").onclick = collect; $("#menuCollect").onclick = collect;
+  $("#collectBtn").onclick = collect;
 
   // ---------- settings ----------
   function setTheme(t) {
