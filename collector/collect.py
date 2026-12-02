@@ -217,7 +217,7 @@ def fetch_youtube() -> list[dict]:
                 continue
             out.append({"id": vid, "title": title, "ch": ch["name"], "published": iso(pub),
                         "thumb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
-            if len(out) >= 3:
+            if len(out) >= 2:
                 break
         return out
 
@@ -226,7 +226,7 @@ def fetch_youtube() -> list[dict]:
             vids.extend(r)
     vids.sort(key=lambda v: v["published"], reverse=True)
     log("youtube ok", len(vids))
-    return vids[:60]
+    return vids[:100]
 
 
 def og_image(url: str) -> str:
