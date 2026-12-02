@@ -217,3 +217,16 @@ UPDATE_GAMES = [
     ("그랑블루 판타지", "グラブル"), ("프린세스 커넥트", "プリコネ"), ("무기미도", None), ("스텔라 소라", "ステラソラ"), ("인피니티 니키", None),
 ]
 GNEWS += [(f"{ko} 업데이트", "ko", "upd") for ko, ja in UPDATE_GAMES] + [(f"{ja} アップデート", "ja", "upd") for ko, ja in UPDATE_GAMES if ja]
+
+# Official game goods / collab goods (major subculture titles). Kept when the title names the game and a goods word.
+GOODS_GAMES = [("원신", "原神", "原神"), ("붕괴: 스타레일", "スターレイル", "星穹铁道"), ("젠레스 존 제로", "ゼンゼロ", "绝区零"), ("명조", "鳴潮", "鸣潮"),
+               ("블루 아카이브", "ブルアカ", "蔚蓝档案"), ("니케", "NIKKE", "妮姬"), ("명일방주", "アークナイツ", "明日方舟"), ("우마무스메", "ウマ娘", None),
+               ("페이트 그랜드 오더", "FGO", None), ("프로젝트 세카이", "プロセカ", None), ("학원 아이돌마스터", "学マス", None), ("홀로라이브", "ホロライブ", None),
+               ("엔드필드", "エンドフィールド", "终末地"), ("트릭컬", None, None), ("림버스 컴퍼니", None, None), ("앙상블 스타즈", "あんスタ", None),
+               ("벽람항로", "アズレン", "碧蓝航线"), ("헤븐 번즈 레드", "ヘブバン", None), ("인피니티 니키", None, "无限暖暖"), ("러브 앤 딥스페이스", None, "恋与深空")]
+GNEWS += [(f"{ja} 公式グッズ", "ja") for ko, ja, zh in GOODS_GAMES if ja] + [(f"{ja} コラボグッズ", "ja") for ko, ja, zh in GOODS_GAMES if ja]
+GNEWS += [(f"{ko} 공식 굿즈", "ko") for ko, ja, zh in GOODS_GAMES] + [(f"{zh} 周边 官方", "zh-CN") for ko, ja, zh in GOODS_GAMES if zh]
+GNEWS += [("ufotable cafe コラボ", "ja"), ("アニメイト コラボ グッズ ゲーム", "ja"), ("ローソン コラボ ゲーム", "ja"), ("ファミマ コラボ ゲーム", "ja"),
+          ("GiGO コラボ", "ja"), ("一番くじ ゲーム", "ja"), ("POP UP PARADE ゲーム", "ja"), ("米哈游 官方周边", "zh-CN"), ("鹰角 官方周边", "zh-CN")]
+GNEWS += [("体験版 配信開始 ADV", "ja"), ("ノベルゲーム 発売日決定", "ja"), ("美少女 ゲーム Steam 発売", "ja"), ("Steam 体験版 アニメ調", "ja"),
+          ("TCG デジタル 配信", "ja"), ("ブシロード 新作 ゲーム", "ja"), ("インディー ゲーム 魔法少女", "ja")]

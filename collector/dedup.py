@@ -28,39 +28,73 @@ def _ts(x):
 
 
 def _score(x) -> float:
-    return (2 if x.get("image") else 0) + (1 if x.get("summary") else 0) + (1.5 if any(p in (x.get("domain") or "") for p in PREF) else 0) + (x.get("importance") or 0) * 0.3
+    return (-3 if x.get("src") == "TapTap" else 0) + (3 if x.get("official") else 0) + (2 if x.get("image") else 0) + (1 if x.get("summary") else 0) + (1.5 if any(p in (x.get("domain") or "") for p in PREF) else 0) + (x.get("importance") or 0) * 0.3
+
+
+EVT = {"launch": r"출시|발매|릴리스|정식 서비스|配信開始|リリース|発売|上线|公测|launch|release", "predl": r"사전 ?다운로드|事前ダウンロード|预下载|pre-?load",
+       "prereg": r"사전 ?등록|사전 ?예약|事前登録|预约|pre-?regist", "agf": r"AGF", "live": r"특별 방송|생방송|예고 프로그램|예고 방송|生放送|特別番組|予告番組|前瞻|特别节目|livestream",
+       "collab": r"콜라보|コラボ|联动|collab"}
+
+
+def _tags(x) -> set:
+    t = (x.get("title") or "") + " " + (x.get("title_orig") or "")
+    tags = {k for k, rx in EVT.items() if re.search(rx, t, re.I)}
+    tags |= {"v" + m for m in re.findall(r"(?<!\d)(\d\.\d{1,2})(?![\d.])", t)}
+    if x.get("event_date"):
+        tags.add("d" + x["event_date"])
+    return tags
 
 
 def cluster(items: list[dict]) -> list[dict]:
     """Return items with near-duplicates removed; the kept item lists the others in `also`."""
-    skip = {"TapTap", "bilibili"}
+    skip = {"bilibili"}
     arr = sorted(items, key=_ts)
     grams = [_grams(x.get("title", "")) for x in arr]
-    gone = set()
+    tags = [_tags(x) for x in arr]
+    ts = [_ts(x) for x in arr]
+    par = list(range(len(arr)))
+
+    def root(k):
+        while par[k] != k:
+            par[k] = par[par[k]]
+            k = par[k]
+        return k
     for i, a in enumerate(arr):
-        if i in gone or a.get("src") in skip or not grams[i]:
+        if a.get("src") in skip or not grams[i]:
             continue
         for j in range(i + 1, len(arr)):
             b = arr[j]
-            if j in gone or b.get("src") in skip or not grams[j]:
-                continue
-            if _ts(b) - _ts(a) > 3 * 86400:
+            if ts[j] - ts[i] > 3 * 86400:
                 break
+            if b.get("src") in skip or not grams[j] or bool(a.get("goods")) != bool(b.get("goods")):
+                continue
             same_game = a.get("game") and a.get("game") == b.get("game")
-            inter = len(grams[i] & grams[j])
-            sim = inter / max(1, min(len(grams[i]), len(grams[j])))
-            if sim >= (0.45 if same_game else 0.72) and a.get("goods") == b.get("goods"):
-                keep, drop = (a, b) if _score(a) >= _score(b) else (b, a)
-                also = keep.setdefault("also", [])
-                for s in [drop.get("src")] + drop.get("also", []):
-                    if s and s != keep.get("src") and s not in also:
-                        also.append(s)
-                keep["importance"] = max(keep.get("importance") or 0, drop.get("importance") or 0)
-                if drop is a:
-                    gone.add(i)
-                    arr[i], arr[j] = b, a  # keep b's slot as the survivor
-                    grams[i], grams[j] = grams[j], grams[i]
-                    gone.discard(i); gone.add(j)
-                else:
-                    gone.add(j)
-    return [x for k, x in enumerate(arr) if k not in gone]
+            both_off = a.get("official") and b.get("official")
+            same_event = not both_off and bool(same_game and ts[j] - ts[i] <= 2 * 86400 and tags[i] & tags[j])
+            if "TapTap" in (a.get("src"), b.get("src")) and not same_event:
+                continue
+            sim = len(grams[i] & grams[j]) / max(1, min(len(grams[i]), len(grams[j])))
+            if same_event or sim >= (0.45 if same_game else 0.72):
+                par[root(j)] = root(i)
+    groups: dict = {}
+    for k in range(len(arr)):
+        groups.setdefault(root(k), []).append(arr[k])
+    out = []
+    for g in groups.values():
+        keep = max(g, key=_score)
+        also = [s for s in keep.get("also", []) if s != keep.get("src")]
+        for d in g:
+            if d is keep:
+                continue
+            for s in [d.get("src")] + d.get("also", []):
+                if s and s != keep.get("src") and s not in also:
+                    also.append(s)
+            keep["importance"] = max(keep.get("importance") or 0, d.get("importance") or 0)
+            if not keep.get("event_date") and d.get("event_date"):
+                keep["event_date"], keep["event_label"] = d["event_date"], d.get("event_label", "")
+        if also:
+            keep["also"] = also
+            if len(also) >= 2:  # reported by 3+ outlets -> important
+                keep["importance"] = max(keep.get("importance") or 0, 3)
+        out.append(keep)
+    return out

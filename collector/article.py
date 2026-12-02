@@ -169,8 +169,8 @@ def key_points(paras_ko: list[str], title: str, n: int = 3) -> list[str]:
     for k, (pi, s) in enumerate(sents):
         sc = 2.0 * bool(DATE_RX.search(s)) + 0.8 * len(KEY_RX.findall(s)) + 0.4 * len(tw & set(re.findall(r"[가-힣A-Za-z0-9]{2,}", s)))
         sc += max(0, 1.2 - 0.15 * k)  # lead sentences matter
-        if re.search(r"사진|이미지|출처|기자|관련 기사|참고해|확인해 주세요|확인하세요", s):
-            sc -= 2
+        if re.search(r"사진|이미지|출처|기자|관련 기사", s) or rules.FILLER.search(s):
+            continue
         scored.append((sc, k, s))
     pick = sorted(scored, reverse=True)[: n * 2]
     out, seen = [], set()

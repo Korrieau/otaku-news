@@ -35,10 +35,15 @@ GLOSSARY = {
     "ストリノヴァ": "스트리노바", "卡拉彼丘": "스트리노바", "解限机": "메카 브레이크", "米哈游": "미호요", "鹰角网络": "하이퍼그리프", "鹰角": "하이퍼그리프",
     "库洛游戏": "쿠로게임즈", "散爆网络": "선본 네트워크", "トリッカル": "트릭컬", "バンドリ": "뱅드림", "ガルパ": "뱅드림 걸즈 밴드 파티",
     "ラブライブ": "러브라이브", "あんさんぶるスターズ": "앙상블 스타즈", "あんスタ": "앙상블 스타즈", "崩坏：因缘精灵": "붕괴: 넥서스 아니마",
+    "ゲームフリーク": "게임프리크", "任天堂": "닌텐도", "株式会社ポケモン": "주식회사 포켓몬", "スクウェア・エニックス": "스퀘어 에닉스", "スクエニ": "스퀘어 에닉스",
+    "バンダイナムコ": "반다이남코", "カプコン": "캡콤", "コナミ": "코나미", "セガ": "세가", "アトラス": "아틀러스", "サイゲームス": "사이게임즈", "ブシロード": "부시로드",
+    "アニプレックス": "애니플렉스", "グッドスマイルカンパニー": "굿스마일 컴퍼니", "コトブキヤ": "코토부키야", "ねんどろいど": "넨도로이드", "一番くじ": "이치방쿠지",
+    "アニメイト": "애니메이트", "ホヨバース": "호요버스", "雨のちハレ女": "비 온 뒤 맑은 소녀", "鳴潮": "명조", "ガンホー": "겅호", "コーエーテクモ": "코에이 테크모",
+    "モンスターハンター": "몬스터 헌터", "ポケモン": "포켓몬", "ポケットモンスター": "포켓몬스터", "ニンテンドースイッチ": "닌텐도 스위치",
     "インフィニティニキ": "인피니티 니키", "无限暖暖": "인피니티 니키", "恋与深空": "러브 앤 딥스페이스", "女神异闻录：夜幕魅影": "페르소나5: 더 팬텀 X",
 }
 POSTFIX = {"말딸": "우마무스메", "캐라": "캐릭터", "코라보": "콜라보", "아프데": "업데이트", "실장": "추가", "존나게": "존 제로", "시크릿 이벤트": "이벤트",
-           "상반!": "출시!", "의상!": "추가!", "피겨화": "피규어화", "피겨": "피규어", "가챠": "뽑기"}
+           "상반!": "출시!", "게임 괴물": "게임프리크", "게임괴물": "게임프리크", "몽한": "몬헌", "온라인 상태": "출시", "릴리스": "출시", "전송 개시": "서비스 개시", "배신 개시": "서비스 개시", "배신": "서비스", "의상!": "추가!", "피겨화": "피규어화", "피겨": "피규어", "가챠": "뽑기"}
 
 # Feeds whose whole output is subculture (no keyword check needed)
 SUB_FEEDS = {"アニメ!アニメ!", "Crunchyroll", "Anime Corner", "MoguLive", "hololive", "QooApp", "TapTap"}
@@ -50,10 +55,10 @@ TRUSTED = (
     "famitsu.com", "4gamer.net", "inside-games.jp", "automaton-media.com", "dengekionline.com", "news.denfaminicogamer.jp", "gamer.ne.jp",
     "animeanime.jp", "natalie.mu", "animatetimes.com", "gamespark.jp", "prtimes.jp", "collabo-cafe.com", "hobby.watch.impress.co.jp",
     "game.watch.impress.co.jp", "hobby.dengeki.com", "figsoku.net", "hobbyjapan.co.jp", "news.walkerplus.com", "mantan-web.jp", "anime.eiga.com",
-    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "appmedia.jp", "game8.jp", "gamewith.jp", "goodsmile.com", "kotobukiya.co.jp",
+    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "kotobukiya.co.jp",
     "amiami.jp", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
-    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com",
+    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com",
     # CN / TW
     "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
     "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
@@ -85,8 +90,8 @@ ABBR = {"崩铁": "붕괴: 스타레일", "星铁": "붕괴: 스타레일", "绝
         "スタレ": "스타레일", "ブルアカ": "블루 아카이브", "グラブル": "그랑블루 판타지", "プリコネ": "프린세스 커넥트", "ウマ娘": "우마무스메", "プロセカ": "프로젝트 세카이",
         "デレステ": "데레스테", "シャニマス": "샤니마스", "学マス": "학원 아이돌마스터", "ヘブバン": "헤븐 번즈 레드", "メガニケ": "승리의 여신: 니케", "アズレン": "벽람항로",
         "アークナイツ": "명일방주", "エンドフィールド": "엔드필드", "鳴潮": "명조", "ゼンゼロ": "젠레스 존 제로", "原神": "원신", "モンスト": "몬스터 스트라이크", "パズドラ": "퍼즐앤드래곤",
-        "モンハンNow": "몬헌 나우", "モンハン": "몬헌", "ポケポケ": "포켓몬 카드 게임 포켓", "アイマス": "아이돌마스터", "あんスタ": "앙상블 스타즈", "まどマギ": "마법소녀 마도카☆마기카",
-        "知更鸟": "로빈", "流萤": "반디", "黄泉": "황천", "砂金": "어벤츄린", "飞霄": "비소", "大黑塔": "마담 헤르타", "遐蝶": "캐스토리스", "白厄": "파이논",
+        "モンハンNow": "몬헌 나우", "モンハン": "몬헌", "ポケポケ": "포켓몬 카드 게임 포켓", "アイマス": "아이돌마스터", "あんスタ": "앙상블 스타즈", "まどマギ": "마법소녀 마도카☆마기카"}
+TERMS = {"知更鸟": "로빈", "流萤": "반디", "黄泉": "황천", "砂金": "어벤츄린", "飞霄": "비소", "大黑塔": "마담 헤르타", "遐蝶": "캐스토리스", "白厄": "파이논",
         "上线": "출시", "开服": "서버 오픈", "公测": "정식 출시", "定档": "출시일 확정", "首曝": "최초 공개", "预约": "사전예약", "预下载": "사전 다운로드", "测试": "테스트",
         "版本": "버전", "卡池": "픽업", "限定": "한정", "免费领": "무료 획득", "S级": "S급", "A级": "A급", "登录": "로그인", "签到": "출석", "皮肤": "스킨", "新角色": "신규 캐릭터",
         "アプデ": "업데이트", "实装": "추가", "実装": "추가", "复刻": "복각", "復刻": "복각", "联动": "콜라보", "コラボ": "콜라보", "前瞻": "사전 방송", "生放送": "생방송", "周年": "주년"}
@@ -101,9 +106,15 @@ _kw |= set(COMPANIES) | set(WIKI_EN) | set(WATCH_GAMES) | set(GLOSSARY) | set(GL
 STRONG_WORDS = [
     "서브컬쳐", "서브컬처", "수집형", "미소녀", "버튜버", "가챠", "라노벨", "애니풍", "2차원", "블아", "명방", "프세카", "페그오",
     "美少女", "二次元", "ガチャ", "ライトノベル", "ラノベ", "Vtuber", "VTuber", "Vチューバー", "バーチャルYouTuber", "魔法少女", "ソシャゲ", "ギャルゲー",
-    "gacha", "waifu", "light novel", "visual novel", "anime-style", "抽卡", "动漫", "国漫", "番剧",
+    "美少女ゲーム", "ノベルゲーム", "ビジュアルノベル", "ギャルゲ", "乙女ゲーム", "恋愛ADV", "推理ADV", "議論アドベンチャー", "アドベンチャーゲーム", "ADV",
+    "ブシロード", "Acacia", "Alliance Arts", "ニトロプラス", "TYPE-MOON", "Key作品", "日本一ソフトウェア", "コンパイルハート", "アイディアファクトリー", "オトメイト",
+    "スパイク・チュンソフト", "ガスト", "角川ゲームス", "KADOKAWA Game", "フリュー", "Yostar", "ヨースター", "アニプレックス", "アトラス",
+    "TCG", "トレーディングカードゲーム", "カードゲーム", "デジタルカードゲーム", "아드벤처", "비주얼 노벨", "미연시", "乙女游戏", "视觉小说", "galgame",
+    "모에", "의인화", "萌え", "擬人化", "にじさんじ", "VOLTACTION", "magical girl", "otome", "gacha", "waifu", "light novel", "visual novel", "anime-style", "抽卡", "动漫", "国漫", "番剧",
 ]
 _kw |= set(STRONG_WORDS)
+for _k, _v in TERMS.items():  # generic words: glossary only, never subculture keywords
+    GLOSSARY.setdefault(_k, _v)
 EXTRA_KW: set = set()  # filled at runtime (TapTap 二次元 titles)
 
 
@@ -133,7 +144,7 @@ BLACK = [w.lower() for w in [
     "그래픽카드", "gpu", "cpu", "모니터", "노트북", "스마트폰 출시", "ssd", "グラボ", "ゲーミングpc",
     "뽀로로", "핑크퐁", "아기상어", "웹툰", "고포류", "포커", "맞고", "바카라", "카지노", "축구", "야구", "fifa", "efootball", "골프", "농구", "nba",
     "eスポーツ大会結果", "競馬", "パチンコ", "パチスロ", "スロット",
-    "云游戏", "雲遊戲", "클라우드 게임", "クラウドゲーム", "免安装", "앵그리버드", "angry birds", "愤怒的小鸟", "アングリーバード", "spades", "solitaire", "솔리테어", "nfl", "monopoly", "모노폴리", "roblox", "로블록스", "fortnite festival",
+    "포코피아", "ポコピア", "pokopia", "pokémon pokopia", "천마", "무협", "武侠", "云游戏", "雲遊戲", "클라우드 게임", "クラウドゲーム", "免安装", "앵그리버드", "angry birds", "愤怒的小鸟", "アングリーバード", "spades", "solitaire", "솔리테어", "nfl", "monopoly", "모노폴리", "roblox", "로블록스", "fortnite festival",
     "どこで見れる", "見放題", "どこで見られる", "グラビア", "子供用", "キッズ", "xr kaigi", "メタバース", "where to watch", "where to stream",
 ]]
 ANIME_FEEDS = {"アニメ!アニメ!", "Crunchyroll", "Anime Corner"}
@@ -141,9 +152,16 @@ ANI_CORE = r"アニメ化|TVアニメ|新作アニメ|放送開始|放送決定|
 MERCH_RE = r"グッズ|ぬいぐるみ|ケース|カプセルトイ|ガシャポン|ガチャガチャ|プライズ|ビスケット|スナック|ウエハース|アパレル|コラボカフェ|メガネ|アイウェア|ステッカー|フィギュア|プラモ|くじ|文具|ボトル|mug|merch|figure|plush|manga to add|vote:|live-action"
 VT_RE = r"VTuber|Vtuber|Vチューバー|バーチャル|ホロライブ|にじさんじ|hololive|nijisanji|버튜버|홀로라이브|니지산지"
 
+# Issues = disputes / controversies / service trouble (not rankings or sales)
+ISSUE_RE = (r"논란|분쟁|갈등|소송|고소|고발|법적 대응|가처분|사과문|공식 사과|해명|환불|보상 요구|불매|보이콧|트럭 시위|트럭|항의|규탄|성명|"
+            r"서비스 종료|섭종|운영 중단|운영 종료|판호|제재|징계|정지 처분|해고|구조조정|권고사직|임금 체불|노조|파업|표절|도용|저작권 침해|"
+            r"AI 사용|AI 일러스트|확률 조작|확률 논란|핵 |불법 프로그램|롤백|먹튀|폐업|인수|매각|철수|"
+            r"炎上|騒動|謝罪|お詫び|返金|訴訟|提訴|サービス終了|配信終了|運営終了|不正|規約違反|盗作|"
+            r"争议|道歉|维权|退款|起诉|诉讼|纠纷|停服|停运|裁员|欠薪|抄袭|"
+            r"controvers|apolog|refund|lawsuit|sued|layoff|backlash|boycott|end of service|shutting down|plagiar|dispute")
 CAT_RULES = [
-    ("iss", r"논란|사과문|사과|환불|확률|소송|매출|순위|1위|해고|규제|불매|트럭|炎上|謝罪|返金|売上|セールスランキング|ランキング|訴訟|controvers|apolog|refund|lawsuit|layoff|revenue|sales|backlash|争议|道歉|流水"),
-    ("new", r"신작|사전예약|사전등록|출시일|출시|론칭|정식 서비스|CBT|베타|테스트|최초 공개|발표|新作|事前登録|リリース|配信開始|配信日|正式サービス|発表|β|テスト|首曝|上线|预约|测试|公测|announce|launch|pre-?regist|release date|beta|reveal|playtest"),
+    ("iss", ISSUE_RE),
+    ("new", r"発売日|発売決定|体験版|デモ版|デモ配信|Steamページ|ウィッシュリスト|신작|사전예약|사전등록|출시일|출시|론칭|정식 서비스|CBT|베타|테스트|최초 공개|발표|新作|事前登録|リリース|配信開始|配信日|正式サービス|発表|β|テスト|首曝|上线|预约|测试|公测|announce|launch|pre-?regist|release date|beta|reveal|playtest"),
     ("ani", r"애니|버튜버|VTuber|ホロライブ|にじさんじ|アニメ|声優|ライブ配信|anime|漫画|만화|라노벨|ラノベ|ライトノベル|manga|light novel|番剧|动画"),
     ("evt", r"콜라보|굿즈|행사|카페|팝업|전시|コラボ|グッズ|展示|ポップアップ|フェア|cafe|collab|merch|exhibition|AGF|코믹월드|コミケ|联动|周边|漫展"),
 ]
@@ -159,7 +177,7 @@ GOODS_FEEDS = {"フィギュア速報", "Hobby Watch", "電撃ホビー", "FuRyu
 GOODS_RE = r"グッズ|フィギュア|ねんどろいど|figma|ぬいぐるみ|ぬい|プライズ|一番くじ|くじ|アクスタ|アクリルスタンド|缶バッジ|タペストリー|抱き枕|予約開始|受注|発売決定|スケール|POP UP PARADE|굿즈|피규어|넨도로이드|아크릴|인형|figure|nendoroid|plush|merch|scale figure|周边|手办|谷子|吧唧"
 ANINEW_RE = r"アニメ化|放送決定|放送開始|公開決定|新作アニメ|新連載|連載開始|第1巻|1巻発売|애니화|애니메이션화|신작 애니|신연재|动画化|定档|新番|anime adaptation|new anime"
 GUIDE_DOMAINS = ("appmedia.jp", "game8.jp", "gamewith.jp", "altema.jp", "kamigame.jp", "gamerch.com", "wikiwiki.jp", "seesaawiki.jp", "game-i.daa.jp", "dotgg.gg", "prydwen.gg")
-GUIDE_RE = r"いつ[開実始]|されるか|される[？?]|実装予定キャラ|予想|予測|育成要素|優先度|まとめ|徹底解説|やり方|入手方法|우선도|육성 요소|정리|공략법|예상|攻略|ランキング｜|最強|おすすめ|とは｜|まとめ｜|マップナビ|リセマラ|評価|公略|공략|티어|리세마라|추천 캐릭|최강|덱 추천|tier list|guide|best team|攻略站"
+GUIDE_RE = r"활용 가이드|육성 가이드|공략 가이드|^\[정보\]|いつ[開実始]|されるか|される[？?]|実装予定キャラ|予想|予測|育成要素|優先度|まとめ|徹底解説|やり方|入手方法|우선도|육성 요소|정리|공략법|예상|攻略|ランキング｜|最強|おすすめ|とは｜|まとめ｜|マップナビ|リセマラ|評価|公略|공략|티어|리세마라|추천 캐릭|최강|덱 추천|tier list|guide|best team|攻略站"
 WORK_RE = r"《|『|動畫|動漫|遊戲|手遊|二次元|anime|game|manga|アニメ|ゲーム|漫画|マンガ|애니|게임|만화|VTuber|ホロライブ|にじさんじ"
 FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
 COLLAB_RE = r"聯動|聯名|联名|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
@@ -188,10 +206,10 @@ def is_sub(it: dict) -> bool:
     if it["src"] in ANIME_FEEDS:  # anime production news, anime goods and collabs
         return bool(re.search(ANI_CORE + "|" + GOODS_RE + "|" + COLLAB_RE, title, re.I)) and not re.search(r"manga to add|vote:|live-action", title, re.I)
     if it["src"].startswith("루리웹"):  # mixed board: game/subculture titles only (drops IT/politics news)
-        return bool(mentions_game(title) or re.match(r"\s*\[[^\]]{2,20}\]", title) or re.search(ANI_CORE + "|" + VT_RE, title, re.I))
+        return bool(mentions_game(title) or re.search(ANI_CORE + "|" + VT_RE, title, re.I))
     if it["src"] in SUB_FEEDS or any(h in it.get("feed_url", "") for h in SUB_URL_HINTS):
         return True
-    return mentions_game(title + " " + it.get("text", "")[:300])
+    return mentions_game(title + " " + it.get("text", "")[:300]) or bool(re.search(r"TVアニメ|アニメ[「『]|TV ?애니메이션|애니메이션 [「『\"]|劇場版|극장판|动画|anime series", title, re.I))
 
 
 # ---------- summary: clean, sentence-cut extract ----------
@@ -203,8 +221,12 @@ BOILER = [r"The post .*? appeared first on .*$", r"(続きを読む|続きはこ
 SENT_END = re.compile(r"(?<=[。！？!?])\s*|(?<=[.!?])\s+|(?<=다\.)\s*|(?<=요\.)\s*|\s*>>\s*")
 
 
+FILLER = re.compile(r"자세한 (내용|사항|정보|건|것)|자세히|확인해 ?(주세요|주시기|보세요|봐|보자)|확인하세요|확인할 수 있|참고해|참고 바랍|공식 (사이트|홈페이지|X|트위터|카페|라운지)(에서|를|을)|아래(의|와|를)|다음과 같|문의|많은 관심|기대해 ?(주세요|주시기)|기대 바랍|"
+                    r"詳しくは|詳細は|チェックして|ご確認|お楽しみに|以下の|详情|请关注|敬请期待|for more|check out|stay tuned|사진=|이미지=|출처=")
+
+
 def summarize(text: str, title: str = "", n: int = 150) -> str:
-    """Pick the first meaningful 1-2 sentences, cut at a sentence end, never mid-word."""
+    """First meaningful 1-2 full sentences. Never cut mid-sentence (a long first sentence is kept whole up to 260 chars)."""
     s = re.sub(r"\s+", " ", text or "").strip()
     s = re.sub(r"https?://\S+|www\.\S+|\S+\.(com|net|jp|kr|cn)/\S*", " ", s)
     if re.search(r"\bhttps?\b", s):
@@ -220,7 +242,7 @@ def summarize(text: str, title: str = "", n: int = 150) -> str:
     sents = [x.strip(" ・-") for x in SENT_END.split(s) if x and len(x.strip()) > 4]
     out = ""
     for x in sents:
-        if re.fullmatch(r"[\W\d\s]+", x) or (title and x in title):
+        if re.fullmatch(r"[\W\d\s]+", x) or (title and x in title) or FILLER.search(x):
             continue
         if not out:
             out = x
@@ -230,23 +252,35 @@ def summarize(text: str, title: str = "", n: int = 150) -> str:
             break
         if len(out) >= n * 0.6:
             break
-    if len(out) > n:
-        cut = out[:n]
-        sp = max(cut.rfind(" "), cut.rfind("、"), cut.rfind("，"), cut.rfind(","))
-        out = (cut[:sp] if sp > n * 0.6 else cut).rstrip(" ,、，") + "…"
+    if len(out) > 260:  # one huge run-on block (no sentence marks): cut at the last clause boundary
+        cut = out[:260]
+        sp = max(cut.rfind("。"), cut.rfind(". "), cut.rfind("다. "), cut.rfind("、"), cut.rfind("，"), cut.rfind(", "))
+        out = cut[:sp + 1].rstrip(" ,、，") if sp > 120 else ""
     return out
 
 
-
 def tidy(s: str) -> str:
-    """Clean an already-translated summary: drop captions/boilerplate and a dangling half sentence."""
-    s = summarize(s, "", 160)
+    """Clean an already-translated summary: drop captions/boilerplate/filler; keep whole sentences only."""
+    s = summarize(s, "", 200)
     if len(re.sub(r"[\d\s.,:年月日時시월일년「」『』…]", "", s)) < 12:
         return ""
-    if not s or s.endswith(("。", ".", "!", "?", "！", "？", "…", "다", "요")):
+    s = s.rstrip("…").rstrip()
+    if s.endswith(("。", ".", "!", "?", "！", "？", "다", "요", "」", "』", ")")):
         return s
     ends = [m.end() for m in re.finditer(r"[。！？!?]|(?<=[다요])\.|\.(?=\s)", s)]
-    return s[:ends[-1]] if ends and ends[-1] > len(s) * 0.4 else s.rstrip(" ,、，") + "…"
+    return s[:ends[-1]] if ends and ends[-1] > len(s) * 0.35 else s
+
+
+def join_points(pts: list[str]) -> str:
+    """Card summary from key points: one or two whole sentences."""
+    pts = [p for p in pts if p and not FILLER.search(p)]
+    if not pts:
+        return ""
+    out = pts[0]
+    if len(pts) > 1 and len(out) < 90:
+        out += " " + pts[1]
+    return out
+
 
 UPD_RE = (r"アップデート|大型更新|版本更新|新版本|版本前瞻|前瞻特别节目|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|"
           r"생방송|生放送|特别节目|新章|新シーズン|새 시즌|시즌 ?\d|周年|주년|周年|patch notes|version \d|\bupdate\b|新卡池|卡池|限定|신규 이벤트 스토리|メインストーリー|메인 스토리")
@@ -272,9 +306,22 @@ def classify(it: dict) -> dict:
     imp = 3 if re.search(HOT3, t, re.I) else 2 if re.search(HOT2, t, re.I) else 1
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
-    upd = not goods and not re.search(GUIDE_RE, t, re.I) and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I))) and bool(mentions_game(t) or it.get("gq") == "upd")
+    tg = guess_game(t)
+    upd = is_update(t, tg) and not goods and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I)))
     return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab, "upd": upd,
-            "points": [], "game": guess_game(full), "cbt_period": "", "cbt_platform": ""}
+            "points": [], "game": tg or guess_game(full), "cbt_period": "", "cbt_platform": ""}
+
+
+ANIME_NAMES = {g[0] for g in ANIME_IPS}
+UPD_EXCL = (r"AGF|애니메이트|アニメイト|순위|랭킹|ランキング|1위|인터뷰|インタビュー|리뷰|レビュー|체험기|プレイレポ|후기|소감|훌륭|분석|전망|출전|부스|ブース|"
+            r"굿즈|グッズ|피규어|フィギュア|만화|コミカライズ|통계|统计|新游|신작 \d+|\d+개의 신규|이용자협회|협회|매출|売上|流水|토크|대담|対談|사원번호|채용|"
+            r"카페|カフェ|팝업|ポップアップ|콜라보 카페|전시|展示|콘서트|ライブ|라이브 공연|오케스트라|애니메이션화|アニメ化|코스프레|コスプレ")
+
+
+def is_update(title: str, game: str = "") -> bool:
+    """A real in-game update: names a tracked (non-anime) game in the title, not a guide/ranking/review/event/goods piece."""
+    game = game or guess_game(title)
+    return bool(game) and game not in ANIME_NAMES and not re.search(GUIDE_RE + "|" + UPD_EXCL, title, re.I)
 
 
 def guess_game(text: str) -> str:
@@ -374,6 +421,22 @@ def _claude_tr(lines: list[str]) -> list[str] | None:
     return None
 
 
+KANA = re.compile(r"[\u3040-\u30ff]")
+HANZI = re.compile(r"[\u4e00-\u9fff]")
+
+
+def detect_lang(t: str, default: str) -> str:
+    """Language of one text: kana -> ja, hanzi only -> zh, mostly hangul -> ko, latin -> en."""
+    if KANA.search(t):
+        return "ja"
+    hz, hg = len(HANZI.findall(t)), len(HANGUL.findall(t))
+    if hz and hz >= hg:
+        return default if default.startswith("zh") else "zh-TW" if re.search(r"[們這為與點說開戰鬥體會個來後時動畫遊戲寶聯]", t) else "zh-CN"
+    if hg and hg > hz:
+        return "ko"
+    return "en" if default in ("ja", "ko") or default.startswith("zh") else default
+
+
 def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
     """Translate to Korean, keeping order. Uses and fills `cache` (src text -> ko).
     Texts that could not be translated come back unchanged and are not cached (retried next run)."""
@@ -395,24 +458,37 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
     if cur:
         chunks.append(cur)
     use_claude = _claude_ready()
-    for k, chunk in enumerate(chunks):
+    # split chunks by the real language of each text (feeds mix JP / CN / EN)
+    split = []
+    for c in chunks:
+        groups: dict = {}
+        for t in c:
+            groups.setdefault(detect_lang(t, sl), []).append(t)
+        split += [(lg, g) for lg, g in groups.items()]
+    for k, (lg, chunk) in enumerate(split):
+        if lg == "ko":
+            for t in chunk:
+                cache[t] = t
+            continue
         if k and not use_claude:
-            time.sleep(1.2)
+            time.sleep(1.0)
         src = [_apply_glossary(t.replace("\n", " ")) for t in chunk]
         out = _claude_tr(src) if use_claude else None
         if out is not None:
             for t, o in zip(chunk, out):
                 cache[t] = _restore(o)
             continue
-        out = _gtx(src, sl)
+        out = _gtx(src, lg)
         if out is None:
             time.sleep(4)
-            out = _gtx(src, sl)
+            out = _gtx(src, lg)
         if out is None:
             continue  # rate limited or failed: leave for next run
         for t, o in zip(chunk, out):
             o = _restore(o)
             for a_, b_ in POSTFIX.items():
                 o = o.replace(a_, b_)
+            o = re.sub(r"(\d+)\s?월\s?(\d+)\s?일", r"\1월 \2일", o)
+            o = re.sub(r"(\d+)\s?년\s?(\d+)월", r"\1년 \2월", o)
             cache[t] = o.strip()
     return [cache.get(t, t) for t in texts]

@@ -233,6 +233,9 @@ def fetch_taptap_calendar(days: int = 30) -> list[dict]:
     return out
 
 
+_TR_CACHE = None
+
+
 def fetch_youtube() -> list[dict]:
     vids = []
     cutoff = NOW - timedelta(days=21)
@@ -267,8 +270,17 @@ def fetch_youtube() -> list[dict]:
         for r in ex.map(one, YOUTUBE):
             vids.extend(r)
     vids.sort(key=lambda v: v["published"], reverse=True)
+    vids = vids[:120]
+    # Korean titles in the app (original kept for the player page)
+    todo = [v for v in vids if not rules.HANGUL.search(v["title"])]
+    if todo:
+        cache = _TR_CACHE if _TR_CACHE is not None else {}
+        ko = rules.translate([v["title"] for v in todo], "ja", cache)
+        for v, k in zip(todo, ko):
+            if k and k != v["title"]:
+                v["title_orig"], v["title"] = v["title"], k
     log("youtube ok", len(vids))
-    return vids[:120]
+    return vids
 
 
 def fetch_gnews() -> list[dict]:
@@ -436,9 +448,12 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
     kept = []
     for it in new:
-        if not rules.is_sub(it):
+        if not it.get("_off") and not rules.is_sub(it):
             continue
         it.update(rules.classify(it))
+        if it.get("_off"):  # official notice: always an update of that game
+            it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "upd",
+                       "importance": 3 if re.search(r"버전.*(업데이트|특별 방송)|특별 방송", it["title"]) else 2})
         if it.get("_cal"):
             cal = it["_cal"]
             it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
@@ -570,6 +585,9 @@ def notify(state: dict, fresh: list[dict], total_new: int):
 
 # ---------------------------------------------------------------- main
 
+MIXED_SRC = {"루리웹", "인벤", "게임메카", "4Gamer", "電ファミ", "インサイド", "AUTOMATON", "游戏陀螺", "AppBank", "Game*Spark", "触乐", "Gematsu", "Siliconera", "ファミ通"}
+
+
 def main():
     state = load_json(STATE_FILE, {})
     seen: dict = state.setdefault("seen", {})
@@ -584,7 +602,16 @@ def main():
             raw.extend(r)
     raw.extend(fetch_famitsu())
     raw.extend(fetch_gnews())
+    try:
+        import official
+        offs = official.hoyo()
+        raw.extend(offs)
+        log("official", len(offs))
+    except Exception as ex:  # noqa: BLE001
+        log("official fail", type(ex).__name__, ex)
     tap = fetch_taptap()
+    global _TR_CACHE
+    _TR_CACHE = state.setdefault("tr", {})
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -637,7 +664,7 @@ def main():
     for it in raw:
         if it["id"] in seen or it["id"] in by_id:
             continue
-        if parse_iso(it["published"]) < NOW - window:
+        if parse_iso(it["published"]) < NOW - (timedelta(days=10) if it.get("_off") else window):
             continue
         by_id[it["id"]] = it
     # same press release in several outlets -> keep one (prefer direct feeds over Google News)
@@ -721,12 +748,15 @@ def main():
     # once AI is on, drop items that were stored without AI (raw titles)
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff}
     for x in items.values():  # one-time cleanup of summaries stored before the summarizer
-        if x.get("sv") != 3:
+        if x.get("sv") != 4:
+            if x.get("points") and x.get("art"):
+                x["points"] = [p for p in x["points"] if not rules.FILLER.search(p)]
+                x["summary"] = rules.join_points(x["points"]) or x.get("summary", "")
             if x.get("summary") and x.get("src") not in ("TapTap", "bilibili"):
                 x["summary"] = rules.tidy(x["summary"])
             if "upd" not in x:
                 x["upd"] = not x.get("goods") and bool(re.search(rules.UPD_RE, (x.get("title_orig") or "") + " " + x["title"], re.I)) and bool(rules.mentions_game((x.get("title_orig") or "") + " " + x["title"]))
-            x["sv"] = 3
+            x["sv"] = 4
     # backfill empty summaries of stored items from the article description (capped per run)
     blank = [x for x in items.values() if not x.get("summary") and x.get("src") not in ("TapTap", "bilibili")
              and "news.google.com" not in x["url"] and not x.get("og_tried")][:150]
@@ -749,8 +779,19 @@ def main():
     for x in items.values():  # re-check update flag with the guide filter
         if x.get("upd") and (re.search(rules.GUIDE_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) or x.get("domain", "").endswith(rules.GUIDE_DOMAINS)):
             x["upd"] = False
+    for x in items.values():  # re-check category / game / update flag with the current rules
+        tt = (x.get("title_orig") or "") + " " + x["title"]
+        g = rules.guess_game(x.get("title_orig") or "") or rules.guess_game(x["title"])
+        if g and not x.get("official") and x.get("src") not in ("TapTap", "bilibili"):
+            x["game"] = g
+        if not x.get("official"):
+            x["upd"] = bool(x.get("upd")) and rules.is_update(x["title"], x.get("game", "")) and not re.search(rules.UPD_EXCL, tt, re.I)
+        if re.search(rules.ISSUE_RE, tt, re.I) and not x.get("goods"):
+            x["cat"] = "iss"
+        elif x.get("cat") == "iss":
+            x["cat"] = "upd"
     # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
-    redo = [x for x in items.values() if x.get("tv") != 3 and x.get("lang", "ko") != "ko" and x.get("title_orig")][:250]
+    redo = [x for x in items.values() if x.get("tv") != 4 and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
     if redo:
         trc = state.setdefault("tr", {})
         for x in redo:
@@ -760,21 +801,35 @@ def main():
         apply_translation(redo, trc)
         for x in redo:
             if not x.get("tr_pending"):
-                x["tv"] = 3
+                x["tv"] = 4
                 x["summary"] = rules.tidy(x.get("summary") or "")
-        log("retranslated (glossary v3)", sum(1 for x in redo if x.get("tv") == 3), "of", len(redo))
+        log("retranslated (glossary v3)", sum(1 for x in redo if x.get("tv") == 4), "of", len(redo))
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
         log("retranslated", sum(1 for x in pending if not x.get("tr_pending")), "of", len(pending))
+    ART0 = DATA / "a"
+    ART0.mkdir(parents=True, exist_ok=True)
+    import article as _art
+    for it in kept:
+        b = it.pop("_body", None)
+        if b and (b["paras"] or b["imgs"]):
+            paras = [p for p in b["paras"] if len(p) >= 8][:30]
+            pts = _art.key_points(paras, it["title"])
+            save_json(ART0 / f"{it['id']}.json", {"paras": paras, "imgs": b["imgs"], "points": pts, "orig_lang": "ko"})
+            it["art"] = 1
+            if pts:
+                it["points"] = pts
+                it["summary"] = rules.join_points(pts)
+        it.pop("_off", None)
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
         for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq"):
             it.pop(k, None)
         it["ai"] = client is not None
-        it["sv"] = 3
-        it["tv"] = 3
+        it["sv"] = 4
+        it["tv"] = 4
         items[it["id"]] = it
     # in-app reader: article body + images + key points (new items first, then backfill)
     import article
@@ -811,14 +866,20 @@ def main():
             x["image"] = b["imgs"][0]
         if b["points"]:
             x["points"] = b["points"]
-            x["summary"] = b["points"][0] + (" " + b["points"][1] if len(b["points"]) > 1 and len(b["points"][0]) < 70 else "")
+            x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
     feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通"}
     for k in list(items):
         x = items[k]
         low = (x.get("title_orig") or "").lower() + " " + x["title"].lower()
         if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK) \
-                or re.search(rules.KIDS_RE, (x.get("title_orig") or "") + " " + x["title"], re.I):
+                or re.search(rules.KIDS_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) \
+                or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
+            items.pop(k)
+            continue
+        # mixed general feeds: re-check that a stored item is really subculture with the current rules
+        if x["src"] in MIXED_SRC and not x.get("official") and not rules.is_sub({"title": (x.get("title_orig") or x["title"]), "src": x["src"], "text": ""}) \
+                and not rules.is_sub({"title": x["title"], "src": x["src"], "text": ""}):
             items.pop(k)
     from dedup import cluster
     before = len(items)

@@ -16,15 +16,15 @@
 
   // ---------- constants ----------
   const CAT = {
-    new: ["신작", "c-new", "#28C3FF"], upd: ["업데이트·픽업", "c-upd", "#3B4FE4"], iss: ["이슈", "c-iss", "#EC4F9B"],
+    new: ["신작", "c-new", "#28C3FF"], upd: ["게임 소식", "c-upd", "#3B4FE4"], up2: ["업데이트", "c-upd", "#3B4FE4"], iss: ["이슈", "c-iss", "#EC4F9B"],
     ani: ["애니·버튜버", "c-ani", "#8C6CFF"], evt: ["행사·콜라보", "c-evt", "#FFA31A"], gds: ["굿즈", "c-gds", "#1FB5A0"],
   };
   const GR = {
-    new: "linear-gradient(135deg,#28C3FF,#7BE2F2)", upd: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", iss: "linear-gradient(135deg,#EC4F9B,#FFA3CF)",
+    new: "linear-gradient(135deg,#28C3FF,#7BE2F2)", upd: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", up2: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", iss: "linear-gradient(135deg,#EC4F9B,#FFA3CF)",
     ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
   };
   const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
-  const catOf = (x) => (CAT[x.cat] ? x.cat : "upd");
+  const catOf = (x) => (x.official || (x.upd === true && (x.cat === "upd" || !CAT[x.cat])) ? "up2" : CAT[x.cat] ? x.cat : "upd");
   const CHANNELS = [
     ["home", "홈"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["anime", "애니"], ["manga", "만화"],
     ["goods", "굿즈"], ["collab", "콜라보"], ["video", "영상"], ["vtuber", "버튜버"],
@@ -92,11 +92,12 @@
   let GAME_IMG = {};
   const thumbOf = (x) => x.image || GAME_IMG[x.game] || "";
   function card(x, i = 0) {
-    const c = catOf(x), im = thumbOf(x), more = (x.also || []).length;
-    return `<button class="nc rise${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
-      <div class="nc-tx"><div class="nc-meta"><span class="nc-cat ${CAT[c][1]}">${CAT[c][0]}</span>${ico(x.domain)}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
-      <h3>${esc(x.title)}</h3>${x.summary ? `<p>${esc(x.summary)}</p>` : ""}${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</div>
-      <div class="nc-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 100)}</div></button>`;
+    const c = catOf(x), im = thumbOf(x), more = (x.also || []).length, sum = x.summary || "";
+    const th = `<div class="nc-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 100)}</div>`;
+    return `<button class="nc rise${sum ? "" : " nosum"}${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
+      <div class="nc-meta"><span class="nc-cat ${CAT[c][1]}">${CAT[c][0]}</span>${x.official ? '<span class="nc-off">공식</span>' : ""}${ico(x.domain)}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
+      <h3>${esc(x.title)}</h3>
+      <div class="nc-row">${sum ? `<p>${esc(sum)}</p>` : ""}${th}</div>${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</button>`;
   }
   function gcard(x, i = 0) {
     const c = catOf(x);
@@ -189,16 +190,17 @@
   const UPD_RX = /アップデート|大型更新|版本更新|新版本|前瞻|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|생방송|生放送|特别节目|新章|周年|주년|새 시즌|update|卡池/i;
   const GUIDE_DOM = /(^|\.)(appmedia\.jp|game8\.jp|gamewith\.jp|altema\.jp|kamigame\.jp|gamerch\.com|wikiwiki\.jp)$/;
   const GUIDE_T = /予想|予測|まとめ|攻略|いつ[開実始]|されるか|される[？?]|육성 요소|우선도|공략|예상/;
-  const isUpd = (x) => isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && (x.upd || (x.upd == null && UPD_RX.test((x.title_orig || "") + " " + x.title)));
+  const isUpd = (x) => x.official || (isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && x.upd === true);
   function updRow(x) {
-    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><span class="u-th has-img">${img(x.image, 90)}</span><span class="u-tx"><b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
+    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><span class="u-th has-img">${img(x.image, 90)}</span><span class="u-tx">${x.official ? '<i class="u-off">공식 공지</i>' : ""}<b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }
   PAGES.update = () => {
     const all = FEED.items.filter(isUpd);
     const byG = {};
     all.forEach((x) => (byG[x.game] = byG[x.game] || []).push(x));
+    Object.values(byG).forEach((a) => a.sort((p, q) => (q.official ? 1 : 0) - (p.official ? 1 : 0) || (q.published > p.published ? 1 : -1)));
     const games = Object.entries(byG).sort((a, b) => (b[1][0].published > a[1][0].published ? 1 : -1));
-    const head = `<div class="ph"><h2>UPDATE<small>게임별 업데이트 · 픽업 · 생방송</small></h2><span class="count">${all.length}건</span></div>
+    const head = `<div class="ph"><h2>UPDATE<small>공식 공지 우선 · 게임별 업데이트 · 생방송</small></h2><span class="count">${all.length}건</span></div>
       ${seg("updView", [["game", "게임별"], ["latest", "최신순"]], ST.updView)}`;
     if (!all.length) return head + empty("업데이트 소식이 아직 없어요", "다음 수집 때 채워집니다");
     if (ST.updView === "latest") {
@@ -463,7 +465,7 @@
     $("#rdSrc").innerHTML = `${ico(x.domain)}${esc(x.src)}`;
     const head = `${thumbOf(x) ? `<div class="rd-hero has-img">${img(thumbOf(x), 0)}</div>` : ""}
       <div class="rd-meta"><span class="nc-cat ${CAT[c][1]}">${CAT[c][0]}</span><span>${esc(RGN[x.region] || x.region)}</span><span>·</span><span>${ago(x.published)}</span>${x.game ? `<button class="rd-game" data-game="${esc(x.game)}">${esc(x.game)} →</button>` : ""}</div>
-      <h1 class="rd-title">${esc(x.title)}</h1>${x.title_orig ? `<p class="rd-orig">${esc(x.title_orig)}</p>` : ""}`;
+      <h1 class="rd-title">${esc(x.title)}</h1>`;
     const rel = x.game ? FEED.items.filter((y) => y.game === x.game && y.id !== x.id && !y.goods).slice(0, 3) : [];
     const tail = `<div class="rd-credit">출처: ${esc(x.src)}${(x.also || []).length ? ` 외 ${esc(x.also.join(", "))}` : ""}<br>본문은 원문 일부를 자동 번역한 내용입니다.</div>
       <a class="rd-btn" href="${esc(x.url)}" target="_blank" rel="noopener">원문 기사 열기</a>
@@ -553,7 +555,7 @@
   // ---------- issue & calendar ----------
   function renderIssue() {
     const arr = FEED.items.filter((x) => catOf(x) === "iss").sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1));
-    $("#issueList").innerHTML = arr.length ? arr.slice(0, 50).map(card).join("") : empty("이슈가 없어요", "논란·매출·업계 소식이 생기면 모입니다");
+    $("#issueList").innerHTML = arr.length ? arr.slice(0, 50).map(card).join("") : empty("이슈가 없어요", "분쟁·논란·소송·서비스 종료 같은 소식이 생기면 모입니다");
   }
   // ---------- calendar: big-card timeline ----------
   function allEvents() {

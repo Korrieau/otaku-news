@@ -803,3 +803,14 @@ body.shell{position:relative}
 .bt-tx small{font:500 13px/1.5 var(--f-body);color:var(--ink-soft);word-break:keep-all;overflow-wrap:anywhere}
 .bt-tx em{font-style:normal;font-size:11px;color:var(--ink-soft);opacity:.85}
 .k-ani{background:#8C6CFF}
+/* v5 news card: title full width, summary + thumb below */
+.nc{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:15px 16px}
+.nc h3{font:800 16px/1.42 var(--f-body)}
+.nc-row{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:12px;align-items:start}
+.nc-row p{margin:0;font:500 13.2px/1.6 var(--f-body);color:var(--ink-soft);word-break:keep-all;overflow-wrap:anywhere}
+.nc-row .nc-th{width:96px;height:72px;border-radius:10px}
+.nc.nosum .nc-row{grid-template-columns:minmax(0,1fr)}
+.nc.nosum .nc-row .nc-th{width:100%;height:auto;aspect-ratio:16/8;border-radius:12px}
+.nc-off,.u-off{font:800 10.5px/1 var(--f-body);padding:4px 6px;border-radius:5px;color:#fff;background:#111827;font-style:normal}
+.u-off{display:inline-block;margin-bottom:4px;width:max-content}
+.rd-orig{display:none}
