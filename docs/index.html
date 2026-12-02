@@ -24,6 +24,8 @@
   <defs>
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.6 4.8 3.1 8.6 9.5 10.5-6.4 1.9-8.9 5.7-9.5 10.5-.6-4.8-3.1-8.6-9.5-10.5C8.9 10.1 11.4 6.3 12 1.5z"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.8"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -48,6 +50,7 @@
 <header class="hdr">
   <div class="logo" aria-label="OTAKU NEWS"><span class="en">OTAKU NEWS</span><svg class="star" viewBox="0 0 24 24"><use href="#i-spark"/></svg></div>
   <span class="upd" id="updLabel"></span>
+  <button class="icon-btn search" id="searchBtn" aria-label="검색"><svg><use href="#i-search"/></svg></button>
   <button class="icon-btn bell" id="bellBtn" aria-label="중요 소식"><svg viewBox="0 0 40 40" width="26" height="26" style="width:26px;height:26px"><use href="#t-bell"/></svg><span class="bang" hidden>0</span></button>
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
 </header>
@@ -72,8 +75,16 @@
   </div>
 </section>
 <section class="sheetpage" id="sp-game" aria-label="게임">
-  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b id="gameTitle"></b></div>
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b id="gameTitle"></b><button class="follow" id="followBtn">☆ 팔로우</button></div>
   <div class="sp-body wrap" id="gameBody"></div>
+</section>
+<section class="sheetpage" id="sp-search" aria-label="검색">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><input class="qfield" id="qField" type="search" placeholder="게임, 작품, 키워드 검색" autocomplete="off" enterkeyhint="search" aria-label="검색어"></div>
+  <div class="sp-body wrap" id="qOut"></div>
+</section>
+<section class="sheetpage" id="sp-hot" aria-label="중요 소식">
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>중요 소식</b><small class="sp-sub">최근 48시간 · 출시일·서비스 종료·신작 발표 등</small></div>
+  <div class="sp-body wrap"><div class="list" id="hotList"></div></div>
 </section>
 <section class="sheetpage" id="sp-issue" aria-label="이슈">
   <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>이슈</b></div>
@@ -125,10 +136,12 @@
         <ul class="pts" id="popPts"></ul>
         <hr class="dash">
         <div class="meta" id="popMeta"></div>
+        <div class="poprel" id="popRel"></div>
+        <button class="btn sub" id="popGame" hidden></button>
       </div>
     </div>
     <a class="btn sub" id="popClaude" href="#" target="_blank" rel="noopener" style="margin:12px 4px 0">Claude로 자세히 요약하기</a>
-    <div class="btns"><button class="pill ghost" data-close><svg><use href="#i-x"/></svg>닫기</button><a class="pill ok" id="popLink" href="#" target="_blank" rel="noopener"><svg><use href="#i-check"/></svg>원문 보기</a></div>
+    <div class="btns"><button class="pill ghost" id="popShare"><svg><use href="#i-share"/></svg>공유</button><a class="pill ok" id="popLink" href="#" target="_blank" rel="noopener"><svg><use href="#i-check"/></svg>원문 보기</a></div>
   </div>
 </div>
 

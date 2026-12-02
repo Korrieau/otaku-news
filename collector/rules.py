@@ -149,6 +149,8 @@ def is_sub(it: dict) -> bool:
         return bool(re.search(VT_RE, title, re.I))
     if it["src"] in ANIME_FEEDS:  # anime production news, anime goods and collabs
         return bool(re.search(ANI_CORE + "|" + GOODS_RE + "|" + COLLAB_RE, title, re.I)) and not re.search(r"manga to add|vote:|live-action", title, re.I)
+    if it["src"].startswith("루리웹"):  # mixed board: game/subculture titles only (drops IT/politics news)
+        return bool(mentions_game(title) or re.match(r"\s*\[[^\]]{2,20}\]", title) or re.search(ANI_CORE + "|" + VT_RE, title, re.I))
     if it["src"] in SUB_FEEDS or any(h in it.get("feed_url", "") for h in SUB_URL_HINTS):
         return True
     return mentions_game(title + " " + it.get("text", "")[:300])
