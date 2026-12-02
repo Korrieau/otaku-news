@@ -749,6 +749,20 @@ def main():
     for x in items.values():  # re-check update flag with the guide filter
         if x.get("upd") and (re.search(rules.GUIDE_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) or x.get("domain", "").endswith(rules.GUIDE_DOMAINS)):
             x["upd"] = False
+    # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
+    redo = [x for x in items.values() if x.get("tv") != 3 and x.get("lang", "ko") != "ko" and x.get("title_orig")][:250]
+    if redo:
+        trc = state.setdefault("tr", {})
+        for x in redo:
+            trc.pop(x["title_orig"], None)
+            if x.get("summary_orig"):
+                trc.pop(x["summary_orig"], None)
+        apply_translation(redo, trc)
+        for x in redo:
+            if not x.get("tr_pending"):
+                x["tv"] = 3
+                x["summary"] = rules.tidy(x.get("summary") or "")
+        log("retranslated (glossary v3)", sum(1 for x in redo if x.get("tv") == 3), "of", len(redo))
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
@@ -760,6 +774,7 @@ def main():
             it.pop(k, None)
         it["ai"] = client is not None
         it["sv"] = 3
+        it["tv"] = 3
         items[it["id"]] = it
     # in-app reader: article body + images + key points (new items first, then backfill)
     import article
@@ -802,7 +817,8 @@ def main():
     for k in list(items):
         x = items[k]
         low = (x.get("title_orig") or "").lower() + " " + x["title"].lower()
-        if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK):
+        if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK) \
+                or re.search(rules.KIDS_RE, (x.get("title_orig") or "") + " " + x["title"], re.I):
             items.pop(k)
     from dedup import cluster
     before = len(items)
