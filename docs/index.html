@@ -68,11 +68,9 @@
 
 <!-- full-screen sub pages -->
 <section class="sheetpage" id="sp-calendar" aria-label="캘린더">
-  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>캘린더</b></div>
-  <div class="sp-body wrap">
-    <div class="cal"><div class="cal-h"><button id="calPrev" aria-label="이전 달"><svg><use href="#i-left"/></svg></button><b id="calTitle"></b><button id="calNext" aria-label="다음 달"><svg><use href="#i-arrow"/></svg></button></div><div class="grid7" id="calGrid"></div></div>
-    <div class="evlist" id="evList"></div>
-  </div>
+  <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b>다가오는 일정</b></div>
+  <div class="cal-top"><div class="cal-f" id="calFilter"></div><div class="cal-strip" id="calStrip"></div></div>
+  <div class="sp-body wrap" id="calList"></div>
 </section>
 <section class="sheetpage" id="sp-game" aria-label="게임">
   <div class="sp-head"><button class="icon-btn" data-close-sheet aria-label="뒤로"><svg><use href="#i-left"/></svg></button><b id="gameTitle"></b><button class="follow" id="followBtn">☆ 팔로우</button></div>

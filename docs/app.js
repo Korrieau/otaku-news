@@ -279,11 +279,9 @@
     const items = FEED.items.filter((x) => catOf(x) === "new" || x.cbt);
     let body = "";
     if (ST.newSeg === "plan") {
-      const up = items.filter((x) => x.event_date && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
-      let h = "", last = "";
-      for (const x of up) { if (x.event_date !== last) { h += (last ? "</div>" : "") + dayHead(x.event_date, today) + '<div class="ev2-list">'; last = x.event_date; } h += tlRow(x); }
-      if (h) h += "</div>";
-      body = h ? `<div class="ev2-wrap">${h}</div>` : empty("다가오는 일정이 없어요", "출시·테스트 날짜가 잡히면 여기에 쌓입니다");
+      const ids = new Set(items.map((x) => x.id));
+      const h = bigTimeline(allEvents().filter((e) => e.date >= today && e.id && ids.has(e.id)), today);
+      body = h ? h : empty("다가오는 일정이 없어요", "출시·테스트 날짜가 잡히면 여기에 쌓입니다");
     } else if (ST.newSeg === "news") {
       const rest = items.filter((x) => !(x.event_date && x.event_date >= today));
       let h = "", last = "";
@@ -557,30 +555,45 @@
     const arr = FEED.items.filter((x) => catOf(x) === "iss").sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1));
     $("#issueList").innerHTML = arr.length ? arr.slice(0, 50).map(card).join("") : empty("이슈가 없어요", "논란·매출·업계 소식이 생기면 모입니다");
   }
-  let cy, cm, sel;
-  function events() {
-    const ev = {};
-    for (const x of FEED.items) if (x.event_date) (ev[x.event_date] = ev[x.event_date] || []).push(x);
-    for (const a of FEED.anime || []) if (a.type === "anime" && a.date && a.date.length === 10) (ev[a.date] = ev[a.date] || []).push({ id: "", cat: "ani", title: nm(a), game: nm(a), event_label: `${a.kind} 첫 방영${a.time ? " " + a.time : ""}` });
-    return ev;
-  }
-  function renderCal() {
-    const EV = events(); $("#calTitle").textContent = `${cy}.${String(cm + 1).padStart(2, "0")}`;
-    const first = new Date(cy, cm, 1).getDay(), days = new Date(cy, cm + 1, 0).getDate(), prev = new Date(cy, cm, 0).getDate(), today = kstDate();
-    let h = WD.map((d) => `<span class="wd">${d}</span>`).join("");
-    for (let i = 0; i < first; i++) h += `<span class="day mute">${prev - first + 1 + i}</span>`;
-    for (let d = 1; d <= days; d++) {
-      const k = `${cy}-${String(cm + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`, ev = EV[k] || [];
-      h += `<button class="day${k === today ? " today" : ""}" data-k="${k}" aria-pressed="${k === sel}">${d}<span class="dots">${ev.slice(0, 3).map((e) => `<i style="background:${CAT[catOf(e)][2]}"></i>`).join("")}</span></button>`;
+  // ---------- calendar: big-card timeline ----------
+  function allEvents() {
+    const out = [];
+    for (const x of FEED.items) if (x.event_date && !x.goods) {
+      const k = kindOf(x);
+      out.push({ date: x.event_date, kind: k[0], kc: k[1], title: x.game || x.title.replace(/^\[[^\]]*\]\s*/, ""), sub: x.game ? x.title.replace(/^\[[^\]]*\]\s*/, "") : "", img: thumbOf(x), id: x.id, region: RGN[x.region] || x.region, src: x.src });
     }
-    $("#calGrid").innerHTML = h;
-    const up = Object.keys(EV).filter((k) => k >= sel).sort().slice(0, 14);
-    $("#evList").innerHTML = up.length ? up.map((k) => EV[k].map((e) => `<button class="ev" data-id="${esc(e.id)}" style="text-align:left;width:100%"><span class="chip" style="background:${CAT[catOf(e)][2]}">${k.slice(5).replace("-", ".")}</span><div><b>${esc(e.event_label || e.title)}</b><small>${esc(e.game || e.title)}</small></div></button>`).join("")).join("") : '<p class="updated">이후 일정이 없습니다</p>';
+    for (const a of FEED.anime || []) if (a.type === "anime" && a.date && a.date.length === 10)
+      out.push({ date: a.date, kind: "애니 방영", kc: "k-ani", title: nm(a), sub: [a.kind, a.studio, a.time ? `${a.time} 방송` : ""].filter(Boolean).join(" · "), img: a.cover || a.image, info: "new:" + a.key, region: "일본", src: "애니" });
+    // one card per (date, title)
+    const seen = new Set();
+    return out.filter((e) => { const k = e.date + e.title; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.date.localeCompare(b.date));
   }
-  $("#calGrid").addEventListener("click", (e) => { const b = e.target.closest("button.day"); if (!b) return; e.stopPropagation(); sel = b.dataset.k; renderCal(); });
-  $("#calPrev").onclick = () => { cm--; if (cm < 0) { cm = 11; cy--; } renderCal(); };
-  $("#calNext").onclick = () => { cm++; if (cm > 11) { cm = 0; cy++; } renderCal(); };
-  { const n = new Date(); cy = n.getFullYear(); cm = n.getMonth(); sel = kstDate(); }
+  function bigTimeline(evs, today) {
+    let h = "", last = "";
+    for (const e of evs) {
+      if (e.date !== last) {
+        const t = new Date(e.date + "T00:00:00+09:00"), diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5);
+        h += `${last ? "</div></div>" : ""}<div class="bt-day${diff === 0 ? " today" : ""}" id="bt-${e.date}"><div class="bt-date"><b>${+e.date.slice(8, 10)}</b><span>${+e.date.slice(5, 7)}월 ${WD[new Date(e.date + "T12:00:00Z").getUTCDay()]}</span><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : diff > 0 ? "D-" + diff : ""}</em></div><div class="bt-cards">`;
+        last = e.date;
+      }
+      h += `<button class="bt-card" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><span class="bt-img${e.img ? " has-img" : ""}">${img(e.img, 120)}<span class="ev2-k ${e.kc}">${esc(e.kind)}</span></span><span class="bt-tx"><b>${esc(e.title)}</b>${e.sub && e.sub !== e.title ? `<small>${esc(e.sub)}</small>` : ""}<em>${esc(e.region)} · ${esc(e.src)}</em></span></button>`;
+    }
+    return h ? `<div class="bt">${h}</div></div></div>` : "";
+  }
+  let calF = "all";
+  function renderCal() {
+    const today = kstDate();
+    let evs = allEvents().filter((e) => e.date >= today);
+    if (calF === "game") evs = evs.filter((e) => e.kc !== "k-ani"); else if (calF === "anime") evs = evs.filter((e) => e.kc === "k-ani");
+    const days = [...new Set(evs.map((e) => e.date))];
+    $("#calStrip").innerHTML = days.map((d) => { const n = evs.filter((e) => e.date === d).length; return `<button data-jump="${d}"><small>${WD[new Date(d + "T12:00:00Z").getUTCDay()]}</small><b>${+d.slice(8, 10)}</b><i>${n}</i></button>`; }).join("");
+    $("#calFilter").innerHTML = [["all", "전체"], ["game", "게임"], ["anime", "애니"]].map(([k, l]) => `<button data-calf="${k}" aria-pressed="${k === calF}">${l}</button>`).join("");
+    $("#calList").innerHTML = bigTimeline(evs, today) || empty("다가오는 일정이 없어요", "");
+  }
+  document.addEventListener("click", (e) => {
+    const j_ = e.target.closest("[data-jump]"); if (j_) { const el = $("#bt-" + j_.dataset.jump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    const f = e.target.closest("[data-calf]"); if (f) { calF = f.dataset.calf; renderCal(); }
+  });
 
   function updateMeta() {
     const up = FEED.updated_at ? new Date(FEED.updated_at) : null;
