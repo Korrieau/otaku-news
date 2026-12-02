@@ -11,8 +11,8 @@
 1. **저장소를 공개로 전환**: Settings → General → 맨 아래 Danger Zone → Change visibility → Public
    (무료 GitHub Pages는 공개 저장소에서만 동작합니다. API 키 같은 비밀값은 공개되지 않습니다.)
 2. **Pages 켜기**: Settings → Pages → Source를 **GitHub Actions**로 선택
-3. **Claude API 키 등록**: Settings → Secrets and variables → Actions → New repository secret
-   - 이름: `ANTHROPIC_API_KEY` / 값: Claude API 키
+3. (선택) **Claude API 키**: 넣지 않으면 무료 기계번역 + 규칙 분류로 동작합니다.
+   넣으면 Claude Haiku가 선별·번역·요약합니다. Settings → Secrets → Actions → `ANTHROPIC_API_KEY`
 4. **첫 수집 실행**: Actions 탭 → collect → Run workflow
 5. **아이폰 설치**: 사파리로 앱 주소 열기 → 공유 버튼 → 홈 화면에 추가
 6. **GitHub 토큰 만들기**(지금 수집 버튼·알림 설정용):
