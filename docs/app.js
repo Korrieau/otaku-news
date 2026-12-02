@@ -145,7 +145,9 @@
   };
 
   const UPD_RX = /アップデート|大型更新|版本更新|新版本|前瞻|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|생방송|生放送|特别节目|新章|周年|주년|새 시즌|update|卡池/i;
-  const isUpd = (x) => isGame(x) && x.game && !/^\[/.test(x.game) && (x.upd || (x.upd == null && UPD_RX.test((x.title_orig || "") + " " + x.title)));
+  const GUIDE_DOM = /(^|\.)(appmedia\.jp|game8\.jp|gamewith\.jp|altema\.jp|kamigame\.jp|gamerch\.com|wikiwiki\.jp)$/;
+  const GUIDE_T = /予想|予測|まとめ|攻略|いつ[開実始]|されるか|される[？?]|육성 요소|우선도|공략|예상/;
+  const isUpd = (x) => isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && (x.upd || (x.upd == null && UPD_RX.test((x.title_orig || "") + " " + x.title)));
   function updRow(x) {
     return `<button class="u-row" data-id="${esc(x.id)}"><span class="u-th has-img">${img(x.image, 90)}</span><span class="u-tx"><b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }

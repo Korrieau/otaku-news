@@ -740,7 +740,7 @@ def main():
             apply_translation(fill, state.setdefault("tr", {}))
         log("summary backfill", sum(1 for x in blank if x.get("summary")), "of", len(blank))
     for x in items.values():  # re-check update flag with the guide filter
-        if x.get("upd") and re.search(rules.GUIDE_RE, (x.get("title_orig") or "") + " " + x["title"], re.I):
+        if x.get("upd") and (re.search(rules.GUIDE_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) or x.get("domain", "").endswith(rules.GUIDE_DOMAINS)):
             x["upd"] = False
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
