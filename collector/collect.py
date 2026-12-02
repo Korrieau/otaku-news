@@ -370,11 +370,20 @@ BRIEF_SYSTEM = "너는 서브컬쳐 게임 소식 편집자다. 주어진 오늘
 
 
 def make_briefing(client, items: list[dict]) -> list[str]:
-    top = sorted(items, key=lambda x: (x.get("importance", 0), x["published"]), reverse=True)[:12]
+    top = sorted(items, key=lambda x: (x.get("importance", 0), x["published"]), reverse=True)[:40]
     if not top:
         return []
-    if client is None:
-        return [x["title"][:40] for x in top[:3]]
+    if client is None:  # mix sources: at most one TapTap line
+        picks, tt = [], 0
+        for x in top:
+            if x["src"] == "TapTap":
+                if tt:
+                    continue
+                tt += 1
+            picks.append(x["title"][:60])
+            if len(picks) == 3:
+                break
+        return picks
     import anthropic
     try:
         r = client.messages.create(model=MODEL, max_tokens=2000, system=BRIEF_SYSTEM,
