@@ -9,6 +9,10 @@ import requests
 from games import ANIME_IPS, COMPANIES, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
+TAG_KO = {"二次元": "2차원", "美少女": "미소녀", "乙女": "여성향", "偶像": "아이돌", "国漫": "중국 애니", "漫改": "만화 원작", "卡牌": "카드", "养成": "육성",
+          "开放世界": "오픈월드", "动作": "액션", "角色扮演": "RPG", "射击": "슈팅", "策略": "전략", "冒险": "어드벤처", "少前": "소녀전선", "模拟经营": "경영",
+          "侦探": "탐정", "像素": "도트", "日系": "일본풍", "动漫": "애니", "回合制": "턴제", "战棋": "전략 시뮬", "放置": "방치형", "休闲": "캐주얼", "音乐": "리듬",
+          "恋爱": "연애", "大世界": "오픈월드", "科幻": "SF", "幻想": "판타지", "女性向": "여성향", "剧情": "스토리", "格斗": "격투", "竞技": "대전"}
 LANG = {"KR": "ko", "JP": "ja", "CN": "zh-CN", "TW": "zh-TW", "GL": "en", "US": "en"}
 
 # Game / IP names: original -> Korean official name. Applied before translation so names stay correct.

@@ -142,9 +142,15 @@
   const WD = ["일", "월", "화", "수", "목", "금", "토"];
   function dayLabel(d, today) { const t = new Date(d + "T00:00:00+09:00"); const diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5); return `${d.slice(5).replace("-", ".")} (${WD[t.getDay()]})<small>${diff === 0 ? "오늘" : diff > 0 ? `D-${diff}` : ""}</small>`; }
   function tlRow(x) { const c = catOf(x), k = kindOf(x); return `<button class="tl-item" data-id="${esc(x.id)}"><span class="ti${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 100)}</span><span><b><span class="tl-kind ${k[1]}">${k[0]}</span>${esc(x.game || x.title)}</b><small>${esc(x.game ? x.title : x.summary || "")}</small><small>${esc(RGN[x.region] || x.region)} · ${esc(x.src)}</small></span></button>`; }
+  const TAG_KO = { "二次元": "2차원", "美少女": "미소녀", "乙女": "여성향", "偶像": "아이돌", "国漫": "중국 애니", "漫改": "만화 원작", "卡牌": "카드", "养成": "육성",
+    "开放世界": "오픈월드", "动作": "액션", "角色扮演": "RPG", "射击": "슈팅", "策略": "전략", "冒险": "어드벤처", "少前": "소녀전선", "模拟经营": "경영", "侦探": "탐정",
+    "像素": "도트", "日系": "일본풍", "动漫": "애니", "回合制": "턴제", "战棋": "전략 시뮬", "放置": "방치형", "休闲": "캐주얼", "解谜": "퍼즐", "音乐": "리듬", "恋爱": "연애",
+    "大世界": "오픈월드", "精灵养成": "펫 육성", "冒险策略": "어드벤처 전략", "集换式卡牌": "TCG", "多人对战": "PvP", "3D": "3D", "2D": "2D", "高画质": "고화질",
+    "格斗": "격투", "竞技": "대전", "TPS": "TPS", "ARPG": "ARPG", "科幻": "SF", "幻想": "판타지", "女性向": "여성향", "治愈": "힐링", "剧情": "스토리" };
+  const tko = (t) => TAG_KO[t] || t;
   function chinaRow(g, i, kind) {
     return `<a class="rk-row" href="${esc(g.url)}" target="_blank" rel="noopener"><span class="no">${g.rank || i + 1}</span><span class="cv sq has-img">${img(g.icon || g.image, 60)}</span>
-      <span><b>${esc(g.title_ko || g.title)}</b><small>${esc(g.title_ko ? g.title : "")}${g.dev ? " · " + esc(g.dev) : ""}</small><span class="tagz">${(g.tags || []).slice(0, 4).map((t) => `<i>${esc(t)}</i>`).join("")}</span>${g.reserve ? `<span class="hl">예약 ${Number(g.reserve).toLocaleString("ko-KR")}명</span>` : `<span class="hl">${kind}</span>`}</span></a>`;
+      <span><b>${esc(g.title_ko || g.title)}</b><small>${esc(g.title_ko ? g.title : "")}${g.dev ? " · " + esc(g.dev) : ""}</small><span class="tagz">${(g.tags || []).slice(0, 4).map((t) => `<i>${esc(tko(t))}</i>`).join("")}</span>${g.reserve ? `<span class="hl">예약 ${Number(g.reserve).toLocaleString("ko-KR")}명</span>` : `<span class="hl">${kind}</span>`}</span></a>`;
   }
   PAGES.new = () => {
     const today = kstDate();

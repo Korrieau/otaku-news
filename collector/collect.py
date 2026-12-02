@@ -581,7 +581,7 @@ def main():
         name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
         ranks = " · ".join({"reserve": "예약", "new": "신작", "hot": "인기"}[k] + f" {v}위" for k, v in g["ranks"].items())
         raw.append({"id": hid(g["url"]), "url": g["url"], "title": f"[TapTap {ranks}] {name}",
-                    "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {', '.join(g['tags'])}",
+                    "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}",
                     "image": g["banner"] or g["icon"], "published": iso(NOW), "src": "TapTap",
                     "domain": "taptap.cn", "region": "CN", "kind": "news", "_tt": str(g["app_id"]), "_ko": True,
                     "_rank": min(g["ranks"].values())})
@@ -593,7 +593,7 @@ def main():
         kind = TAPTAP_EVENT_KO.get(e["type"], e["type"] or "일정")
         name = nk if nk == e["title"] or e["title"] in rules.GLOSSARY else f"{nk} ({e['title']})"
         raw.append({"id": hid(f"tapcal{e['event_id']}"), "url": e["url"], "title": f"[중국 {kind} {e['date'][5:].replace('-', '.')}] {name}",
-                    "text": f"TapTap 일정: {e['date']} {e['type']} · 태그: {', '.join(e['tags'])}", "image": e["banner"] or e["icon"],
+                    "text": f"TapTap 일정: {e['date']} {kind} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in e['tags'])}", "image": e["banner"] or e["icon"],
                     "published": iso(NOW), "src": "TapTap", "domain": "taptap.cn", "region": "CN", "kind": "news",
                     "_ko": True, "_cal": {"date": e["date"], "label": kind, "cbt": "测" in e["type"] or kind == "테스트", "game": name}})
 
@@ -606,7 +606,7 @@ def main():
     for g, nk, dk in zip(b_new, b_names, b_desc):
         name = nk if nk == g["title"] or g["title"] in rules.GLOSSARY else f"{nk} ({g['title']})"
         raw.append({"id": hid("bili" + g["title"]), "url": g["url"], "title": f"[빌리빌리 예약 {g['rank']}위] {name}",
-                    "text": f"{dk} · {g['dev']} · 태그: {', '.join(g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
+                    "text": f"{dk} · {g['dev']} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
                     "src": "bilibili", "domain": "biligame.com", "region": "CN", "kind": "news", "_ko": True, "_rank": g["rank"], "_bili": g["title"]})
     for g in bili:
         rules.add_runtime_keywords([g["title"]] if g["sub"] else [])
