@@ -159,7 +159,7 @@ GUIDE_RE = r"いつ[開実始]|されるか|される[？?]|実装予定キャ�
 WORK_RE = r"《|『|動畫|動漫|遊戲|手遊|二次元|anime|game|manga|アニメ|ゲーム|漫画|マンガ|애니|게임|만화|VTuber|ホロライブ|にじさんじ"
 FIG_RE = r"フィギュア|ねんどろいど|figma|プライズ|一番くじ|スケールフィギュア|POP UP PARADE|アクスタ|アクリルスタンド|피규어|넨도로이드|figure|nendoroid"
 COLLAB_RE = r"聯動|聯名|联名|collaboration|コラボ|×|✕|タイアップ|コラボカフェ|콜라보|컬래버|협업|联动|collab|crossover|tie-in"
-KIDS_RE = r"信用卡|クレジットカード|신용카드|スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
+KIDS_RE = r"絵本|ノンタン|그림책|논탄|しまじろう|トミカ|プラレール|ミッフィー|信用卡|クレジットカード|신용카드|スヌーピー|PEANUTS|サンリオ|ハローキティ|ディズニー|スター・ウォーズ|ちいかわ|すみっコ|リラックマ|アンパンマン|뽀로로|핑크퐁|산리오|짱구|snoopy|sanrio|disney|star wars"
 
 
 def is_sub(it: dict) -> bool:
