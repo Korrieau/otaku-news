@@ -97,7 +97,7 @@ LOUNGES = [  # official Naver Lounges whose notice boards are readable without l
     ("승리의 여신: 니케", "NIKKE"), ("트릭컬 리바이브", "Trickcal"), ("명조", "WutheringWaves"), ("브라운더스트2", "BrownDust2"),
     ("스텔라 소라", "StellaSora"), ("아난타", "Ananta"),
     ("카운터사이드", "COUNTERSIDE"), ("스트리노바", "Strinova"),
-    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"),
+    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"), ("붕괴: 스타레일", "Honkai_Impact_Star_Rail"), ("젠레스 존 제로", "ZZZ"),
     ("섀도우버스", "Shadowverse_Worlds_Beyond"),
     ("헤븐 번즈 레드", "HeavenBurnsRed"), ("앙상블 스타즈", "Ensemble_Stars"), 
     ("러브 앤 딥스페이스", "lovedeepspace"), ("엑스아스트리스", "Ex_Astris"),
@@ -116,7 +116,7 @@ JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "�
 LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이", "그랑블루 판타지", "프린세스 커넥트",
            "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
 # Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
-KR_SAME = {"에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
+KR_SAME = {"듀엣 나이트 어비스", "모리멘스", "스트리노바", "에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
            "스워드 오브 콘발라리아", "카오스 제로 나이트메어", "실버 앤 블러드", "백야극광"}
 LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송|공식 ?정보|최신 ?정보|핫픽스|개발일지|소식지|게임 이벤트|진행 ?(중 ?|중인 )?이벤트|^\W*이벤트\s*$|행사 ?정보|미디어 소식|FES")
 LBOARD_NO = re.compile(r"라운지|결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
@@ -221,7 +221,7 @@ def stove(per_board: int = 5) -> list[dict]:
     return out
 
 
-STEAM_EV = [("림버스 컴퍼니", 1973530)]  # games whose Korean notices live on their Steam event page
+STEAM_EV = [("림버스 컴퍼니", 1973530), ("스트리노바", 1282270), ("작혼", 2739990), ("듀엣 나이트 어비스", 3950020), ("모리멘스", 3052450)]  # games whose Korean notices live on their Steam event page
 
 
 def steam_events(n: int = 6) -> list[dict]:
@@ -235,7 +235,7 @@ def steam_events(n: int = 6) -> list[dict]:
             continue
         for e in evs:
             title = clean_title(e.get("event_name") or "")
-            if not title or DROP.search(title) or re.search(r"설문|알려진 이슈|당첨|결과", title):
+            if not title or DROP.search(title) or re.search(r"설문|알려진 이슈|당첨|결과|카운트다운", title):
                 continue
             body = (e.get("announcement_body") or {}).get("body") or ""
             clan = (e.get("announcement_body") or {}).get("clanid") or e.get("clanid") or ""
