@@ -362,10 +362,15 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
             cache[zh] = c
         if not c.get("group"):
             continue
+        # quiet games (no official post for 14 days) are checked once a day instead of every run
+        if now - c.get("last", now) > 14 * 86400 and now - c.get("chk", 0) < 86400:
+            continue
         try:
             lst = _tt_get("feed/v7/by-group", xua, group_id=c["group"], type="official", limit=per_game + 4).get("list") or []
         except Exception:  # noqa: BLE001
             continue
+        c["chk"] = now
+        c["last"] = max([int((x.get("moment") or {}).get("publish_time") or (x.get("moment") or {}).get("created_time") or 0) for x in lst] or [0])
         n = 0
         for it in lst:
             m = it.get("moment") or {}
