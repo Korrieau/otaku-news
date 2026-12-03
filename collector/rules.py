@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from games import ANIME_IPS, COMPANIES, DEV_GAMES, GAMES, WIKI_EN
+from games import ANIME_IPS, COMPANIES, DEV_GAMES, EXCLUDED, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
 TAG_KO = {"二次元": "2차원", "美少女": "미소녀", "乙女": "여성향", "偶像": "아이돌", "国漫": "중국 애니", "漫改": "만화 원작", "卡牌": "카드", "养成": "육성",
@@ -151,7 +151,7 @@ def register_games(entries) -> int:
     n = 0
     for e in entries:
         e = [a for a in e if a and 2 <= len(a) <= 40]
-        if not e or e[0].lower() in known:
+        if not e or e[0].lower() in known or any(a in EXCLUDED or re.search(r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐|Haikyu", a, re.I) for a in e):
             continue
         GAMES.append(e)
         NEWISH.add(e[0])

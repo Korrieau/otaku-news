@@ -174,7 +174,7 @@ GAMES += [
     ["나 혼자만 레벨업: ARISE", "나혼렙 어라이즈", "俺だけレベルアップな件：ARISE", "Solo Leveling: ARISE"],
     ["신의 탑: 새로운 세계", "Tower of God: New World", "神之塔：NEW WORLD"], ["그랑사가", "Gran Saga", "グランサガ"],
     ["일곱 개의 대죄: 그랜드 크로스", "칠대죄 그크", "グラクロ", "Grand Cross"], ["데이트 어 라이브: 스피릿 플레지", "Spirit Pledge"],
-    ["하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH", "Haikyu!! FLY HIGH"], ["주술회전 팬텀 퍼레이드", "ファンパレ", "Jujutsu Kaisen Phantom Parade"],
+    ["주술회전 팬텀 퍼레이드", "ファンパレ", "Jujutsu Kaisen Phantom Parade"],
     ["디스가이아", "ディスガイア", "Disgaea"], ["로드 오브 히어로즈", "Lord of Heroes"], ["드래곤볼 레전즈", "ドラゴンボール レジェンズ", "Dragon Ball Legends"],
     ["원피스 바운티 러시", "バウンティラッシュ", "One Piece Bounty Rush"], ["쿠키런: 킹덤", "Cookie Run: Kingdom", "クッキーラン：キングダム"],
     ["어나더 에덴", "アナザーエデン", "Another Eden"], ["옥토패스 트래블러", "オクトパストラベラー", "Octopath Traveler"],
@@ -204,14 +204,14 @@ DEV_GAMES = [
     ["물화미신", "物华弥新"], ["신월동행", "新月同行"], ["교착전선", "交错战线"], ["피오라스 소울", "Fyoras Soul"],
     ["리와인딩 케이던스", "Rewinding Cadence"], ["쿠로 프로젝트 썬", "Project SUN"], ["쿠로 프로젝트 나미", "Project NAMI"],
     ["체이싱 칼레이도라이더", "Chasing Kaleidorider", "칼레이도라이더", "칼레이도 라이더", "Kaleidorider", "Kaleido Rider"],
-    ["킹스레이드 리버스", "KING's RAID RE:VERSE", "킹스 레이드 리버스"], ["테르비스", "Terbis"], ["스칼렛 타이드: 제로에라", "Scarlet Tide: ZeroERA"],
+    ["테르비스", "Terbis"], ["스칼렛 타이드: 제로에라", "Scarlet Tide: ZeroERA"],
     ["프로젝트 2/3", "Project 2/3"], ["브링어", "Bringer"], ["슬립리스 와일즈", "Sleepless Wilds"], ["나 혼자만 레벨업: 카르마", "Solo Leveling: KARMA"],
     ["샹그릴라 프론티어: 일곱 거신", "Shangri-La Frontier: The Seven Colossi"], ["위스퍼본", "Whisperborne"], ["애저 헤이븐", "Azure Haven", "창람의 피난처", "苍蓝避风港"],
     ["나루토 모바일", "Naruto Mobile", "火影忍者手游"], ["스타투유", "StarToU"], ["메다로트 S", "Medabots S", "メダロットS"], ["가디언 메이든", "Guardian Maiden"],
     ["산리오 카와이 미 라이브", "Sanrio Kawaii Me Live"], ["씨 오브 렘넌츠", "Sea of Remnants"], ["체인소 맨 모바일", "Chainsaw Man Mobile"],
-    ["데드 어카운트", "Dead Account: Two Blue Flames"], ["하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers"], ["KOF: 레전드", "KOF: Legend"],
+    ["데드 어카운트", "Dead Account: Two Blue Flames"], ["KOF: 레전드", "KOF: Legend"],
     ["코노스바 마치스바", "Konosuba: Machi-suba"], ["랑그릿사: 검의 바다", "Langrisser: Sea of Sword"], ["루민: 시공의 메아리", "Lumin Echo Of Spacetime"],
-    ["무직전생: 메아리의 연대기", "Mushoku Tensei: Chronicle of Echoes"], ["노더스폴", "Nodusfall"], ["환상수호전 스타 리프", "Suikoden STAR LEAP"], ["도원암귀: 크림슨 인페르노", "Tougen Anki: Crimson Inferno", "桃源暗鬼 Crimson Inferno", "도원안귀"],
+    ["무직전생: 메아리의 연대기", "Mushoku Tensei: Chronicle of Echoes"], ["노더스폴", "Nodusfall"], ["도원암귀: 크림슨 인페르노", "Tougen Anki: Crimson Inferno", "桃源暗鬼 Crimson Inferno", "도원안귀"],
     ["드래곤 퀘스트 RPG: 저주받은 나무와 선택받은 섬", "The Cursed Tree and the Chosen Isle"], ["시간의 종", "Time Bell", "Bell of Time"],
 ]
 GAMES += DEV_GAMES
@@ -235,3 +235,7 @@ CN_KO = {
 # Not subculture games (casual / tools / wuxia): never auto-track.
 CN_SKIP = {"我在地府打麻将", "想成为Galgame领域大神！！！", "外婆的手账本", "啮齿动物44号观察记录", "神明也没猜到结局（TapTap测试版）",
            "狐仙美人养成日记", "嘟嘟脸恶作剧", "大侠立志传：侠道相逢"}
+
+# Games the user does not want tracked (also blocks auto-discovery and the upcoming list)
+EXCLUDED = {"킹스레이드 리버스", "KING's RAID RE:VERSE", "King's Raid RE:VERSE", "킹스 레이드 리버스",
+            "환상수호전 스타 리프", "Suikoden STAR LEAP", "하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers", "하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH"}

@@ -1304,7 +1304,7 @@ def fetch_upcoming(state: dict) -> list[dict]:
             names[en] = ko if ko and ko != en else en
     out = []
     for r_ in rows:
-        if len(r_["en"]) < 4:
+        if len(r_["en"]) < 4 or re.search(r"King'?s ?Raid|STAR LEAP|Haikyu", r_["en"], re.I):
             continue
         ko = rules.guess_game(r_["en"]) or r_.get("ko") or names.get(r_["en"]) or r_["en"]
         if not r_.get("indie"):  # Steam titles stay a list only (plain words like "Pink Light" would mis-tag news)
@@ -1755,6 +1755,9 @@ def main():
             continue
         if x.get("src") in GENERAL_SHOPS | {"아미아미"} and x.get("cat") == "gds" and not _major_ip(x):
             items.pop(k)
+            continue
+        if x.get("cat") != "ani" and re.search(r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐!! ?(ALL|FLY)|Haikyuu!! ?(ALL|FLY)", (x.get("game") or "") + " " + x["title"], re.I):
+            items.pop(k)  # games the user dropped
             continue
         if x.get("src") in SHOP_SRC and x.get("cat") == "gds":
             x["shop"] = True
