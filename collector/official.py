@@ -96,7 +96,7 @@ def hoyo(n: int = 12) -> list[dict]:
 LOUNGES = [  # official Naver Lounges whose notice boards are readable without login (scanned 2026-12)
     ("승리의 여신: 니케", "NIKKE"), ("트릭컬 리바이브", "Trickcal"), ("명조", "WutheringWaves"), ("브라운더스트2", "BrownDust2"),
     ("스텔라 소라", "StellaSora"), ("아난타", "Ananta"),
-    ("카운터사이드", "COUNTERSIDE"), ("스노우브레이크", "Snowbreak_Containment_Zone"), ("스트리노바", "Strinova"),
+    ("카운터사이드", "COUNTERSIDE"), ("스트리노바", "Strinova"),
     ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"),
     ("섀도우버스", "Shadowverse_Worlds_Beyond"),
     ("헤븐 번즈 레드", "HeavenBurnsRed"), ("앙상블 스타즈", "Ensemble_Stars"), 
