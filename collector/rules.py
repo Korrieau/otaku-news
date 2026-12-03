@@ -425,7 +425,7 @@ def is_update(title: str, game: str = "") -> bool:
 def guess_game(text: str) -> str:
     """The tracked game named earliest in the text (a new game's own name beats a famous title cited later)."""
     low = text.lower()
-    best, pos = "", 10 ** 9
+    best, pos, blen = "", 10 ** 9, 0
     for g in GAMES:
         for a in g:
             if len(a) < 2:
@@ -438,8 +438,8 @@ def guess_game(text: str) -> str:
             if i >= 0:
                 # an upcoming / newly found game beats a famous title cited in the same headline ("by the Wuthering Waves team")
                 i_ = i - 10 ** 6 if g[0] in NEWISH else i
-                if i_ < pos:
-                    best, pos = g[0], i_
+                if i_ < pos or (i_ == pos and len(a) > blen):  # same spot: the longer name wins (소녀전선2 over 소녀전선)
+                    best, pos, blen = g[0], i_, len(a)
     return best
 
 

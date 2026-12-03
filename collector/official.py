@@ -5,6 +5,7 @@ Each item carries its own body (paras + imgs), so the in-app reader needs no pag
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import urllib.parse
 from datetime import datetime, timedelta, timezone
@@ -220,6 +221,47 @@ def stove(per_board: int = 5) -> list[dict]:
     return out
 
 
+STEAM_EV = [("림버스 컴퍼니", 1973530)]  # games whose Korean notices live on their Steam event page
+
+
+def steam_events(n: int = 6) -> list[dict]:
+    out = []
+    for game, appid in STEAM_EV:
+        try:
+            evs = requests.get("https://store.steampowered.com/events/ajaxgetpartnereventspageable/",
+                               params={"clan_accountid": 0, "appid": appid, "offset": 0, "count": n, "l": "koreana"}, timeout=15).json().get("events") or []
+        except Exception as ex:  # noqa: BLE001
+            print("steam events fail", game, type(ex).__name__)
+            continue
+        for e in evs:
+            title = clean_title(e.get("event_name") or "")
+            if not title or DROP.search(title) or re.search(r"설문|알려진 이슈|당첨|결과", title):
+                continue
+            body = (e.get("announcement_body") or {}).get("body") or ""
+            clan = (e.get("announcement_body") or {}).get("clanid") or e.get("clanid") or ""
+            m = re.search(r"\[img\]\{STEAM_CLAN_IMAGE\}(/[^\[]+)\[/img\]", body)
+            img = f"https://clan.akamai.steamstatic.com/images{m.group(1)}" if m else ""
+            if not img:
+                try:
+                    cap = (json.loads(e.get("jsondata") or "{}").get("localized_capsule_image") or [""])[0]
+                    img = f"https://clan.akamai.steamstatic.com/images/{clan}/{cap}" if cap and clan else ""
+                except Exception:  # noqa: BLE001
+                    pass
+            raw = re.sub(r"\{STEAM_CLAN_IMAGE\}\S+|https?://\S+\.(?:png|jpe?g|gif)", " ", body)
+            raw = re.sub(r"\[/?[a-z0-9*=_ /.:{}\-]+\]", "\n", raw)
+            paras = [re.sub(r"\s+", " ", p_).strip() for p_ in raw.split("\n")]
+            paras = [p_ for p_ in paras if len(p_) > 1]
+            text = " ".join(paras)
+            pub = datetime.fromtimestamp(e.get("rtime32_start_time") or (e.get("announcement_body") or {}).get("posttime") or 0, timezone.utc)
+            url = f"https://store.steampowered.com/news/app/{appid}/view/{e.get('gid')}"
+            out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
+                        "title": title if game.split(" ")[0] in title else f"[{game}] {title}", "text": text[:600], "image": img,
+                        "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": f"{game} 공식", "domain": "steampowered.com",
+                        "region": "KR", "kind": "news", "_ko": True, "_off": game,
+                        "_body": {"paras": paras[:40], "imgs": [img] if img else []}})
+    return out
+
+
 # ---------------------------------------------------------------- JP official sites (JP server ahead)
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 JP_SKIP = re.compile(r"不具合|アンケート|引き継ぎ|お詫び|補填|ガイドライン|規約|当選|プレゼント企画|フォロー|リツイート|配信者|障害")
@@ -347,7 +389,7 @@ def jp_official() -> list[dict]:
 
 def all_official() -> list[dict]:
     out = []
-    for fn in (hoyo, lounge, stove, jp_official):
+    for fn in (hoyo, lounge, stove, steam_events, jp_official):
         try:
             r = fn()
             print("official", fn.__name__, len(r))
@@ -362,7 +404,7 @@ TT = "https://www.taptap.cn/webapiv2"
 TT_KEEP = re.compile(r"版本|前瞻|特别节目|上线|更新|新角色|角色|联动|周年|公测|测试|开服|活动|卡池|跃迁|祈愿|新章|剧情|PV|预告|直播|皮肤|时装|发布|定档|预约|预下载|开启|登场|实装|赛季")
 # physical goods posts on a game's official TapTap channel (not in-game cosmetics)
 TT_GOODS = re.compile(r"周边|手办|粘土人|盲盒|徽章|立牌|毛绒|抱枕|谷子|一番赏|实物展示|吧唧|色纸|亚克力|挂件|商品|快闪店|主题店|设定集|黑胶|原声碟")
-TT_SKIP = re.compile(r"生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
+TT_SKIP = re.compile(r"反馈|集中贴|创作者激励|生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
 
 
 def _tt_get(path: str, xua: str, **params):
@@ -387,16 +429,22 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
                 pass
         for nm in names:  # first alias that resolves to a TapTap group
             c = cache.get(nm)
+            if c and c.get("v") != 2 and not (len(row) > 2 and row[2]):  # v1 matched by prefix (少女前线 -> 少女前线2): look up again
+                c = None
             zh = nm
             if c and c.get("group"):
                 break
             if not c or now - c.get("t", 0) > 14 * 86400:
                 break
         if not c or (not c.get("group") and now - c.get("t", 0) > 14 * 86400):
-            c = {"t": now}
+            c = {"t": now, "v": 2}
             try:
-                lst = _tt_get("search/v2/app", xua, kw=zh, limit=3).get("list") or []
-                app = next((x["app"] for x in lst if x.get("app") and (x["app"].get("title") or "").replace(" ", "").startswith(zh.replace(" ", ""))), None)
+                lst = _tt_get("search/v2/app", xua, kw=zh, limit=5).get("list") or []
+                apps = [x["app"] for x in lst if x.get("app")]
+                key = zh.replace(" ", "")
+                nm_ = lambda a: (a.get("title") or "").replace(" ", "")
+                # exact title first; a prefix match only if the rest is not a sequel number ("少女前线" must not take "少女前线2")
+                app = next((a for a in apps if nm_(a) == key), None) or next((a for a in apps if nm_(a).startswith(key) and not re.match(r"[0-9０-９ⅡⅢ]", nm_(a)[len(key):] or "")), None)
                 if app:
                     g = _tt_get("group/v1/detail", xua, app_id=app["id"]).get("group") or {}
                     c.update({"app": app["id"], "group": g.get("id")})

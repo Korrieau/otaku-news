@@ -1853,6 +1853,12 @@ def main():
                 continue
             x["src"] = x["src"].replace(x["game"], nk)
             x["game"] = nk
+        # CN official posts filed under a series' first game but naming the sequel (少女前线 -> 少女前线2) move to the sequel
+        if x.get("official") and x.get("src", "").endswith("공식(중국)"):
+            g2 = rules.guess_game(x.get("title_orig") or "")
+            if g2 and g2 != x.get("game") and g2.startswith(x.get("game") or "\0"):
+                x["src"] = x["src"].replace(x["game"], g2)
+                x["game"] = g2
         # official notices: keep only the server the region policy picks
         if x.get("official"):
             import official as _of
