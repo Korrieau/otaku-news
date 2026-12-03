@@ -116,7 +116,6 @@ YOUTUBE = [
     {"name": "림버스 컴퍼니", "id": "UCpqyr6h4RCXCEswHlkSjykA"},
     {"name": "브라운더스트2", "id": "UCmnj4VhKgycXSq3-GrQhhgQ"},
     {"name": "에픽세븐", "id": "UC4dV8Fy1GiqjxU4OQ6ZoKWw"},
-    {"name": "카운터사이드", "id": "UCvNBKDs5bGeftQOiQEadCqA"},
     {"name": "카오스 제로 나이트메어", "id": "UCniAsoSWiHsfeCJNJPZ0Jzg"},
     {"name": "로스트 소드", "id": "UCvb8orEp01kckmXnWLWMHSQ"},
     # Other subculture games
