@@ -1650,7 +1650,11 @@ def main():
     before = len(items)
     # news keeps the newest 500; goods get their own 250 so a busy news day does not push them out
     _all = sorted(cluster(list(items.values())), key=lambda x: x["published"], reverse=True)
-    items_list = sorted([x for x in _all if x.get("cat") != "gds"][:500] + [x for x in _all if x.get("cat") == "gds"][:250],
+    # shop products: official game shops always stay (30-day window), general shops fill the rest
+    _shop = [x for x in _all if x.get("shop")]
+    _shop = [x for x in _shop if x.get("src") not in GENERAL_SHOPS | {"아미아미"}] + [x for x in _shop if x.get("src") in GENERAL_SHOPS | {"아미아미"}][:350]
+    items_list = sorted([x for x in _all if x.get("cat") != "gds" and not x.get("shop")][:500]
+                        + [x for x in _all if x.get("cat") == "gds" and not x.get("shop")][:150] + _shop,
                         key=lambda x: x["published"], reverse=True)
     log("dedup", before, "->", len(items_list))
     keep_ids = {x["id"] for x in items_list}
