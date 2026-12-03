@@ -118,7 +118,6 @@ YOUTUBE = [
     {"name": "에픽세븐", "id": "UC4dV8Fy1GiqjxU4OQ6ZoKWw"},
     {"name": "아우터플레인", "id": "UCj3n-ek2lSiQygcnV37GVTg"},
     {"name": "카운터사이드", "id": "UCvNBKDs5bGeftQOiQEadCqA"},
-    {"name": "가디언 테일즈", "id": "UCoxTZ3AhKclE7GUmTNE1HrA"},
     {"name": "카오스 제로 나이트메어", "id": "UCniAsoSWiHsfeCJNJPZ0Jzg"},
     {"name": "로스트 소드", "id": "UCvb8orEp01kckmXnWLWMHSQ"},
     # Other subculture games
@@ -126,7 +125,6 @@ YOUTUBE = [
     {"name": "소녀전선2 (중화권)", "id": "UCQ77BFve8HwbVSPcQIyOJYg"},
     {"name": "소녀전선: 블루코버넌트", "id": "UCiA7Jc4leSjyuamSrC08zaQ"},
     {"name": "소녀전선: 블루코버넌트 (글로벌)", "id": "UC_2zhnY6rAwqK69Jog_WDkQ"},
-    {"name": "뉴럴 클라우드", "id": "UCJISEc4hgrsyfuPefyqSicQ"},
     {"name": "스트리노바", "id": "UCYpDL_K9_l1vjCDGYqfRyIw"},
     {"name": "스트리노바 (글로벌)", "id": "UCkM1U9GSsmsQImoiPovJvHA"},
     {"name": "백은의 성 (일본)", "id": "UCPExL9t6aDyF7rT4NEtiPZw"},
@@ -138,8 +136,6 @@ YOUTUBE = [
     {"name": "Ananta", "id": "UCseZPfAfZtmZwQfqwcklMXA"},
     {"name": "이환 (NTE)", "id": "UCIc-uir_VVR8D2RlUyP29Aw"},
     {"name": "페르소나5: 더 팬텀 X", "id": "UCJVvGWkPHv-jHxijkAyk2Og"},
-    {"name": "블루 프로토콜: 스타 레조넌스", "id": "UCZlmYGyCBdW98VjfWAgY-lQ"},
-    {"name": "인피니티 니키", "id": "UCb9j4NrCfwOZucU0VQunegA"},
     {"name": "에테르 게이저", "id": "UCOQQOafLaOY8TENJApgMKgw"},
     {"name": "러브 앤 딥스페이스", "id": "UCSYnLE11DE8q5Q9eqbG5eTw"},
     {"name": "무기미도", "id": "UCtJIA9gv6Jw5l6ObmMNJAww"},
@@ -222,8 +218,8 @@ UPDATE_GAMES = [
     ("트릭컬", None), ("림버스 컴퍼니", None), ("브라운더스트2", None), ("에픽세븐", None), ("카오스 제로 나이트메어", None),
     ("헤븐 번즈 레드", "ヘブバン"), ("벽람항로", "アズールレーン"), ("리버스 1999", "リバース1999"), ("소녀전선2", None),
     ("듀엣 나이트 어비스", None), ("이환", "異環"), ("아주르 프로밀리아", "アズールプロミリア"), ("홀로라이브 드림즈", "ホロライブドリームス"),
-    ("그랑블루 판타지", "グラブル"), ("프린세스 커넥트", "プリコネ"), ("무기미도", None), ("스텔라 소라", "ステラソラ"), ("인피니티 니키", None),
-    ("몬길 STAR DIVE", None), ("세븐나이츠 리버스", None), ("로스트 소드", None), ("가디언 테일즈", None), ("아우터플레인", None),
+    ("그랑블루 판타지", "グラブル"), ("프린세스 커넥트", "プリコネ"), ("무기미도", None), ("스텔라 소라", "ステラソラ"),
+    ("몬길 STAR DIVE", None), ("세븐나이츠 리버스", None), ("로스트 소드", None), ("아우터플레인", None),
     ("카제나", None), ("페르소나5 X", None), ("소녀전선 블루코버넌트", None), ("스트리노바", None), ("에버소울", None),
 ]
 GNEWS += [(f"{ko} 업데이트", "ko", "upd") for ko, ja in UPDATE_GAMES] + [(f"{ja} アップデート", "ja", "upd") for ko, ja in UPDATE_GAMES if ja]
@@ -233,7 +229,7 @@ GOODS_GAMES = [("원신", "原神", "原神"), ("붕괴: 스타레일", "スタ�
                ("블루 아카이브", "ブルアカ", "蔚蓝档案"), ("니케", "NIKKE", "妮姬"), ("명일방주", "アークナイツ", "明日方舟"), ("우마무스메", "ウマ娘", None),
                ("페이트 그랜드 오더", "FGO", None), ("프로젝트 세카이", "プロセカ", None), ("학원 아이돌마스터", "学マス", None), ("홀로라이브", "ホロライブ", None),
                ("엔드필드", "エンドフィールド", "终末地"), ("트릭컬", None, None), ("림버스 컴퍼니", None, None), ("앙상블 스타즈", "あんスタ", None),
-               ("벽람항로", "アズレン", "碧蓝航线"), ("헤븐 번즈 레드", "ヘブバン", None), ("인피니티 니키", None, "无限暖暖"), ("러브 앤 딥스페이스", None, "恋与深空")]
+               ("벽람항로", "アズレン", "碧蓝航线"), ("헤븐 번즈 레드", "ヘブバン", None), ("러브 앤 딥스페이스", None, "恋与深空")]
 GNEWS += [(f"{ja} 公式グッズ", "ja") for ko, ja, zh in GOODS_GAMES if ja] + [(f"{ja} コラボグッズ", "ja") for ko, ja, zh in GOODS_GAMES if ja]
 GNEWS += [(f"{ko} 공식 굿즈", "ko") for ko, ja, zh in GOODS_GAMES] + [(f"{zh} 周边 官方", "zh-CN") for ko, ja, zh in GOODS_GAMES if zh]
 GNEWS += [("ufotable cafe コラボ", "ja"), ("アニメイト コラボ グッズ ゲーム", "ja"), ("ローソン コラボ ゲーム", "ja"), ("ファミマ コラボ ゲーム", "ja"),

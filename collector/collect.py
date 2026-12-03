@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
-from games import EXCL_RX, GAMES  # noqa: E402
+from games import EXCL_GAME_RX, EXCL_RX, GAMES  # noqa: E402
 import anime  # noqa: E402
 import rankings  # noqa: E402
 
@@ -1508,7 +1508,8 @@ def main():
             shop_upd[it["id"]] = {k: it[k] for k in ("price", "cur", "status", "price_from", "note") if it.get(k) not in (None, "")}
         # maker / official-shop products dropped by an older filter get another chance while they are still listed
         retry_shop = it.get("src") in SHOP_SRC and it["id"] not in stored_ids
-        if (it["id"] in seen and not retry_shop) or it["id"] in by_id:
+        retry_off = bool(it.get("_off")) and it["id"] not in stored_ids  # notices cut by an older cap come back
+        if (it["id"] in seen and not retry_shop and not retry_off) or it["id"] in by_id:
             continue
         lim = timedelta(days=30) if it.get("src") in SHOP_SRC else timedelta(days=10) if it.get("_off") else window
         if parse_iso(it["published"]) < NOW - lim:
@@ -1784,6 +1785,9 @@ def main():
         if x.get("src") in GENERAL_SHOPS | {"아미아미"} and x.get("cat") == "gds" and not _major_ip(x):
             items.pop(k)
             continue
+        if x.get("cat") != "ani" and not x.get("goods") and re.search(EXCL_GAME_RX, (x.get("game") or "") + " " + x["title"] + " " + (x.get("src") or "")):
+            items.pop(k)
+            continue
         if re.search(EXCL_RX, (x.get("game") or "") + " " + x["title"] + " " + (x.get("title_orig") or "") + " " + (x.get("src") or ""), re.I) and not (x.get("cat") == "ani" and "하이큐" in x["title"] and not re.search("ALL|FLY", x["title"])):
             items.pop(k)  # games the user dropped
             continue
@@ -1868,7 +1872,11 @@ def main():
     # shop products: official game shops always stay (30-day window), general shops fill the rest
     _shop = [x for x in _all if x.get("shop")]
     _shop = [x for x in _shop if x.get("src") not in GENERAL_SHOPS | {"아미아미"}] + [x for x in _shop if x.get("src") in GENERAL_SHOPS | {"아미아미"}][:350]
-    items_list = sorted([x for x in _all if x.get("cat") != "gds" and not x.get("shop")][:500]
+    # official notices get their own room (10 days) so busy news days don't push them out
+    _off = [x for x in _all if x.get("official") and not x.get("shop") and x.get("cat") != "gds"
+            and x["published"] >= iso(NOW - timedelta(days=10))][:300]
+    _offid = {x["id"] for x in _off}
+    items_list = sorted([x for x in _all if x.get("cat") != "gds" and not x.get("shop") and x["id"] not in _offid][:500] + _off
                         + [x for x in _all if x.get("cat") == "gds" and not x.get("shop")][:150] + _shop,
                         key=lambda x: x["published"], reverse=True)
     log("dedup", before, "->", len(items_list))
