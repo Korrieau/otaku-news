@@ -202,9 +202,14 @@ EVENT_RE = (r"AGF|アニメジャパン|AnimeJapan|애니메 ?재팬|ジャン�
             r"부스 ?(운영|참가|출전)|ブース出展|出展決定")
 EVENT_GENERIC = r"개최 ?(확정|결정)|開催決定|開催概要|행사 개최|イベント開催|活动举办"
 # "Must-see" news: launches, major updates, big events, big issues
+ANIME_REVEAL = r"애니(메이션)?화|アニメ化|劇場版|극장판|动画化|TV ?애니|TVアニメ|anime adaptation"
+MUST_MINOR = r"설명|모아보기|미리보기|OST|사운드트랙|サントラ|기원|픽업|ピックアップ|卡池|복각|復刻|웹 ?이벤트|웹이벤트|배경화면|壁紙|이벤트 안내|이벤트 알림|코스튬|스킨|패키지|쿠폰|확률|점검|패치 ?안내|보상|당첨|결과|굿즈|グッズ|판매|販売|최신 버전|클라이언트|부스|ブース|굿즈샵|출전|참가 안내"
+MUST_ANNIV_KIND = r"업데이트|기념|이벤트|방송|페스|축제|콘서트|アップデート|記念|イベント|生放送|フェス|更新|活动|直播|前瞻|update|celebrat|stream|fes"
+BIG_EVENT = r"AGF ?20\d\d|애니메 ?재팬|アニメジャパン|AnimeJapan|ジャンプフェスタ|東京ゲームショウ|TGS ?20|G-?STAR|지스타|コミケ|Comiket|코미케|ワンフェス|ChinaJoy|Bilibili ?World|BW ?20\d\d|게임스컴|gamescom|Anime ?Expo|일러스타 ?페스|코믹월드"
+OWN_EVENT = r"페스티벌|팬 ?미팅|팬미팅|오프라인 ?(행사|이벤트)|콘서트|단독 ?(부스|행사)|フェス(?!タ)|ファンミーティング|ライブ ?(開催|決定)|オーケストラ|嘉年华|音乐会|线下|fan ?meeting|concert|festival|orchestra"
 MUST_LAUNCH = r"출시일|정식 ?출시|정식 ?서비스|그랜드 ?오픈|사전 ?다운로드|서비스 ?개시|配信日決定|配信開始|リリース日|正式サービス|サービス開始|事前ダウンロード|公测|上线时间|定档|首发|release date|launches|out now"
 MUST_REVEAL = r"신작 ?(발표|공개)|최초 ?공개|新作発表|新作.*発表|首曝|애니(메이션)?화 ?결정|アニメ化決定|続編.*決定|劇場版.*決定|announced"
-MUST_UPD = r"\d\.\d ?버전|Ver\.? ?\d|バージョン ?\d|版本 ?\d|대규모 ?업데이트|大型アップデート|大型更新|신규 ?(시즌|챕터|지역)|新章|주년|周年|anniversary|특별 ?방송|生放送|前瞻|livestream|코드 ?공개"
+MUST_UPD = r"\d\.\d+ ?버전.{0,30}(업데이트|특별 ?방송|예고)|버전 ?업데이트 ?(안내|공지|예고)|(Ver\.? ?\d[\d.]*|バージョン ?\d[\d.]*).{0,20}(アップデート|update)|\d\.\d+ ?版本.{0,10}(更新|前瞻)|대규모 ?업데이트|大型アップデート|大型更新|신규 ?(시즌|챕터|지역|스토리)|新章|新地图|버전 ?특별 ?방송|특별 ?방송 ?예고|前瞻特别节目|生放送.{0,6}(決定|告知|配信)"
 MUST_ISSUE = r"서비스 ?종료|섭종|운영 ?종료|サービス終了|配信終了|停服|停运|end of service|shutting down|소송|訴訟|起诉|lawsuit|분쟁|纠纷|사과문|공식 ?사과|謝罪|道歉|환불|返金|退款|불매|보이콧|트럭 ?시위|炎上|대규모 ?논란"
 
 
@@ -218,25 +223,36 @@ NOT_MUST = r"다시보기|준비 완료|앞으로 \d+일|D-\d+|가이드|튜닝|
 
 
 def importance(title: str, cat: str, official: bool = False, n_src: int = 1, game: str = "") -> int:
-    """3 = must-see (launch / big reveal / major update / big offline event / big issue), 2 = notable, 1 = normal.
-    Only games (not anime / toy / card-game IPs) can be must-see for launches and updates; analyses and interviews never are."""
+    """3 = must-see: a new game revealed for the first time, a major issue, an anniversary update, a big offline event,
+    a big update (new version / special program / new chapter / launch of a tracked game). 2 = notable, 1 = normal."""
     t = title
     if re.search(NOT_MUST, t, re.I) or cat == "gds":
         return 2 if n_src >= 3 else 1
     is_game = bool(game) and game not in ANIME_NAMES
-    if game in ANIME_NAMES and cat != "ani" and not re.search(MUST_REVEAL, t, re.I):
-        return 2 if n_src >= 3 or re.search(HOT2, t, re.I) else 1
-    if re.search(MUST_ISSUE, t, re.I) and cat == "iss":
+    tracked = is_game and game in TRACKED
+    minor = re.search(MUST_MINOR, t, re.I)
+    # 1) a new game shown for the first time (not anime adaptations)
+    if re.search(MUST_REVEAL, t, re.I) and not re.search(ANIME_REVEAL, t, re.I) and cat != "ani":
         return 3
-    if re.search(MUST_LAUNCH, t, re.I) and (is_game or official or cat == "new") and cat in ("new", "upd", "off"):
+    # 2) major issues (disputes, end of service, lawsuits, boycotts)
+    if cat == "iss" and re.search(MUST_ISSUE, t, re.I) and (is_game or n_src >= 2):
         return 3
-    if re.search(MUST_REVEAL, t, re.I):
-        return 3
-    if re.search(MUST_UPD, t, re.I) and (official or is_game) and not re.search(r"픽업|ピックアップ|卡池|복각|復刻|이벤트 설명|안내$", t):
-        return 3
-    if cat == "off" and re.search(r"AGF|アニメジャパン|AnimeJapan|ジャンプフェスタ|東京ゲームショウ|TGS|G-?STAR|지스타|コミケ|Comiket|ワンフェス|BitSummit|ChinaJoy|Bilibili ?World|BW20|Anime ?Expo|콘서트|オーケストラ|コンサート|ライブツアー|팬 ?페스|ファンフェス|感謝祭|周年", t, re.I):
-        return 3
-    if n_src >= 3 or re.search(HOT2, t, re.I):
+    if is_game and not minor:
+        # 3) anniversary updates / programs
+        if re.search(r"\d+ ?주년|\d+ ?周年|\d+(st|nd|rd|th) ?anniversary|\d+\.5 ?주년|半周年|반주년", t, re.I) and re.search(MUST_ANNIV_KIND, t, re.I):
+            return 3
+        # 5) big updates: version update notice / special program / new chapter, launch of a tracked game
+        if re.search(MUST_UPD, t, re.I) and (official or tracked):
+            return 3
+        if re.search(MUST_LAUNCH, t, re.I) and (official or tracked) and not re.search(r"연기|延期|推迟|혜택|모음|iOS|안드로이드|체험판|体験版|試玩|demo|테스트|テスト|测试|β", t, re.I):
+            return 3
+    # 4) big offline events: the event itself or a game's own festival / concert (not every booth preview)
+    if cat == "off" and not minor:
+        if re.search(BIG_EVENT, t, re.I) and not is_game:
+            return 3
+        if is_game and (official or n_src >= 2) and re.search(OWN_EVENT, t, re.I):
+            return 3
+    if re.search(ANIME_REVEAL, t, re.I) or n_src >= 3 or re.search(HOT2, t, re.I):
         return 2
     return 1
 
@@ -411,6 +427,7 @@ def classify(it: dict) -> dict:
 
 
 ANIME_NAMES = {g[0] for g in ANIME_IPS}
+TRACKED = {g[0] for g in GAMES} - ANIME_NAMES  # games we follow (launches / updates of these can be must-see)
 UPD_EXCL = (r"AGF|애니메이트|アニメイト|순위|랭킹|ランキング|1위|인터뷰|インタビュー|리뷰|レビュー|체험기|プレイレポ|후기|소감|훌륭|분석|전망|출전|부스|ブース|"
             r"굿즈|グッズ|피규어|フィギュア|만화|コミカライズ|통계|统计|新游|신작 \d+|\d+개의 신규|이용자협회|협회|매출|売上|流水|토크|대담|対談|사원번호|채용|"
             r"카페|カフェ|팝업|ポップアップ|콜라보 카페|전시|展示|콘서트|ライブ|라이브 공연|오케스트라|애니메이션화|アニメ化|코스프레|コスプレ")
