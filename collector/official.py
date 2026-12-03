@@ -492,31 +492,39 @@ TT_SKIP = re.compile(r"反馈|集中贴|创作者激励|生日快乐|生日会|�
 _TT_S = requests.Session()
 _TT_S.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
                       "Referer": "https://www.taptap.cn/"})
-TT_STATS = {"calls": 0, "retries": 0, "fails": 0, "last": 0.0}
+TT_STATS = {"calls": 0, "retries": 0, "fails": 0, "last": 0.0, "gap": 0.6, "codes": {}}  # t0 set on first call
 
 
 def _tt_get(path: str, xua: str, **params):
     """TapTap web API, paced and retried: it refuses bursts from data-center IPs, and one refused call used to drop
-    a game's notices for the whole run."""
+    a game's notices for the whole run. The pause between calls grows while TapTap refuses and shrinks again after."""
     import time as _t
     params["X-UA"] = xua
-    for attempt in range(4):
+    TT_STATS.setdefault("t0", _t.time())
+    late = _t.time() - TT_STATS["t0"] > 540  # over 9 minutes on TapTap this run: no more waiting
+    for attempt in range(1 if late else 4):
         gap = _t.time() - TT_STATS["last"]
-        if gap < 0.4:
-            _t.sleep(0.4 - gap)
+        if gap < TT_STATS["gap"]:
+            _t.sleep(TT_STATS["gap"] - gap)
         TT_STATS["last"] = _t.time()
         TT_STATS["calls"] += 1
+        code = "err"
         try:
             r = _TT_S.get(f"{TT}/{path}", params=params, timeout=15)
+            code = str(r.status_code)
             if r.status_code == 200:
                 j = r.json()
                 if j.get("success", True) is not False:
+                    TT_STATS["gap"] = max(0.6, TT_STATS["gap"] * 0.85)
                     return j.get("data") or {}
-        except Exception:  # noqa: BLE001
-            pass
-        if attempt < 3:
+                code = "200-fail"
+        except Exception as ex:  # noqa: BLE001
+            code = type(ex).__name__
+        TT_STATS["codes"][code] = TT_STATS["codes"].get(code, 0) + 1
+        TT_STATS["gap"] = min(5.0, TT_STATS["gap"] * 1.6)
+        if attempt < 3 and not late:
             TT_STATS["retries"] += 1
-            _t.sleep((1.5, 4, 9)[attempt])
+            _t.sleep((2, 6, 15)[attempt])
     TT_STATS["fails"] += 1
     raise RuntimeError("taptap " + path)
 
