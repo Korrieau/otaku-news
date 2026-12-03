@@ -498,6 +498,8 @@ def fetch_youtube() -> list[dict]:
             if k and k != v["title"]:
                 v["title_orig"], v["title"] = v["title"], k
     # titles that still hold Japanese / Chinese after translation: translate the original again without the cache
+    for v in vids:
+        v["title"] = re.sub(r"\s*[丨│]\s*", " | ", v["title"])
     resid = [v for v in vids if rules.RESID.search(v["title"])]
     if resid:
         ko = rules.translate([v.get("title_orig") or v["title"] for v in resid], "ja", {})
@@ -949,7 +951,7 @@ def main():
         name = nk
         ranks = " · ".join({"reserve": "예약", "new": "신작", "hot": "인기"}[k] + f" {v}위" for k, v in g["ranks"].items())
         raw.append({"id": hid(g["url"]), "url": g["url"], "title": f"[TapTap {ranks}] {name}",
-                    "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}",
+                    "text": f"{rk} · 예약자 {g['reserve']:,}명 · 태그: {rules.tag_ko(g['tags'])}",
                     "image": g["banner"] or g["icon"], "published": iso(NOW), "src": "TapTap",
                     "domain": "taptap.cn", "region": "CN", "kind": "news", "_tt": str(g["app_id"]), "_ko": True,
                     "_rank": min(g["ranks"].values())})
@@ -961,7 +963,7 @@ def main():
         kind = ev_kind(e["type"])
         name = nk
         raw.append({"id": hid(f"tapcal{e['event_id']}"), "url": e["url"], "title": f"[중국 {kind} {e['date'][5:].replace('-', '.')}] {name}",
-                    "text": f"TapTap 일정: {e['date']} {kind} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in e['tags'])}", "image": e["banner"] or e["icon"],
+                    "text": f"TapTap 일정: {e['date']} {kind} · 태그: {rules.tag_ko(e['tags'])}", "image": e["banner"] or e["icon"],
                     "published": iso(NOW), "src": "TapTap", "domain": "taptap.cn", "region": "CN", "kind": "news",
                     "_ko": True, "_cal": {"date": e["date"], "label": kind, "cbt": "测" in e["type"] or kind == "테스트", "game": name}})
 
@@ -974,7 +976,7 @@ def main():
     for g, nk, dk in zip(b_new, b_names, b_desc):
         name = nk
         raw.append({"id": hid("bili" + g["title"]), "url": g["url"], "title": f"[빌리빌리 예약 {g['rank']}위] {name}",
-                    "text": f"{dk} · {g['dev']} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
+                    "text": f"{dk} · {g['dev']} · 태그: {rules.tag_ko(g['tags'])}", "image": g["image"] or g["icon"], "published": iso(NOW),
                     "src": "bilibili", "domain": "biligame.com", "region": "CN", "kind": "news", "_ko": True, "_rank": g["rank"], "_bili": g["title"]})
     for g in bili:
         rules.add_runtime_keywords([g["title"]] if g["sub"] else [])
@@ -1243,6 +1245,11 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        for f_ in ("summary", "text"):  # older new-game items: Chinese TapTap tags -> Korean
+            if x.get(f_) and "태그:" in x[f_]:
+                x[f_] = re.sub(r"태그: ([^\n·]*)", lambda m: "태그: " + rules.tag_ko([t.strip() for t in re.split(r",\s*", m[1])]), x[f_])
+                x[f_] = re.sub(r"\s*·\s*태그: *$", "", x[f_]).strip()
+        x["title"] = x["title"].replace("음양师", "음양사")
         for f_ in ("title", "summary"):
             if x.get(f_):
                 x[f_] = re.sub(r"\s*丨\s*", " | ", x[f_])
