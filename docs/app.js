@@ -820,7 +820,10 @@
       const port = innerWidth < innerHeight;
       const scr = port ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
       // pin the shell to the physical screen height; the dock sits at the bottom of the shell, not of the (possibly short) viewport
-      H.style.setProperty("--sh", (port && scr >= innerHeight && scr - innerHeight < 140 ? scr : innerHeight) + "px");
+      // only when the page runs under a see-through status bar (top inset > 0); with a solid status bar the viewport is correct
+      const pr = document.createElement("div"); pr.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top,0px);visibility:hidden";
+      document.body.appendChild(pr); const top = pr.offsetHeight; pr.remove();
+      H.style.setProperty("--sh", (top > 0 && port && scr >= innerHeight && scr - innerHeight < 140 ? scr : innerHeight) + "px");
     };
     fit();
     addEventListener("resize", fit);
