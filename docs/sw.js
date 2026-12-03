@@ -1,5 +1,5 @@
 /* OTAKU NEWS service worker: offline shell, fresh data, push */
-const V = "on-v47";
+const V = "on-v48";
 const SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
@@ -11,6 +11,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
+  if (u.pathname.includes("/th/")) return;  // thumbnails: plain browser cache (file names are content hashes)
   if (u.pathname.includes("/data/")) {
     // network first, cached copy when offline
     e.respondWith(fetch(e.request).then((r) => { const c = r.clone(); caches.open(V).then((ca) => ca.put(u.pathname, c)); return r; })

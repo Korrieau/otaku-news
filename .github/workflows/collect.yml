@@ -9,20 +9,31 @@ on:
         type: boolean
         default: false
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: write   # push the data branch
+  actions: write    # start the pages deploy, save the thumbnail cache
 concurrency:
   group: data-write
   cancel-in-progress: false
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.backfill && 100 || 35 }}
-    environment:
-      name: github-pages
+    timeout-minutes: ${{ inputs.backfill && 100 || 40 }}
     steps:
       - uses: actions/checkout@v4
+      # Collected data lives on the "data" branch (main stays code only, so the repo does not grow with every run)
+      - name: Load data
+        run: |
+          git fetch -q --depth=1 origin data
+          echo "DATA_SHA=$(git rev-parse FETCH_HEAD)" >> "$GITHUB_ENV"
+          echo "DATA_N=$(git log -1 --format=%s FETCH_HEAD | sed -n 's/^data #\([0-9]*\).*/\1/p')" >> "$GITHUB_ENV"
+          git restore --source=FETCH_HEAD -- docs/data docs/icons/src collector/state.json
+          test -s docs/data/feed.json && test -s collector/state.json   # never run on an empty state (would wipe the archive)
+      # Thumbnails are derived data: kept in the Actions cache, rebuilt if the cache is lost
+      - uses: actions/cache/restore@v4
+        with:
+          path: docs/th
+          key: thumbs-${{ github.run_id }}
+          restore-keys: thumbs-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,16 +48,25 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           LLM_BUDGET: ${{ inputs.backfill && '400' || '200' }}
           BACKFILL: ${{ inputs.backfill && '1' || '0' }}
-      - name: Commit data
+      - uses: actions/cache/save@v4
+        with:
+          path: docs/th
+          key: thumbs-${{ github.run_id }}
+      - name: Save data
         run: |
           git config user.name "otaku-news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data docs/icons/src collector/state.json
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -q -m "data: $(date -u +%Y-%m-%dT%H:%MZ)"
-          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs
-      - uses: actions/deploy-pages@v4
+          export GIT_INDEX_FILE="$RUNNER_TEMP/data.idx"
+          git add -f docs/data docs/icons/src collector/state.json
+          tree=$(git write-tree)
+          if [ "$tree" = "$(git rev-parse "$DATA_SHA^{tree}")" ]; then echo "no change"; exit 0; fi
+          n=$(( ${DATA_N:-0} + 1 ))
+          stamp=$(date -u +%Y-%m-%dT%H:%MZ)
+          # about once a week the history is folded into one commit so the branch stays small
+          if [ "$n" -gt 42 ]; then c=$(git commit-tree "$tree" -m "data #0 $stamp (history folded)")
+          else c=$(git commit-tree "$tree" -p "$DATA_SHA" -m "data #$n $stamp"); fi
+          git push -q --force-with-lease=refs/heads/data:"$DATA_SHA" origin "$c:refs/heads/data"
+      - name: Deploy
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}

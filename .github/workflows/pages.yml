@@ -10,14 +10,25 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false   # a cancelled deploy can leave Pages stuck; queued runs collapse to the newest
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
     steps:
       - uses: actions/checkout@v4
+      - name: Load data
+        run: |
+          git fetch -q --depth=1 origin data
+          git restore --source=FETCH_HEAD -- docs/data docs/icons/src
+          test -s docs/data/app.json
+      - uses: actions/cache/restore@v4
+        with:
+          path: docs/th
+          key: thumbs-${{ github.run_id }}
+          restore-keys: thumbs-
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

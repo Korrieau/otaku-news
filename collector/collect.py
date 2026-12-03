@@ -929,6 +929,9 @@ def resolve_gnews(it: dict):
         pass
 
 
+BAD_OG = re.compile(r"favicon|appicon|logo|noimage|no_image|/ogp\.(jpg|png)|default[-_]?(og|share)|_tap_appicon|ogtag\.png|app-banner|assets/images/ogp", re.I)
+
+
 def page_image(url: str) -> str:
     """Best picture for an article page: og:image (not a logo/favicon), else a YouTube embed's thumbnail."""
     try:
@@ -939,7 +942,7 @@ def page_image(url: str) -> str:
     except Exception:  # noqa: BLE001
         return ""
     im = og_image_from(r.url, h)
-    if im and not re.search(r"favicon|appicon|logo|noimage|no_image|/ogp\.(jpg|png)|default[-_]?(og|share)|_tap_appicon", im, re.I):
+    if im and not BAD_OG.search(im):
         return im
     m = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})", h)
     return f"https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" if m else ""
@@ -1333,7 +1336,111 @@ def fetch_upcoming(state: dict) -> list[dict]:
     return out
 
 
-ARC_DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried",
+def source_health(raw: list[dict], videos: list[dict], state: dict):
+    """Remember when each source last returned something. Sources silent for 3+ days are listed in the run summary
+    (GitHub Actions page) and in feed.json "health", so a broken site or changed API is noticed instead of fading out."""
+    h: dict = state.setdefault("health", {})
+    cnt = collections.Counter("Google News" if it.get("gn") else it.get("src") or "?" for it in raw)
+    cnt["YouTube"] = len(videos)
+    now = iso(NOW)
+    for src, n in cnt.items():
+        if n:
+            h[src] = now
+    old = iso(NOW - timedelta(days=3))
+    gone = iso(NOW - timedelta(days=30))
+    for k in [k for k, v in h.items() if v < gone]:
+        h.pop(k)  # removed sources stop being reported after a month
+    stale = sorted(k for k, v in h.items() if v < old)
+    state["stale"] = stale
+    log("sources", len(cnt), "active;", len(stale), "silent 3d+:", ", ".join(stale[:20]))
+    summ = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summ:
+        with open(summ, "a", encoding="utf-8") as f:
+            f.write(f"### Sources\n{len(cnt)} returned items this run.\n\n")
+            f.write(("**Silent 3+ days:** " + ", ".join(stale) + "\n") if stale else "No silent sources.\n")
+
+
+TH_DIR = DOCS / "th"
+
+
+def fix_img(u: str) -> str:
+    """Repair picture URLs that never load: viewer pages that wrap the real file, CDN links missing their size suffix."""
+    if not u:
+        return ""
+    m = re.match(r"https?://newgame\.17173\.com/viewpic\.htm\?url=(.+)", u)
+    if m:
+        v = urllib.parse.unquote(m.group(1))
+        return "https:" + v if v.startswith("//") else v
+    if "prcdn.freetls.fastly.net/release_image/" in u and not re.search(r"-\d+x\d+\.\w+", u):
+        return ""  # PR TIMES feed links lack the "-WxH" part (403); og:image backfill finds the real one
+    return u
+
+
+def make_thumbs(items: list[dict], state: dict, budget_s: int = 300):
+    """Small webp copies of item pictures served from our own site (docs/th/<hash>.webp): fast on phones and immune
+    to hotlink blocks. Kept in the Actions cache, not git. Items get "th" = hash; the app falls back to the original."""
+    from PIL import Image, ImageOps
+    import io
+    TH_DIR.mkdir(parents=True, exist_ok=True)
+    have = {p.stem for p in TH_DIR.glob("*.webp")}
+    fails: dict = state.setdefault("th_fail", {})
+    want: dict = {}
+    for x in items:
+        u = x.get("image") or ""
+        x.pop("th", None)
+        if u.startswith("http") and "ytimg.com" not in u:
+            k = hid(u)
+            want.setdefault(k, (u, x.get("url") or ""))
+            x["_thk"] = k
+    todo = [(k, u, ref) for k, (u, ref) in want.items() if k not in have and fails.get(k, 0) < 3]
+    t0 = time.time()
+
+    def one(job):
+        k, u, ref = job
+        if time.time() - t0 > budget_s:
+            return k, None
+        try:
+            hd = {"Referer": ref} if ref.startswith("http") else {}
+            r = HTTP.get(u, timeout=15, headers=hd)
+            if r.status_code in (401, 403) and hd:
+                r = HTTP.get(u, timeout=15)  # some CDNs refuse foreign referers but allow none
+            r.raise_for_status()
+            im = Image.open(io.BytesIO(r.content))
+            im.seek(0)
+            im = ImageOps.exif_transpose(im)
+            if im.width < 120 or im.height < 60:
+                return k, False
+            im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
+            im.thumbnail((640, 1280))
+            im.save(TH_DIR / f"{k}.webp", "WEBP", quality=72, method=4)
+            return k, True
+        except Exception:
+            return k, False
+
+    made = failed = 0
+    with ThreadPoolExecutor(12) as ex:
+        for k, ok in ex.map(one, todo):
+            if ok:
+                made += 1
+                have.add(k)
+                fails.pop(k, None)
+            elif ok is False:
+                failed += 1
+                fails[k] = fails.get(k, 0) + 1
+    for x in items:
+        k = x.pop("_thk", None)
+        if k and k in have:
+            x["th"] = k
+    gone = 0
+    for p in TH_DIR.glob("*.webp"):
+        if p.stem not in want:
+            p.unlink()
+            gone += 1
+    state["th_fail"] = {k: v for k, v in fails.items() if k in want}
+    log("thumbs", "made", made, "failed", failed, "removed", gone, "total", len(want), "missing", len(todo) - made - failed)
+
+
+ARC_DROP = {"th", "img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried",
             "art_v", "dlabel", "kind", "text", "points", "_body", "also"}
 
 
@@ -1479,6 +1586,7 @@ def main():
     raw.extend(fetch_movic())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
+    source_health(raw, videos, state)
     cn_games = set(state.get("cn_games", []))
     cn_games |= {g["title"] for g in tap} | {e["title"] for e in calendar if e["sub"]}
     state["cn_games"] = sorted(cn_games)[-600:]
@@ -1621,7 +1729,7 @@ def main():
     refill = []
     with ThreadPoolExecutor(8) as ex:
         for it, (img, desc) in zip(need, ex.map(lambda x: og_meta(x["url"]), need)):
-            if img:
+            if img and not BAD_OG.search(img):  # site logos / favicons never replace the feed's own picture
                 it["image"] = img
             # empty/too-short summary (Google News, thin RSS) -> article description
             if desc and len(it.get("summary") or "") < 40:
@@ -1643,6 +1751,13 @@ def main():
     g_cutoff = iso(NOW - timedelta(days=30))  # goods stay a month: pre-orders run for weeks
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= (g_cutoff if x.get("cat") == "gds" else cutoff)}
     aged = [x for x in feed.get("items", []) if x["id"] not in items]  # leaving the live feed -> monthly archive
+    raw_img = {it["id"]: it["image"] for it in raw if it.get("image") and not BAD_OG.search(it["image"])}
+    for x in items.values():
+        if not x.get("image") and raw_img.get(x["id"]):  # picture lost earlier (logo swap, banner rule): take the feed's again
+            x["image"] = raw_img[x["id"]]
+        if x.get("image") and fix_img(x["image"]) != x["image"]:
+            x["image"] = fix_img(x["image"])
+            x.pop("img_try", None)
     for x in items.values():  # one-time cleanup of summaries stored before the summarizer
         if x.get("sv") != 4:
             if x.get("points") and x.get("art"):
@@ -2045,9 +2160,21 @@ def main():
         is_ban = lambda i: (cnt[fname(i)] >= 2 and not re.search(r"\d{4}x\d{3,4}", fname(i))) or bool(BANNER_RX.search(fname(i)))
         if is_ban(x["image"]):
             x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not is_ban(i) and not GENERIC_IMG.search(i)), "")
+    covers = {}
+    try:
+        import official as _ofc
+        covers = {g: {"image": u, "url": "https://game.naver.com/"} for g, u in _ofc.lounge_covers(state.setdefault("covers", {})).items()}
+    except Exception as ex:  # noqa: BLE001
+        log("covers fail", type(ex).__name__, ex)
+    try:
+        make_thumbs(items_list + list(covers.values()), state)
+    except Exception as ex:  # never let pictures break the run
+        log("thumbs fail", type(ex).__name__, ex)
+    covers = {g: {k: v for k, v in c.items() if k in ("image", "th")} for g, c in covers.items()}
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
-           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", [])}
+           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", []), "covers": covers,
+           "health": {"stale": state.get("stale", [])}}
     save_json(DATA / "feed.json", out)
     # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load
     DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
@@ -2058,6 +2185,9 @@ def main():
     # prune state
     old = iso(NOW - timedelta(days=21))
     state["seen"] = {k: v for k, v in seen.items() if v >= old}
+    tr = state.get("tr", {})
+    if len(tr) > 8000:  # translation cache: keep the newest entries (dict keeps insertion order)
+        state["tr"] = dict(list(tr.items())[-8000:])
 
     # 6) push
     notify(state, kept, len(kept))

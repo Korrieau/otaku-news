@@ -154,6 +154,26 @@ def _se_text(contents: str) -> tuple[list[str], list[str]]:
     return paras[:30], imgs[:8]
 
 
+def lounge_covers(cache: dict) -> dict:
+    """Key art of each official Naver Lounge (mobile background), refreshed weekly: picture for notices without one."""
+    now = datetime.now(timezone.utc)
+    for game, lid in LOUNGES:
+        c = cache.get(game)
+        if c and c[1] > (now - timedelta(days=7)).isoformat():
+            continue
+        try:
+            j = requests.get(f"{LAPI}/lounge/info/{lid}", timeout=10).json()["content"]
+            u = j.get("backgroundMobileImageUrl") or j.get("backgroundImageUrl") or ""
+            if u:
+                cache[game] = [u, now.isoformat()]
+        except Exception:  # noqa: BLE001
+            pass
+    live = {g for g, _ in LOUNGES}
+    for g in [g for g in cache if g not in live]:
+        cache.pop(g)
+    return {g: v[0] for g, v in cache.items()}
+
+
 def lounge(per_board: int = 5) -> list[dict]:
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(8) as ex:

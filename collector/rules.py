@@ -683,6 +683,10 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
                 LLM["mi"] += 1
             if LLM["busy"] <= 6:
                 return _llm_tr(lines)
+            if LLM["busy"] >= 12:  # service down: stop for this run instead of waiting on every batch (Google MT covers it)
+                print("llm off: overloaded")
+                LLM["off"] = True
+                return None
         r.raise_for_status()
         try:
             text = r.json()["choices"][0]["message"]["content"].strip()

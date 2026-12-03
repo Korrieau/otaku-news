@@ -66,10 +66,15 @@
   }
   // resized webp through an image CDN (much lighter); falls back to the original, then to alt2
   const px = (u, w) => /^https?:\/\//.test(u) && !/\.gif(\?|$)/i.test(u) && !/wsrv\.nl|ytimg\.com|githubusercontent/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ""))}&w=${w}&output=webp&q=78&we` : u;
+  // own thumbnails (docs/th, made by the collector) first: fast and never hotlink-blocked
+  let TH = {};
+  const setTH = () => { TH = {}; FEED.items.concat(Object.values(FEED.covers || {})).forEach((x) => { if (x.th && x.image) TH[x.image] = "th/" + x.th + ".webp"; }); };
   const img = (src, min = 0, alt2 = "") => {
     if (!src) return "";
+    const own = TH[src];
     src = src.replace(/^http:\/\//, "https://");
-    const p = px(src, min >= 300 ? 900 : 520), alts = [p !== src ? src : "", alt2].filter(Boolean).join(" ");
+    const w = px(src, min >= 300 ? 900 : 520);
+    const p = own || w, alts = [...new Set([own ? w : "", w !== src ? src : "", alt2].filter((u) => u && u !== p && !/\s/.test(u)))].join(" ");
     return `<img src="${esc(p)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb data-min="${min}"${alts ? ` data-alt="${esc(alts)}"` : ""}>`;
   };
   const ico = (d) => d ? `<img class="srcico" src="icons/src/${esc(d)}.png" alt="" loading="lazy" data-fb>` : "";
@@ -299,6 +304,8 @@
     }
     // official PV thumbnail first (clean key art), then a news image
     Object.values(m).forEach((g) => { const v = gameVideos(g.name)[0]; if (v && v[0].thumb) g.image = v[0].thumb; });
+    // games with no usable news picture: official lounge key art
+    Object.values(m).forEach((g) => { const c = (FEED.covers || {})[g.name]; if (!g.image && c) g.image = c.image; });
     GAME_IMG = {}; Object.values(m).forEach((g) => { if (g.image) GAME_IMG[g.name] = g.image; });
     return Object.values(m).sort((a, b) => (ME.follow.has(b.name) - ME.follow.has(a.name)) || b.upd * 2 + b.n - (a.upd * 2 + a.n));
   }
@@ -559,7 +566,7 @@
       }
       if (added) {
         FEED.items.sort((a, b) => (a.published > b.published ? -1 : 1));
-        IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; }); gameIndex();
+        IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; }); setTH(); gameIndex();
       }
     } finally { ARC.busy = false; }
     return added;
@@ -820,7 +827,7 @@
     if (FEED.upcoming) FEED.upcoming = FEED.upcoming.filter(ok);
     FEED.items.forEach((x) => { x.title = ko(x.title) || x.title; if (x.game) x.game = ko(x.game) || x.game; if (x.summary) x.summary = ko(x.summary); });
     (FEED.videos || []).forEach((v) => { v.title = ko(v.title) || v.title; });
-    IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; });
+    IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; }); setTH();
     ANIME_IPS = new Set(FEED.anime_ips || []); gameIndex();
   }
   let warm = false;
