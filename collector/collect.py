@@ -266,6 +266,40 @@ def fetch_amiami(n: int = 60) -> list[dict]:
     return out
 
 
+def fetch_goodsmile() -> list[dict]:
+    """Good Smile Company: products open for pre-order / shop exclusives listed on the official top page."""
+    from bs4 import BeautifulSoup
+    out = []
+    try:
+        r = HTTP.get("https://www.goodsmile.com/ja", timeout=20)
+        soup = BeautifulSoup(r.text, "lxml")
+    except Exception as ex:  # noqa: BLE001
+        log("goodsmile fail", type(ex).__name__)
+        return out
+    seen: dict = {}
+    for a in soup.find_all("a", href=re.compile(r"/ja/product/\d+")):
+        pid = re.search(r"product/(\d+)", a["href"]).group(1)
+        txt = " ".join(a.get_text(" ", strip=True).split())
+        im = a.find("img")
+        d = seen.setdefault(pid, {"t": "", "img": ""})
+        if len(txt) > len(d["t"]):
+            d["t"] = txt
+        if im and not d["img"] and "/product/image/" in (im.get("src") or ""):
+            d["img"] = im["src"]
+    for pid, d in seen.items():
+        m = re.match(r"(.*?)\s*(￥[\d,]+)\s*(.*)$", re.sub(r"^(グッドスマイルカンパニー|マックスファクトリー|グッドスマイルアーツ上海|GOODSMILE ONLINE SHOP)\s*", "", d["t"]))
+        if not m or not m.group(1):
+            continue
+        name, price, extra = m.group(1), m.group(2), m.group(3)
+        url = f"https://www.goodsmile.com/ja/product/{pid}"
+        img_ = d["img"]
+        out.append({"id": hid(url), "url": url, "title": name, "text": f"굿스마일컴퍼니 · {price}" + (f" · {extra}" if extra else ""),
+                    "image": ("https://www.goodsmile.com" + img_) if img_.startswith("/") else img_, "published": iso(NOW),
+                    "src": "굿스마일", "domain": "goodsmile.com", "region": "JP", "kind": "news", "_ami": ""})
+    log("goodsmile ok", len(out))
+    return out
+
+
 def fetch_youtube() -> list[dict]:
     vids = []
     cutoff = NOW - timedelta(days=21)
@@ -482,7 +516,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     for it in new:
         if it.get("_ami") is not None:
             g_ = rules.guess_game(it["title"])
-            if not g_ and not re.search(rules.GOODS_SUB + r"|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
+            if not g_ and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
                 continue
         elif not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
             continue
@@ -719,6 +753,7 @@ def main():
     global _TR_CACHE
     _TR_CACHE = state.setdefault("tr", {})
     raw.extend(fetch_amiami())
+    raw.extend(fetch_goodsmile())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -1027,7 +1062,7 @@ def main():
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
-    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미"}
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일"}
     from games import CN_KO
     ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
     for k in list(items):
