@@ -897,8 +897,8 @@ html.sa .dock{position:absolute;bottom:0}
 /* iOS 26 blurs a band under the status bar: in the home-screen app push the whole top part down, out of that band.
    The band is filled with the solid header colour. */
 @media (display-mode: standalone){
-  body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!important}
-  body::before{height:calc(env(safe-area-inset-top,0px) + 48px)!important}
+  body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}
+  body::before{height:calc(env(safe-area-inset-top,0px) + 26px)!important}
 }
-html.sa body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!important}
-html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 48px)!important}
+html.sa body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!important}
+html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 26px)!important}
