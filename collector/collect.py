@@ -832,6 +832,10 @@ def fetch_youtube() -> list[dict]:
             title = e.get("title", "")
             if not vid or "/shorts/" in link or "#shorts" in title.lower():
                 continue
+            if ch.get("agg") and " | " in title:  # every listed upload names a game, recent or not
+                g0 = re.split(r"\s+[×x✕]\s+", title.split(" | ", 1)[0].strip())[0].strip()
+                if 2 <= len(g0) <= 30 and not re.search(r"어닝콜|같이보기|방송|리뷰", g0):
+                    rules.register_games([[g0]])
             t = e.get("published_parsed")
             pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
             if pub < cutoff:
@@ -840,9 +844,17 @@ def fetch_youtube() -> list[dict]:
             if ch.get("cat") == "anime" and not re.search(r"アニメ|ノンクレジット|\bOP\b|\bED\b|anime|애니|动画|劇場版.*(アニメ|ガンダム|コナン)|ガンダム|ラブライブ|コナン|鬼滅|呪術", title, re.I) \
                     and not rules.mentions_game(title):
                 continue
-            out.append({"id": vid, "title": title, "ch": ch["name"], "cat": ch.get("cat", "game"), "published": iso(pub),
+            chn = ch["name"]
+            if ch.get("agg"):  # PV re-upload channel ("게임 | 영상 제목"): the game before " | " is the channel shown, and it joins the dictionary
+                if " | " not in title:
+                    continue
+                g_ = re.split(r"\s+[×x✕]\s+", title.split(" | ", 1)[0].strip())[0].strip()
+                if not (2 <= len(g_) <= 30):
+                    continue
+                chn = rules.guess_game(g_) or g_
+            out.append({"id": vid, "title": title, "ch": chn, "cat": ch.get("cat", "game"), "published": iso(pub),
                         "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
-            if len(out) >= 2:
+            if len(out) >= (8 if ch.get("agg") else 2):
                 break
         return out
 

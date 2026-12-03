@@ -53,6 +53,7 @@ TAPTAP_TAGS = {"二次元", "动漫", "美少女", "国漫", "日系"}
 # Official YouTube channels (game companies, anime, VTuber). channel id starts with UC.
 # Games whose Korean server runs behind the original get the original server's channel too.
 YOUTUBE = [
+    {"name": "메이넛", "id": "UCGweoHB8F5toE2eIh47UUJw", "agg": True},  # KR re-uploads of subculture game PVs (also a game-discovery source)
     # HoYoverse
     {"name": "원신", "id": "UCcum1rCJ5GJeQ_xv0xrohqg"},
     {"name": "붕괴: 스타레일", "id": "UCH33CJMcI0XZUpIhWRHiUuw"},
