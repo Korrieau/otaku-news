@@ -14,6 +14,8 @@ FEEDS = [
     # Japan
     {"name": "4Gamer", "url": "https://www.4gamer.net/rss/smartphone/smartphone_index.xml", "region": "JP", "domain": "4gamer.net"},
     {"name": "4Gamer", "url": "https://www.4gamer.net/rss/index.xml", "region": "JP", "domain": "4gamer.net"},
+    {"name": "GAME Watch", "url": "https://game.watch.impress.co.jp/data/rss/1.0/gmw/feed.rdf", "region": "JP", "domain": "game.watch.impress.co.jp"},
+    {"name": "巴哈姆特 GNN", "url": "https://gnn.gamer.com.tw/rss.xml", "region": "TW", "domain": "gnn.gamer.com.tw"},
     {"name": "電ファミ", "url": "https://news.denfaminicogamer.jp/feed", "region": "JP", "domain": "denfaminicogamer.jp"},
     {"name": "インサイド", "url": "https://www.inside-games.jp/rss/index.rdf", "region": "JP", "domain": "inside-games.jp"},
     {"name": "AUTOMATON", "url": "https://automaton-media.com/feed/", "region": "JP", "domain": "automaton-media.com"},
@@ -254,3 +256,18 @@ GNEWS += [(q, "zh-CN") for q in ("BilibiliWorld 二次元", "ChinaJoy 二次元 
 GNEWS += [(q, "zh-CN") for q in ("版号 二次元", "版号 过审 手游 二次元", "二次元 新游 首曝", "二次元 手游 定档", "二次元 手游 公测",
                                  "二次元 手游 测试 招募", "二次元 新作 PV 首曝", "米哈游 新游戏", "鹰角 新作", "库洛 新作", "网易 二次元 新游",
                                  "腾讯 二次元 新游", "叠纸 新作", "散爆 新作", "二次元 停服", "二次元 手游 争议")]
+
+# JP / CN media without a usable RSS feed: Google News site: searches (rules.is_sub filters off-topic hits)
+GNEWS += [(q, "ja") for q in ("site:dengekionline.com スマホゲーム", "site:dengekionline.com 新作 ゲーム", "site:gamer.ne.jp 新作 アプリ",
+                             "site:famitsu.com スマホ 新作", "site:famitsu.com アニメ 調 RPG", "site:gamebiz.jp 二次元 新作", "site:automaton-media.com 中国 新作",
+                             "site:gamespark.jp 中国 新作 RPG", "site:inside-games.jp 新作 スマホ", "site:animeanime.jp ゲーム 新作")]
+GNEWS += [(q, "zh-CN") for q in ("site:gamersky.com 二次元 手游", "site:17173.com 二次元 新游", "site:gamelook.com.cn 二次元", "site:youxituoluo.com 二次元",
+                                "site:gcores.com 二次元 游戏", "site:yystv.cn 二次元", "site:news.gamersky.com 前瞻 版本", "site:17173.com 版本 前瞻",
+                                "二次元 手游 前瞻直播", "二次元 手游 版本更新 新角色", "二次元 手游 测试招募", "二次元 新游 PV 首曝", "二次元 手游 周年庆")]
+GNEWS += [(q, "zh-TW") for q in ("二次元 手遊 新作", "手遊 動漫風 上市", "巴哈 二次元 手遊 改版")]
+# collab goods / cafe (JP, CN, KR)
+GNEWS += [(q, "ja") for q in ("コラボカフェ ゲーム 開催決定", "コラボカフェ アプリ 開催", "コラボグッズ 受注 ゲーム", "ポップアップストア ゲーム 開催",
+                             "一番くじ ゲーム 発売", "プライズ ゲーム キャラ 登場", "site:collabo-cafe.com ゲーム", "site:animatetimes.com コラボカフェ",
+                             "公式ショップ 新商品 ゲーム", "受注生産 グッズ ゲーム")]
+GNEWS += [(q, "zh-CN") for q in ("联动咖啡厅 游戏", "主题咖啡 联动 二次元", "官方周边 上新", "游戏 联名 周边 上线", "谷子 新品 游戏 官方", "一番赏 游戏")]
+GNEWS += [(q, "ko") for q in ("콜라보 카페 게임 오픈", "공식 굿즈 출시 게임", "팝업스토어 게임 개최", "굿즈 사전예약 게임")]

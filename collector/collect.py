@@ -49,6 +49,7 @@ HTTP.headers.update({"User-Agent": UA, "Accept-Language": "ko,ja;q=0.9,en;q=0.8,
 MODEL = "claude-haiku-5-5"
 MAX_NEW_PER_RUN = 600
 KEEP_DAYS = 10
+BACKFILL = os.environ.get("BACKFILL") == "1"  # one-time catch-up: 30-day windows, ignore "seen"
 NO_AI = "--no-ai" in sys.argv or not os.environ.get("ANTHROPIC_API_KEY")
 
 
@@ -895,11 +896,11 @@ def fetch_gnews() -> list[dict]:
                                 "zh-CN": ("zh-CN", "CN", "CN:zh-Hans", "CN"), "zh-TW": ("zh-TW", "TW", "TW:zh-Hant", "TW"),
                                 "en": ("en-US", "US", "US:en", "US")}[lang]
         try:
-            r = HTTP.get("https://news.google.com/rss/search", params={"q": q + " when:3d", "hl": hl, "gl": gl, "ceid": ceid}, timeout=20)
+            r = HTTP.get("https://news.google.com/rss/search", params={"q": q + (" when:30d" if BACKFILL else " when:3d"), "hl": hl, "gl": gl, "ceid": ceid}, timeout=20)
             fp = feedparser.parse(r.content)
         except Exception:
             continue
-        for e in fp.entries[:15]:
+        for e in fp.entries[:40 if BACKFILL else 15]:
             t = e.get("published_parsed")
             pub = datetime(*t[:6], tzinfo=timezone.utc) if t else NOW
             title = clean(e.get("title", ""), 200)
@@ -1382,7 +1383,7 @@ def main():
     seen: dict = state.setdefault("seen", {})
     feed = load_json(DATA / "feed.json", {"items": [], "videos": [], "charts": [], "briefing": []})
     first_run = not seen
-    window = timedelta(hours=30 if first_run else 72)
+    window = timedelta(days=30) if BACKFILL else timedelta(hours=30 if first_run else 72)
 
     # 1) gather
     raw: list[dict] = []
@@ -1538,6 +1539,10 @@ def main():
     # 2) new items only
     by_id = {}
     stored_ids = {x["id"] for x in feed.get("items", [])}
+    arc_known = set()
+    if BACKFILL:
+        for f in (DATA / "archive").glob("20??-??.json"):
+            arc_known |= {x["id"] for x in load_json(f, {"items": []}).get("items", [])}
     shop_upd = {}  # stored shop listings: refresh price / status / title from the live shop every run
     for it in raw:
         if it.get("src") in SHOP_SRC and it["id"] in stored_ids:
@@ -1545,9 +1550,12 @@ def main():
         # maker / official-shop products dropped by an older filter get another chance while they are still listed
         retry_shop = it.get("src") in SHOP_SRC and it["id"] not in stored_ids
         retry_off = bool(it.get("_off")) and it["id"] not in stored_ids  # notices cut by an older cap come back
-        if (it["id"] in seen and not retry_shop and not retry_off) or it["id"] in by_id:
+        if BACKFILL:
+            if it["id"] in by_id or it["id"] in arc_known or (it["id"] in stored_ids and not it.get("src") in SHOP_SRC):
+                continue
+        elif (it["id"] in seen and not retry_shop and not retry_off) or it["id"] in by_id:
             continue
-        lim = timedelta(days=30) if it.get("src") in SHOP_SRC else timedelta(days=10) if it.get("_off") else window
+        lim = timedelta(days=30) if it.get("src") in SHOP_SRC or BACKFILL else timedelta(days=10) if it.get("_off") else window
         if parse_iso(it["published"]) < NOW - lim:
             continue
         by_id[it["id"]] = it
@@ -1555,12 +1563,14 @@ def main():
     uniq, keys = {}, {x2: 1 for x2 in state.get("title_keys", [])}
     for it in sorted(by_id.values(), key=lambda x: (bool(x.get("gn")), x["published"])):
         k = ("shop:" + it["id"]) if it.get("src") in SHOP_SRC else re.sub(r"[\W_]+", "", it["title"].lower())[:36]
+        if BACKFILL and k in keys and it["id"] not in stored_ids and not it.get("src") in SHOP_SRC:
+            keys.pop(k)  # catch-up run: titles seen weeks ago were never stored
         if (k in keys and it["id"] in stored_ids if (it.get("src") in SHOP_SRC or it.get("_off")) else k in keys) or k in uniq:
             seen[it["id"]] = iso(NOW)
             continue
         uniq[k] = it
     state["title_keys"] = (list(keys) + list(uniq))[-3000:]
-    new = sorted(uniq.values(), key=lambda x: x["published"], reverse=True)[:MAX_NEW_PER_RUN]
+    new = sorted(uniq.values(), key=lambda x: x["published"], reverse=True)[:3000 if BACKFILL else MAX_NEW_PER_RUN]
     log("new candidates", len(new))
 
     # 3) AI judge + translate
@@ -1604,7 +1614,7 @@ def main():
 
     # 4) images + source icons
     gn = [it for it in kept if it.get("gn")]
-    for it in gn:  # sequential: decoder is rate limited
+    for it in gn[:400] if BACKFILL else gn:  # sequential: decoder is rate limited
         resolve_gnews(it)
     # prefer the article's large og:image over small RSS thumbnails
     need = [it for it in kept if it["src"] not in ("TapTap", "bilibili") and "news.google.com" not in it["url"]]

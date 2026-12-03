@@ -76,7 +76,7 @@ TRUSTED = (
     "inven.co.kr", "gamemeca.com", "gameple.co.kr", "gametoc.co.kr", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "steampowered.com", "onstove.com", "netmarble.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
     # CN / TW
     "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
-    "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
+    "gnn.gamer.com.tw", "gamer.com.tw", "3dmgame.com", "gamersky.com", "4gamers.com.tw", "toy-people.com", "qooapp.com",
     # EN
     "siliconera.com", "gematsu.com", "crunchyroll.com", "animecorner.me", "animenewsnetwork.com", "automaton-media.com",
 )
