@@ -191,18 +191,28 @@ DEV_GAMES = [
     ["몬길: STAR DIVE", "MONGIL: STAR DIVE"], ["어비스디아", "アビスディア", "Abyssdia"], ["일곱 개의 대죄: 오리진", "七つの大罪：Origin"],
     # Japan
     ["아르카나디아 글림 개더러즈", "アルカナディア", "Arcanadea"], ["도검난무 퍼즈기리", "刀剣乱舞ぱずぎり"], ["스파클링크 스타즈", "スパークリンクスターズ"],
-    ["다이브로스 코어", "ダイブロス・コア"], ["테크로노스", "テクロノス"], ["아스터코드", "アスターコード", "ASTERCORD"], ["비 갠 뒤 맑은 소녀", "雨のちハレ女"],
+    ["다이브로스 코어", "ダイブロス・コア"], ["테크로노스", "テクロノス"], ["아스터코드", "アスターコード", "ASTERCORD"], ["비 갠 뒤 맑은 소녀", "雨のちハレ女", "Rainy Day, Sunny Girl", "비 온 뒤 맑은 소녀"],
     ["마법소녀 인습촌", "魔法少女ノ因習村"], ["홀로라이브 드림즈", "ホロライブドリームス"],
     # China
     ["허환", "虚环", "Virtual Ring"], ["그녀의 메아리", "他予回声", "IDOL a TOUCH away"], ["추적 카레도", "追逐卡蕾多"], ["시간의 종", "时之铃"],
     ["사랑의 침묵 법칙", "爱的缄默法则"], ["코드명 캐넌", "代号：坎农"], ["이인지하", "异人之下"], ["진혼가 왕의 귀환", "镇魂街王者归来"],
-    ["오육칠: 암영교봉", "伍六七：暗影交锋"], ["궤비지주: 우자", "诡秘之主：愚者"], ["영혼조석: 식월", "灵魂潮汐：蚀月"], ["군성만카", "群星漫卡"],
+    ["오육칠: 암영교봉", "伍六七：暗影交锋"], ["궤비지주: 우자", "诡秘之主：愚者"], ["영혼조석: 식월", "灵魂潮汐：蚀月", "Soul Tide: Eclipse"], ["군성만카", "群星漫卡"],
     ["만물계약", "万物契约"], ["바르사푸라", "Varsapura"], ["오버필드", "开放空间", "Overfield"], ["무한대", "无限大", "Ananta"],
     ["붕괴: 넥서스 아니마", "崩坏：因缘精灵"], ["소녀전선: 블루코버넌트", "少女前线：蓝蝶契约"], ["실버 팰리스", "白银之城"],
-    ["번 노아 블레이즈", "Burn Noah Blaze", "バーン・ノア・ブレイズ", "번 노어 블레이즈", "반 노아 블레이즈", "불완전 연소", "不完全燃烧"],
-    ["바르사푸라", "雨雾之城"], ["프롬 스타더스트", "来自星尘", "Exodus from Stardust"], ["망월", "望月", "Moon Gaze", "Wang Yue"],
+    ["번 노아 블레이즈", "Burn Noah Blaze", "バーン・ノア・ブレイズ", "번 노어 블레이즈", "반 노아 블레이즈", "불완전 연소", "不完全燃烧", "Burn Nor Blaze"],
+    ["바르사푸라", "雨雾之城"], ["프롬 스타더스트", "来自星尘", "Exodus from Stardust"], ["망월", "望月", "Moon Gaze", "Wang Yue", "Wangyue"],
     ["물화미신", "物华弥新"], ["신월동행", "新月同行"], ["교착전선", "交错战线"], ["피오라스 소울", "Fyoras Soul"],
     ["리와인딩 케이던스", "Rewinding Cadence"], ["쿠로 프로젝트 썬", "Project SUN"], ["쿠로 프로젝트 나미", "Project NAMI"],
+    ["체이싱 칼레이도라이더", "Chasing Kaleidorider", "칼레이도라이더", "칼레이도 라이더", "Kaleidorider", "Kaleido Rider"],
+    ["킹스레이드 리버스", "KING's RAID RE:VERSE", "킹스 레이드 리버스"], ["테르비스", "Terbis"], ["스칼렛 타이드: 제로에라", "Scarlet Tide: ZeroERA"],
+    ["프로젝트 2/3", "Project 2/3"], ["브링어", "Bringer"], ["슬립리스 와일즈", "Sleepless Wilds"], ["나 혼자만 레벨업: 카르마", "Solo Leveling: KARMA"],
+    ["샹그릴라 프론티어: 일곱 거신", "Shangri-La Frontier: The Seven Colossi"], ["위스퍼본", "Whisperborne"], ["애저 헤이븐", "Azure Haven", "창람의 피난처", "苍蓝避风港"],
+    ["나루토 모바일", "Naruto Mobile", "火影忍者手游"], ["스타투유", "StarToU"], ["메다로트 S", "Medabots S", "メダロットS"], ["가디언 메이든", "Guardian Maiden"],
+    ["산리오 카와이 미 라이브", "Sanrio Kawaii Me Live"], ["씨 오브 렘넌츠", "Sea of Remnants"], ["체인소 맨 모바일", "Chainsaw Man Mobile"],
+    ["데드 어카운트", "Dead Account: Two Blue Flames"], ["하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers"], ["KOF: 레전드", "KOF: Legend"],
+    ["코노스바 마치스바", "Konosuba: Machi-suba"], ["랑그릿사: 검의 바다", "Langrisser: Sea of Sword"], ["루민: 시공의 메아리", "Lumin Echo Of Spacetime"],
+    ["무직전생: 메아리의 연대기", "Mushoku Tensei: Chronicle of Echoes"], ["노더스폴", "Nodusfall"], ["환상수호전 스타 리프", "Suikoden STAR LEAP"], ["도원암귀: 크림슨 인페르노", "Tougen Anki: Crimson Inferno", "桃源暗鬼 Crimson Inferno", "도원안귀"],
+    ["드래곤 퀘스트 RPG: 저주받은 나무와 선택받은 섬", "The Cursed Tree and the Chosen Isle"], ["시간의 종", "Time Bell", "Bell of Time"],
 ]
 GAMES += DEV_GAMES
 

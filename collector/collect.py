@@ -1241,12 +1241,78 @@ def discover_games(items: list, state: dict) -> int:
     return n
 
 
+def fetch_upcoming(state: dict) -> list[dict]:
+    """Upcoming subculture games from two gacha trackers + Steam 'Anime' popular coming-soon (once a day).
+    Every name joins the game dictionary so news about it gets tagged; the list is shown in the new-game tab."""
+    import html as _h
+    cache = state.setdefault("upcoming", {})
+    if cache.get("ts", "") > iso(NOW - timedelta(hours=20)) and cache.get("rows"):
+        rows = cache["rows"]
+    else:
+        rows, seen_ = [], set()
+        try:
+            s_ = _h.unescape(HTTP.get("https://revenue.ennead.cc/upcoming", headers=SHOP_UA, timeout=25).text)
+            for m in re.finditer(r'"game_name":\[0,"([^"]+)"\],"game_icon":\[0,"([^"]*)"\].*?"developer":\[0,"([^"]*)"\].*?"release_date":\[0,(null|"[^"]*")\]', s_):
+                rows.append({"en": m[1], "icon": m[2], "dev": m[3], "date": (m[4].strip('"')[:10] if m[4] != "null" else ""), "src": "ennead"})
+        except Exception as ex:  # noqa: BLE001
+            log("upcoming ennead fail", type(ex).__name__)
+        try:
+            s_ = _h.unescape(HTTP.get("https://www.gacha.gg/upcoming", headers=SHOP_UA, timeout=25).text)
+            for m in re.finditer(r'<img src="(/img/games/[^"]+-icon\.webp)"[^>]*>.*?group-hover:text-link">([^<]+)</span><span class="block truncate text-base text-lighter[^"]*">([^<]+)</span>', s_):
+                rows.append({"en": m[2].strip(), "icon": "https://www.gacha.gg" + m[1], "dev": m[3].split("/")[0].strip(), "date": "", "src": "gacha.gg"})
+        except Exception as ex:  # noqa: BLE001
+            log("upcoming gacha.gg fail", type(ex).__name__)
+        try:
+            js = HTTP.get("https://store.steampowered.com/search/results/", params={"tags": 4085, "filter": "popularcomingsoon", "json": 1, "count": 40, "cc": "kr", "l": "koreana"},
+                          timeout=25).json()
+            for i_ in js.get("items") or []:
+                nm = i_.get("name") or ""
+                if re.search(r"demo|soundtrack|supporter|dlc|pack|ost|artbook|hentai|sex|nsfw|r18|18\+", nm, re.I):
+                    continue
+                rows.append({"en": nm, "ko": nm if rules.HANGUL.search(nm) else "", "icon": i_.get("logo", ""), "dev": "", "date": "", "src": "Steam", "indie": True})
+        except Exception as ex:  # noqa: BLE001
+            log("upcoming steam fail", type(ex).__name__)
+        uniq = {}
+        for r_ in rows:
+            k = re.sub(r"[\W_]+", "", r_["en"].lower())
+            if k and k not in uniq:
+                uniq[k] = r_
+            elif k in uniq and r_.get("date") and not uniq[k].get("date"):
+                uniq[k]["date"] = r_["date"]
+        rows = list(uniq.values())
+        if rows:
+            cache.update({"ts": iso(NOW), "rows": rows})
+        else:
+            rows = cache.get("rows", [])
+    # Korean name: dictionary name if known, else Steam's Korean title, else machine translation (cached)
+    names = cache.setdefault("ko", {})
+    todo = [r_["en"] for r_ in rows if not r_.get("indie") and not r_.get("ko") and not rules.guess_game(r_["en"]) and r_["en"] not in names]
+    if todo:
+        for en, ko in zip(todo, rules.translate(todo, "en", state.setdefault("tr", {}))):
+            names[en] = ko if ko and ko != en else en
+    out = []
+    for r_ in rows:
+        if len(r_["en"]) < 4:
+            continue
+        ko = rules.guess_game(r_["en"]) or r_.get("ko") or names.get(r_["en"]) or r_["en"]
+        if not r_.get("indie"):  # Steam titles stay a list only (plain words like "Pink Light" would mis-tag news)
+            rules.register_games([[ko, r_["en"]]])
+        out.append({**r_, "ko": ko})
+    log("upcoming games", len(out))
+    return out
+
+
 def main():
     state = load_json(STATE_FILE, {})
     # games found earlier (headline discovery + new Chinese games from TapTap / bilibili) join the dictionary
     n_reg = rules.register_games([[k] + v for k, v in state.get("disc_games", {}).items()]
                                  + [[ko, zh] for zh, ko in state.get("cn_new_ko", {}).items() if ko])
     log("registered discovered games", n_reg)
+    try:
+        upcoming = fetch_upcoming(state)
+    except Exception as ex:  # noqa: BLE001
+        log("upcoming fail", type(ex).__name__, ex)
+        upcoming = []
     seen: dict = state.setdefault("seen", {})
     feed = load_json(DATA / "feed.json", {"items": [], "videos": [], "charts": [], "briefing": []})
     first_run = not seen
@@ -1852,7 +1918,7 @@ def main():
         x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not GENERIC_IMG.search(i) and img_n.get(i, 0) < 3 and art_n[i] < 3), "")
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
-           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
+           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", [])}
     save_json(DATA / "feed.json", out)
     log("discovered games", discover_games(items_list, state))
 

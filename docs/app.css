@@ -902,3 +902,13 @@ html.sa .dock{position:absolute;bottom:0}
 }
 html.sa body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 12px)!important}
 html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 12px)!important}
+
+/* upcoming game list (new-game tab) */
+.up-list{display:grid;gap:6px;margin-bottom:16px}
+.up-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--rim);color:inherit}
+.up-ic{position:relative;flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:var(--cloud)}
+.up-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up-t{flex:1;min-width:0;display:grid;gap:2px}
+.up-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-t small{font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.up-row em{flex:none;font:700 12px var(--f-disp);font-style:normal;color:var(--accent)}

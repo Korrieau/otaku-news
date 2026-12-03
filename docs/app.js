@@ -333,13 +333,21 @@
       for (const x of rest.slice(0, 60)) { const d = kstDate(new Date(x.published)); if (d !== last) { h += (last ? "</div>" : "") + dayHead(d, today) + '<div class="ev2-list">'; last = d; } h += tlRow(x); }
       if (h) h += "</div>";
       body = h ? `<div class="ev2-wrap">${h}</div>` : empty("신작 소식이 없어요", "");
+    } else if (ST.newSeg === "list") {
+      const up = FEED.upcoming || [];
+      const row = (g) => `<button class="up-row" data-game="${esc(g.ko)}"><span class="up-ic">${img(g.icon, 0)}</span><span class="up-t"><b>${esc(g.ko)}</b><small>${esc([g.ko !== g.en ? g.en : "", g.dev].filter(Boolean).join(" · "))}</small></span><em>${g.date ? esc(g.date.slice(5).replace("-", ".")) : "미정"}</em></button>`;
+      const main = up.filter((g) => !g.indie).sort((a, b) => (a.date || "9") .localeCompare(b.date || "9"));
+      const indie = up.filter((g) => g.indie);
+      body = up.length ? `<div class="sub-h"><b>출시 예정 서브컬처 게임</b><small>${main.length}개 · 자동 수집</small></div><div class="up-list">${main.map(row).join("")}</div>
+        ${indie.length ? `<div class="sub-h"><b>인디 · 스팀 애니 태그 기대작</b><small>${indie.length}개</small></div><div class="up-list">${indie.map(row).join("")}</div>` : ""}`
+        : empty("목록을 모으는 중이에요", "다음 수집 후 표시됩니다");
     } else {
       const bili = FEED.ranks.bili_reserve || [];
       const tap = FEED.charts || [];
       body = `<div class="sub-h"><b>빌리빌리 예약 순위</b><small>2차원 태그만</small></div><div class="rank">${bili.map((g, i) => chinaRow(g, i, "bilibili")).join("") || empty("데이터 없음", "")}</div>
         <div class="sub-h"><b>TapTap 예약 순위</b><small>2차원 태그만</small></div><div class="rank">${tap.map((g, i) => chinaRow(g, i, "TapTap")).join("") || empty("데이터 없음", "")}</div>`;
     }
-    return `<div class="ph"><h2>NEW GAME<small>신작 · 테스트 · 사전등록</small></h2></div>${seg("newSeg", [["plan", "다가오는 일정"], ["news", "신작 소식"], ["rank", "중국 예약 순위"]], ST.newSeg)}${body}`;
+    return `<div class="ph"><h2>NEW GAME<small>신작 · 테스트 · 사전등록</small></h2></div>${seg("newSeg", [["plan", "다가오는 일정"], ["news", "신작 소식"], ["list", "출시 예정"], ["rank", "중국 순위"]], ST.newSeg)}${body}`;
   };
 
   function slotRow(a) {
