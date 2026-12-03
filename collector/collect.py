@@ -291,9 +291,61 @@ def fetch_amiami(n: int = 50) -> list[dict]:
                     "image": ("https://img.amiami.com" + thumb) if thumb.startswith("/") else thumb, "published": iso(NOW),
                     "src": "아미아미", "domain": "amiami.com", "region": "GL", "kind": "news", "_ami": rel,
                     "price": _num(it.get("c_price_taxed") or it.get("min_price")), "cur": "JPY",
-                    "status": "예약 중" if it.get("preorderitem") else "판매 중" if it.get("instock_flg") else "",
+                    "status": "예약 중" if it.get("preorderitem") else "판매 중" if it.get("instock_flg") else "주문 마감",
                     "maker": it.get("maker_name") or ""})
     log("amiami ok", len(out))
+    return out
+
+
+# Major subculture games searched on AmiAmi by name (newest listings first), one card per product line
+AMI_GAMES = [("원신", "Genshin Impact"), ("붕괴: 스타레일", "Honkai: Star Rail"), ("젠레스 존 제로", "Zenless Zone Zero"),
+             ("명조", "Wuthering Waves"), ("블루 아카이브", "Blue Archive"), ("명일방주", "Arknights"), ("승리의 여신: 니케", "NIKKE"),
+             ("페이트 그랜드 오더", "Fate/Grand Order"), ("우마무스메", "Umamusume"), ("프로젝트 세카이", "Colorful Stage"),
+             ("벽람항로", "Azur Lane"), ("학원 아이돌마스터", "Gakuen iDOLM@STER"), ("퍼니싱: 그레이 레이븐", "Punishing: Gray Raven"),
+             ("리버스: 1999", "Reverse: 1999"), ("림버스 컴퍼니", "Limbus Company"), ("홀로라이브", "hololive"), ("니지산지", "Nijisanji"),
+             ("헤븐 번즈 레드", "Heaven Burns Red"), ("명일방주: 엔드필드", "Endfield"), ("붕괴3rd", "Honkai Impact 3rd")]
+
+
+def fetch_amiami_games(per_game: int = 6) -> list[dict]:
+    out = []
+    hd = {"X-User-Key": "amiami_dev", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+          "Accept": "application/json", "Referer": "https://www.amiami.com/"}
+    for ko, kw in AMI_GAMES:
+        try:
+            r = HTTP.get("https://api.amiami.com/api/v1.0/items", params={"pagemax": 40, "pagecnt": 1, "lang": "eng", "s_keywords": kw, "s_sortkey": "regtimed"},
+                         headers=hd, timeout=20)
+            rows = (r.json().get("items") or []) if r.status_code == 200 and "json" in r.headers.get("content-type", "") else []
+        except Exception:  # noqa: BLE001
+            continue
+        series: dict = {}
+        for it in rows:
+            name = (it.get("gname") or "").strip()
+            if not name or not (it.get("preorderitem") or it.get("instock_flg")):
+                continue
+            if kw.lower().split(":")[0] not in name.lower():
+                continue
+            key = re.split(r"\s+-\s+|\(Single|\(\d+pcs|\s\[", re.sub(r"^\[[^\]]*\]\s*", "", name))[0].strip() or name
+            pr_ = _num(it.get("c_price_taxed") or it.get("min_price"))
+            if key in series:
+                sr = series[key]
+                sr["_more"] = sr.get("_more", 0) + 1
+                if pr_ and pr_ != sr["price"]:
+                    sr["price_from"], sr["price"] = True, min(sr["price"] or pr_, pr_)
+                continue
+            if len(series) >= per_game:
+                continue
+            url = f"https://www.amiami.com/eng/detail/?gcode={it.get('gcode')}"
+            thumb = it.get("thumb_url") or ""
+            rel = (it.get("releasedate") or "")[:10]
+            series[key] = {"id": hid(url), "url": url, "title": key, "text": f"{it.get('maker_name') or ''} · 발매 {rel}".strip(" ·"),
+                           "image": ("https://img.amiami.com" + thumb) if thumb.startswith("/") else thumb, "published": iso(NOW),
+                           "src": "아미아미", "domain": "amiami.com", "region": "GL", "kind": "news", "_ami": rel, "_ip": ko,
+                           "price": pr_, "cur": "JPY", "status": "예약 중" if it.get("preorderitem") else "판매 중", "maker": it.get("maker_name") or ""}
+        for sr in series.values():
+            if sr.get("_more"):
+                sr["title"] += f" 외 {sr.pop('_more')}종"
+            out.append(sr)
+    log("amiami games", len(out))
     return out
 
 
@@ -694,7 +746,7 @@ def fetch_movic() -> list[dict]:
     return out
 
 
-def fetch_shopify(days: int = 21) -> list[dict]:
+def fetch_shopify(days: int = 30) -> list[dict]:
     out = []
     for name, dom, ip in SHOPIFY:
         try:
@@ -702,7 +754,10 @@ def fetch_shopify(days: int = 21) -> list[dict]:
         except Exception:  # noqa: BLE001
             cur = "JPY"
         try:
-            rows = HTTP.get(f"https://{dom}/products.json", params={"limit": 60}, headers=SHOP_UA, timeout=20).json().get("products") or []
+            # Shopify localizes prices from Accept-Language (a "ko" header gave USD-converted numbers): ask in the shop's own market
+            loc = {"JPY": ("ja-JP,ja;q=0.9", "JP"), "USD": ("en-US,en;q=0.9", "US")}.get(cur, ("en-US,en;q=0.9", ""))
+            rows = HTTP.get(f"https://{dom}/products.json", params={"limit": 250}, headers={**SHOP_UA, "Accept": "application/json", "Accept-Language": loc[0]},
+                            cookies={"localization": loc[1], "cart_currency": cur} if loc[1] else None, timeout=20).json().get("products") or []
         except Exception as ex:  # noqa: BLE001
             log("shopify fail", dom, type(ex).__name__)
             continue
@@ -743,7 +798,7 @@ def fetch_shopify(days: int = 21) -> list[dict]:
                 elif pr_ and pr_ != series[sk]["price"]:
                     series[sk]["price_from"] = True
                 continue
-            if n >= 15:
+            if n >= 40:
                 continue
             url = f"https://{dom}/products/{pr.get('handle')}"
             img_ = ((pr.get("images") or [{}])[0] or {}).get("src", "")
@@ -981,16 +1036,18 @@ def apply_translation(items: list[dict], cache: dict):
 
 
 def _major_ip(it: dict) -> str:
+    """A tracked GAME (or VTuber group) behind a general-shop product; anime-only IPs do not count."""
     names = {g[0] for g in GAMES}
     ip = it.get("_ip") if it.get("_ip") in names else ""
-    return ip or rules.guess_game(it.get("title_orig") or it["title"])
+    ip = ip or rules.guess_game(it.get("title_orig") or it["title"]) or rules.guess_game(it["title"])
+    return "" if ip in rules.ANIME_NAMES and ip not in ("하츠네 미쿠",) else ip
 
 
 def rule_pass(new: list[dict], state: dict) -> list[dict]:
     """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
     kept = []
     for it in new:
-        if it.get("_ami") is not None and it.get("src") in GENERAL_SHOPS and not _major_ip(it):
+        if it.get("_ami") is not None and it.get("src") in GENERAL_SHOPS | {"아미아미"} and not _major_ip(it):
             continue
         if it.get("_ami") is not None:
             g_ = it.get("_ip") or rules.guess_game(it["title"])
@@ -1240,6 +1297,7 @@ def main():
     global _TR_CACHE
     _TR_CACHE = state.setdefault("tr", {})
     raw.extend(fetch_amiami())
+    raw.extend(fetch_amiami_games())
     raw.extend(fetch_goodsmile())
     raw.extend(fetch_shops())
     raw.extend(fetch_shopify())
@@ -1580,7 +1638,7 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
-        if x.get("src") in GENERAL_SHOPS and x.get("cat") == "gds" and not (x.get("game") in {g[0] for g in GAMES} or _major_ip(x)):
+        if x.get("src") in GENERAL_SHOPS | {"아미아미"} and x.get("cat") == "gds" and not _major_ip(x):
             items.pop(k)
             continue
         if x.get("src") in SHOP_SRC and x.get("cat") == "gds":
@@ -1594,7 +1652,14 @@ def main():
             if x.get(f_) and "태그:" in x[f_]:
                 x[f_] = re.sub(r"태그: ([^\n·]*)", lambda m: "태그: " + rules.tag_ko([t.strip() for t in re.split(r",\s*", m[1])]), x[f_])
                 x[f_] = re.sub(r"\s*·\s*태그: *$", "", x[f_]).strip()
-        for a_, b_ in (("음양师", "음양사"), ("사ザ비", "사자비"), ("도카~ン", "도카~앙"), ("库洛游戏", "쿠로게임즈")):
+        if (x.get("image") or "").startswith("http://"):
+            x["image"] = "https://" + x["image"][7:]
+        # the game named first in a press title wins (a new title beats a famous one cited as the devs' past work)
+        if not x.get("official") and not x.get("shop") and x.get("cat") != "gds":
+            g_ = rules.guess_game(x.get("title_orig") or x["title"]) or rules.guess_game(x["title"])
+            if g_ and g_ != x.get("game"):
+                x["game"] = g_
+        for a_, b_ in (("음양师", "음양사"), ("사ザ비", "사자비"), ("도카~ン", "도카~앙"), ("库洛游戏", "쿠로게임즈"), ("MIRESI", "미래시")):
             x["title"] = x["title"].replace(a_, b_)
             if x.get("summary"):
                 x["summary"] = x["summary"].replace(a_, b_)

@@ -39,7 +39,7 @@ GAMES = [
     ["에버소울", "エバーソウル", "Eversoul"],
     ["라스트 오리진", "ラストオリジン", "Last Origin", "라스트오리진"],
     ["몬길: STAR DIVE", "モンギル", "Mongil: Star Dive", "몬길"],
-    ["미래시: 보이지 않는 미래", "미래시"],
+    ["미래시: 보이지 않는 미래", "미래시", "MIRESI", "ミライシ", "未来视"],
     ["어비스디아", "アビスディア", "Abyssdia"],
     ["파레이돌리아", "Pareidolia", "프로젝트 RX"],
     ["펄인블루", "パールインブルー", "Pearl in Blue"],
@@ -168,6 +168,18 @@ GAMES += [
     ["블루 프로토콜", "ブループロトコル", "Blue Protocol"], ["테일즈 오브", "テイルズ オブ", "Tales of"],
     ["이터널 리턴", "エターナルリターン", "永恒轮回", "Eternal Return"], ["모리멘스", "忘却前夜：Morimens", "Morimens"],
     ["에테리아: 리스타트", "Etheria: Restart", "解限机"], ["실버 앤 블러드", "Silver and Blood", "白银之城"],
+    ["세븐나이츠 리버스", "Seven Knights Re:BIRTH", "セブンナイツ リバース", "세나 리버스"], ["세븐나이츠 키우기", "Seven Knights Idle Adventure"],
+    ["클로저스", "Closers", "クローザーズ"], ["엘소드", "Elsword", "エルソード"], ["별이되어라2", "별이되어라 2", "Dragon Blaze 2"],
+    ["아르케랜드", "Arcaland", "アルケランド"], ["블리치 브레이브 소울즈", "BLEACH Brave Souls", "ブレソル"],
+    ["나 혼자만 레벨업: ARISE", "나혼렙 어라이즈", "俺だけレベルアップな件：ARISE", "Solo Leveling: ARISE"],
+    ["신의 탑: 새로운 세계", "Tower of God: New World", "神之塔：NEW WORLD"], ["그랑사가", "Gran Saga", "グランサガ"],
+    ["일곱 개의 대죄: 그랜드 크로스", "칠대죄 그크", "グラクロ", "Grand Cross"], ["데이트 어 라이브: 스피릿 플레지", "Spirit Pledge"],
+    ["하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH", "Haikyu!! FLY HIGH"], ["주술회전 팬텀 퍼레이드", "ファンパレ", "Jujutsu Kaisen Phantom Parade"],
+    ["디스가이아", "ディスガイア", "Disgaea"], ["로드 오브 히어로즈", "Lord of Heroes"], ["드래곤볼 레전즈", "ドラゴンボール レジェンズ", "Dragon Ball Legends"],
+    ["원피스 바운티 러시", "バウンティラッシュ", "One Piece Bounty Rush"], ["쿠키런: 킹덤", "Cookie Run: Kingdom", "クッキーラン：キングダム"],
+    ["어나더 에덴", "アナザーエデン", "Another Eden"], ["옥토패스 트래블러", "オクトパストラベラー", "Octopath Traveler"],
+    ["마기아 엑세드라", "マギアエクセドラ", "Magia Exedra"], ["샤이니 컬러즈", "シャニマス", "Shiny Colors"], ["아이돌리 프라이드", "IDOLY PRIDE"],
+    ["원펀맨: 최강의 남자", "One Punch Man: The Strongest"], ["트위스티드 원더랜드", "Twisted-Wonderland", "ツイステ"],
 ]
 GAMES += ANIME_IPS
 
@@ -175,7 +187,7 @@ GAMES += ANIME_IPS
 DEV_GAMES = [
     # Korea
     ["아스트라에 오라티오", "Astrae Oratio"], ["리밋 제로 브레이커스", "Limit Zero Breakers"], ["프로젝트 스피릿", "Project Spirits"],
-    ["파레이돌리아", "Pareidolia", "프로젝트 RX"], ["펄인블루", "パールインブルー", "Pearl in Blue"], ["미래시: 보이지 않는 미래", "미래시"],
+    ["파레이돌리아", "Pareidolia", "프로젝트 RX"], ["펄인블루", "パールインブルー", "Pearl in Blue"], ["미래시: 보이지 않는 미래", "미래시", "MIRESI", "ミライシ", "未来视"],
     ["몬길: STAR DIVE", "MONGIL: STAR DIVE"], ["어비스디아", "アビスディア", "Abyssdia"], ["일곱 개의 대죄: 오리진", "七つの大罪：Origin"],
     # Japan
     ["아르카나디아 글림 개더러즈", "アルカナディア", "Arcanadea"], ["도검난무 퍼즈기리", "刀剣乱舞ぱずぎり"], ["스파클링크 스타즈", "スパークリンクスターズ"],

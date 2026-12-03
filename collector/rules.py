@@ -56,7 +56,7 @@ GLOSSARY = {
     "モンスターハンター": "몬스터 헌터", "ポケモン": "포켓몬", "ポケットモンスター": "포켓몬스터", "ニンテンドースイッチ": "닌텐도 스위치",
     "インフィニティニキ": "인피니티 니키", "无限暖暖": "인피니티 니키", "恋与深空": "러브 앤 딥스페이스", "女神异闻录：夜幕魅影": "페르소나5: 더 팬텀 X",
 }
-POSTFIX = {"말딸": "우마무스메", "캐라": "캐릭터", "코라보": "콜라보", "아프데": "업데이트", "실장": "추가", "존나게": "존 제로", "시크릿 이벤트": "이벤트",
+POSTFIX = {"MIRESI": "미래시", "말딸": "우마무스메", "캐라": "캐릭터", "코라보": "콜라보", "아프데": "업데이트", "실장": "추가", "존나게": "존 제로", "시크릿 이벤트": "이벤트",
            "상반!": "출시!", "게임 괴물": "게임프리크", "게임괴물": "게임프리크", "몽한": "몬헌", "온라인 상태": "출시", "릴리스": "출시", "전송 개시": "서비스 개시", "배신 개시": "서비스 개시", "배신": "서비스", "의상!": "추가!", "피겨화": "피규어화", "피겨": "피규어", "가챠": "뽑기"}
 
 # Feeds whose whole output is subculture (no keyword check needed)
@@ -399,12 +399,21 @@ def is_update(title: str, game: str = "") -> bool:
 
 
 def guess_game(text: str) -> str:
+    """The tracked game named earliest in the text (a new game's own name beats a famous title cited later)."""
     low = text.lower()
+    best, pos = "", 10 ** 9
     for g in GAMES:
         for a in g:
-            if len(a) >= 2 and (a.lower() in low if not _is_ascii(a) else re.search(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(?![A-Za-z0-9])", text, re.I)):
-                return g[0]
-    return ""
+            if len(a) < 2:
+                continue
+            if _is_ascii(a):
+                m = re.search(r"(?<![A-Za-z0-9])" + re.escape(a) + r"(?![A-Za-z0-9])", text, re.I)
+                i = m.start() if m else -1
+            else:
+                i = low.find(a.lower())
+            if 0 <= i < pos:
+                best, pos = g[0], i
+    return best
 
 
 def find_date(text: str) -> tuple[str, str]:

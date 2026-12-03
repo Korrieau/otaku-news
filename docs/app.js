@@ -62,7 +62,14 @@
     const t = String(x.game || x.title_ko || x.title || x.src || "N").replace(/[^\p{L}\p{N}]/gu, "");
     return esc(t.slice(0, /[A-Za-z]/.test(t[0]) ? 2 : 1).toUpperCase());
   }
-  const img = (src, min = 0, alt2 = "") => src ? `<img src="${esc(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb data-min="${min}"${alt2 ? ` data-alt="${esc(alt2)}"` : ""}>` : "";
+  // resized webp through an image CDN (much lighter); falls back to the original, then to alt2
+  const px = (u, w) => /^https?:\/\//.test(u) && !/\.gif(\?|$)/i.test(u) && !/wsrv\.nl|ytimg\.com|githubusercontent/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ""))}&w=${w}&output=webp&q=78&we` : u;
+  const img = (src, min = 0, alt2 = "") => {
+    if (!src) return "";
+    src = src.replace(/^http:\/\//, "https://");
+    const p = px(src, min >= 300 ? 900 : 520), alts = [p !== src ? src : "", alt2].filter(Boolean).join(" ");
+    return `<img src="${esc(p)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb data-min="${min}"${alts ? ` data-alt="${esc(alts)}"` : ""}>`;
+  };
   const ico = (d) => d ? `<img class="srcico" src="icons/src/${esc(d)}.png" alt="" loading="lazy" data-fb>` : "";
   const ribbon = (c) => `<span class="ribbon ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
   const tag = (c) => `<span class="tag ${CAT[c][1]}"><span>${CAT[c][0]}</span></span>`;
@@ -81,7 +88,7 @@
     const t = e.target;
     if (t.tagName !== "IMG" || !t.hasAttribute("data-fb")) return;
     const sl = t.closest(".bslide"); if (sl && !t.dataset.alt) { dropSlide(sl); return; }
-    if (t.dataset.alt) { const a = t.dataset.alt; t.removeAttribute("data-alt"); t.src = a; return; }
+    if (t.dataset.alt) { const [a, ...rest] = t.dataset.alt.split(" "); if (rest.length) t.dataset.alt = rest.join(" "); else t.removeAttribute("data-alt"); t.src = a; return; }
     dropImg(t);
   }, true);
   document.addEventListener("load", (e) => {
@@ -251,9 +258,11 @@
       if (!x.game || ANIME_IPS.has(x.game) || /^\[/.test(x.game)) continue;
       const g = (m[x.game] = m[x.game] || { name: x.game, n: 0, upd: 0, hot: 0, image: "", latest: "", t: "" });
       g.n++; if (isUpd(x)) g.upd++; if (x.importance >= 3) g.hot++;
-      if (!g.image && x.image && !x.goods) g.image = x.image;
+      if (!g.image && x.image && !x.goods && !/매출|순위|랭킹|차트|통계|공지|점검|セルラン|ランキング|売上|排行|流水|ranking|chart/i.test(x.title)) g.image = x.image;
       if (x.published > g.t && !x.goods) { g.t = x.published; g.latest = x.title; }
     }
+    // official PV thumbnail first (clean key art), then a news image
+    Object.values(m).forEach((g) => { const v = gameVideos(g.name)[0]; if (v && v[0].thumb) g.image = v[0].thumb; });
     GAME_IMG = {}; Object.values(m).forEach((g) => { if (g.image) GAME_IMG[g.name] = g.image; });
     return Object.values(m).sort((a, b) => (ME.follow.has(b.name) - ME.follow.has(a.name)) || b.upd * 2 + b.n - (a.upd * 2 + a.n));
   }
@@ -308,7 +317,11 @@
   }
   PAGES.new = () => {
     const today = kstDate();
-    const items = FEED.items.filter((x) => catOf(x) === "new" || x.cbt);
+    // only genuinely new games: announcements / tests / pre-registration / launch dates (no anime, DLC, anniversaries, ranking rows)
+    const NEWG = /신작|新作|新游|발표|発表|공개|首曝|사전 ?등록|사전 ?예약|事前登録|预约|CBT|OBT|베타|테스트|βテスト|测试|출시|발매|配信|上线|定档|announce|reveal|beta|pre-?regist/i;
+    const NOTG = /애니메이션|アニメ|성우|단편 영화|DLC|주년|周年|anniversary|에디션|Edition|TOP ?\d+|랭킹|순위|체험판|업데이트|시즌 ?\d|버전|Ver\.|드라마|영화|만화|코믹/i;
+    const items = FEED.items.filter((x) => (catOf(x) === "new" || x.cbt) && !/^\[(TapTap|빌리빌리) 예약|^\[중국 업데이트|\d+기[,\s]/.test(x.title) && !["Anime Corner", "Crunchyroll", "アニメ!アニメ!"].includes(x.src)
+      && !(x.game && ANIME_IPS.has(x.game)) && (x.cbt || /^\[중국 /.test(x.title) || (NEWG.test(x.title) && !NOTG.test(x.title))));
     let body = "";
     if (ST.newSeg === "plan") {
       const ids = new Set(items.map((x) => x.id));
@@ -383,10 +396,14 @@
   };
 
   const G_SEG = [["all", "전체"], ["res", "예약 중"], ["kr", "국내 판매"], ["game", "게임"], ["fig", "피규어"], ["kuji", "제일복권"], ["collab", "콜라보"]];
+  const MAJOR_G = ["원신", "붕괴: 스타레일", "젠레스 존 제로", "명조", "블루 아카이브", "명일방주", "명일방주: 엔드필드", "승리의 여신: 니케",
+    "페이트 그랜드 오더", "우마무스메", "프로젝트 세카이", "학원 아이돌마스터", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "림버스 컴퍼니",
+    "붕괴3rd", "트릭컬 리바이브", "스텔라 소라", "헤븐 번즈 레드", "아주르 프로밀리아", "홀로라이브", "니지산지", "하츠네 미쿠"];
+  const OFF_SHOP = /공식/;
   PAGES.goods = () => {
     // products only (shop listings with price / status); goods news stays in the news feed
     const hasShop = FEED.items.some((x) => x.shop);
-    const all = FEED.items.filter((x) => x.goods && (x.shop || !hasShop));
+    const all = FEED.items.filter((x) => x.goods && (x.shop || !hasShop) && !(x.game && ANIME_IPS.has(x.game) && x.game !== "하츠네 미쿠"));
     let arr = all;
     if (ST.goodsMk === "game") arr = arr.filter((x) => x.game && !ANIME_IPS.has(x.game));
     else if (ST.goodsMk === "res") arr = arr.filter((x) => (x.status || "").includes("예약"));
@@ -396,7 +413,10 @@
     // group by IP so a title's goods sit together; unknown IP last
     const by = new Map();
     for (const x of arr) { const k = x.game || "기타"; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
-    const groups = [...by.entries()].sort((a, b) => (a[0] === "기타") - (b[0] === "기타") || b[1][0].published.localeCompare(a[1][0].published));
+    // major subculture games first (fixed order), then other games by item count; official shops first inside a game
+    const rk = (g) => { const i = MAJOR_G.indexOf(g); return i < 0 ? 999 : i; };
+    for (const xs of by.values()) xs.sort((a, b) => (OFF_SHOP.test(b.src) - OFF_SHOP.test(a.src)) || b.published.localeCompare(a.published));
+    const groups = [...by.entries()].sort((a, b) => (a[0] === "기타") - (b[0] === "기타") || rk(a[0]) - rk(b[0]) || b[1].length - a[1].length);
     const body = ST.goodsMk === "all" || ST.goodsMk === "game"
       ? groups.slice(0, 40).map(([g, xs]) => `<div class="g-sec"><div class="sec-t"><b>${esc(g)}</b><small>${xs.length}건</small></div><div class="ggrid">${xs.slice(0, 6).map(gcard).join("")}</div></div>`).join("")
       : `<div class="ggrid">${arr.slice(0, 80).map(gcard).join("")}</div>`;
