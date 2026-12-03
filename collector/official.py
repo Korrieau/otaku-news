@@ -415,14 +415,19 @@ def _tt_get(path: str, xua: str, **params):
     return r.json().get("data") or {}
 
 
+TT_APP = {"붕괴3rd": 10056}  # TapTap apps a name search gets wrong (崩壊3rd -> the JP-name app)
+
+
 def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_games: int = 45) -> list[dict]:
     """games: [(korean name, [chinese names])]. cache: name -> {"group": id, "app": id, "t": ts} (also caches misses)."""
     import time as _t
     out, now = [], int(_t.time())
     for row in games[:max_games]:
         ko, names = row[0], row[1]
+        if len(row) <= 2 and ko in TT_APP:
+            row = (ko, names, TT_APP[ko])
         zh, c = names[0], None
-        if len(row) > 2 and row[2] and not (cache.get(names[0]) or {}).get("group"):
+        if len(row) > 2 and row[2] and (not (cache.get(names[0]) or {}).get("group") or (cache.get(names[0]) or {}).get("app") != row[2]):
             try:
                 g = _tt_get("group/v1/detail", xua, app_id=row[2]).get("group") or {}
                 cache[names[0]] = {"t": now, "app": row[2], "group": g.get("id")}
