@@ -797,9 +797,10 @@
     H.classList.add("sa");
     // iOS standalone: the layout viewport can end short of the screen bottom (by the status-bar height) -> stretch to the real screen
     const fit = () => {
-      const scr = innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-      const gap = scr - innerHeight;
-      H.style.setProperty("--gap", (gap > 0 && gap < 140 ? gap : 0) + "px");
+      const port = innerWidth < innerHeight;
+      const scr = port ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      // pin the shell to the physical screen height; the dock sits at the bottom of the shell, not of the (possibly short) viewport
+      H.style.setProperty("--sh", (port && scr >= innerHeight && scr - innerHeight < 140 ? scr : innerHeight) + "px");
     };
     fit();
     addEventListener("resize", fit);

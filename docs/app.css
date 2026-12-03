@@ -889,7 +889,7 @@ body.shell{position:fixed;inset:0;height:auto;overflow:hidden}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar:#121848}}
 :root[data-theme="dark"]{--bar:#121848}
 body::before,.hdr,.chanbar,.dock,.tabs{background:var(--bar)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-/* iOS standalone: fill the area under the dock */
-html.sa,html.sa body.shell{height:calc(100% + var(--gap,0px))}
-html.sa .dock{bottom:calc(-1 * var(--gap,0px))}
-html.sa .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px) - var(--gap,0px))}
+/* iOS standalone: shell = physical screen height, dock anchored to the shell bottom */
+html.sa,html.sa body.shell{height:var(--sh,100%)}
+html.sa body.shell{position:relative}
+html.sa .dock{position:absolute;bottom:0}
