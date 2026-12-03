@@ -333,7 +333,7 @@ def fetch_goodsmile() -> list[dict]:
 
 
 # multi-title shops: keep only goods of games / major IPs the app tracks (official game shops keep everything)
-GENERAL_SHOPS = {"아미아미", "무빅", "아트플렉스", "굿스마일", "부시로드 공식샵", "알터", "제일복권", "애니플렉스+", "코토부키야"}
+GENERAL_SHOPS = {"무빅", "아트플렉스", "굿스마일", "부시로드 공식샵", "알터", "제일복권", "애니플렉스+", "코토부키야"}
 SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈", "아트플렉스", "무빅"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
