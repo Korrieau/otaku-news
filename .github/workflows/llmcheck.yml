@@ -14,6 +14,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
+      - run: python collector/llm_probe.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
       - run: python collector/llm_check.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
