@@ -307,7 +307,7 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -401,7 +401,8 @@ def fetch_shops() -> list[dict]:
 
 # Official goods shops on Shopify (products.json is public): VTuber agencies and game publishers
 SHOPIFY = [("홀로라이브 공식샵", "shop.hololivepro.com", "홀로라이브"), ("니지산지 공식샵", "nijisanji-store.com", "니지산지"),
-           ("요스타 공식샵", "yostar.store", ""), ("부시로드 공식샵", "bushiroad-store.com", "")]
+           ("요스타 공식샵", "yostar.store", ""), ("부시로드 공식샵", "bushiroad-store.com", ""),
+           ("그리프라인 공식샵", "store.gryphline.com", "auto:ak")]
 
 
 # HoYoverse official goods: each game's goods account on miyoushe (China, where the goods are released first)
@@ -528,8 +529,13 @@ def fetch_shopify(days: int = 21) -> list[dict]:
             if re.search(r"black ?friday|cyber ?monday|\bsale\b|セール|세일|割引|discount|抽選券|福袋", title, re.I):
                 continue
             m_ = re.match(r'^\s*(\[[^\]]+\]|"[^"]+"|「[^」]+」|【[^】]+】)', title)
+            ip_ = ip
+            if ip == "auto:ak":  # Gryphline: "Arknights: Endfield · ..." / "Arknights · ..."
+                ip_ = "명일방주: 엔드필드" if re.search(r"endfield", title, re.I) else "명일방주" if re.search(r"arknights", title, re.I) else ""
             if dom == "bushiroad-store.com" and pr.get("vendor"):
                 sk = pr["vendor"]
+            elif " - " in title:
+                sk = title.rsplit(" - ", 1)[0]
             elif "|" in title:
                 sk = title.split("|")[0].strip() + "|" + title.split("|")[-1].strip()
             elif m_ and not re.match(r"^【(再販売|受注生産|2次販売|予約)", m_.group(1)):
@@ -546,7 +552,7 @@ def fetch_shopify(days: int = 21) -> list[dict]:
             price = ((pr.get("variants") or [{}])[0] or {}).get("price", "")
             out.append({"id": hid(url), "url": url, "title": title, "text": f"{name}" + (f" · {price}" if price else ""),
                         "image": img_, "published": iso(dt), "src": name, "domain": dom, "region": "JP", "kind": "news",
-                        "_ami": "", "_ip": ip})
+                        "_ami": "", "_ip": ip_})
             series[sk] = out[-1]
             n += 1
         for it in series.values():
