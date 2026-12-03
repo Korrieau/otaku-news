@@ -37,6 +37,8 @@ FEEDS = [
     # China / Global
     {"name": "QooApp", "url": "https://news.qoo-app.com/feed", "region": "GL", "domain": "qoo-app.com"},
     {"name": "触乐", "url": "https://www.chuapp.com/feed", "region": "CN", "domain": "chuapp.com"},
+    {"name": "机核", "url": "https://www.gcores.com/rss", "region": "CN", "domain": "gcores.com"},
+    {"name": "游研社", "url": "https://www.yystv.cn/rss/feed", "region": "CN", "domain": "yystv.cn"},
     {"name": "Gematsu", "url": "https://www.gematsu.com/feed", "region": "GL", "domain": "gematsu.com"},
     {"name": "Siliconera", "url": "https://www.siliconera.com/feed/", "region": "GL", "domain": "siliconera.com"},
 ]
@@ -249,3 +251,8 @@ GNEWS += [(q, "ja") for q in ("AGF 出展 ゲーム", "アニメジャパン 出
 GNEWS += [(q, "ko") for q in ("지스타 서브컬처 부스", "AGF 부스 게임", "코믹월드 개최", "일러스타 페스", "서브컬처 페스티벌", "게임 오프라인 행사 개최", "게임 팬 페스티벌",
                               "애니 오프라인 행사", "게임 오케스트라 콘서트", "버튜버 오프라인 콘서트", "서브컬처 팝업스토어 오픈")]
 GNEWS += [(q, "zh-CN") for q in ("BilibiliWorld 二次元", "ChinaJoy 二次元 展台", "萤火虫漫展", "二次元 线下活动 游戏", "游戏 周年 线下 嘉年华", "游戏 音乐会 二次元")]
+
+# Fast Chinese news: licences, first reveals, launch dates, tests of anime-style games
+GNEWS += [(q, "zh-CN") for q in ("版号 二次元", "版号 过审 手游 二次元", "二次元 新游 首曝", "二次元 手游 定档", "二次元 手游 公测",
+                                 "二次元 手游 测试 招募", "二次元 新作 PV 首曝", "米哈游 新游戏", "鹰角 新作", "库洛 新作", "网易 二次元 新游",
+                                 "腾讯 二次元 新游", "叠纸 新作", "散爆 新作", "二次元 停服", "二次元 手游 争议")]

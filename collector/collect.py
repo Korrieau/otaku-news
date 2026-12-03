@@ -453,12 +453,15 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
     kept = []
     for it in new:
-        if not it.get("_off") and not rules.is_sub(it):
+        if not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
             continue
         it.update(rules.classify(it))
         if it.get("_off"):  # official notice: always an update of that game
             it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "off" if it.get("cat") == "off" else "upd"})
             it["importance"] = rules.importance(it["title"], it["cat"], True)
+        if it.get("_bh"):  # China licence approval
+            it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
+                       "importance": 2 if it["_bh"] == "판호" else 3})
         if it.get("_cal"):
             cal = it["_cal"]
             it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
@@ -590,7 +593,7 @@ def notify(state: dict, fresh: list[dict], total_new: int):
 
 # ---------------------------------------------------------------- main
 
-MIXED_SRC = {"루리웹", "인벤", "게임메카", "4Gamer", "電ファミ", "インサイド", "AUTOMATON", "游戏陀螺", "AppBank", "Game*Spark", "触乐", "Gematsu", "Siliconera", "ファミ通"}
+MIXED_SRC = {"루리웹", "인벤", "게임메카", "4Gamer", "電ファミ", "インサイド", "AUTOMATON", "游戏陀螺", "AppBank", "Game*Spark", "触乐", "机核", "游研社", "Gematsu", "Siliconera", "ファミ通"}
 
 
 def main():
@@ -659,6 +662,23 @@ def main():
         offs += tto
         raw.extend(offs)
         log("official", len(offs))
+        # China licence (版号) lists: tracked games + anime-style games found via TapTap tags
+        import banhao
+        rows = banhao.latest()
+        known = {banhao._norm(a): g[0] for g in GAMES for a in g[1:] if re.search(r"[\u4e00-\u9fff]", a)}
+        known.update({banhao._norm(c["zh"]): c["ko"] for c in state.get("cn_new", [])})
+        bh_cache = state.setdefault("banhao_tt", {})
+        todo_bh = [r["name"] for r in rows if banhao._norm(r["name"]) not in known and r["name"] not in bh_cache][:150]
+        with ThreadPoolExecutor(6) as ex_:
+            list(ex_.map(lambda nm: banhao.is_anime_game(nm, xua, bh_cache, official._tt_get), todo_bh))
+        anime = {r["name"] for r in rows if bh_cache.get(r["name"])}
+        if anime:
+            names_tr = sorted(anime)
+            for zh_, ko_ in zip(names_tr, rules.translate(names_tr, "zh-CN", state.setdefault("tr", {}))):
+                known[banhao._norm(zh_)] = CN_KO.get(zh_) or (ko_ if rules.HANGUL.search(ko_ or "") else zh_)
+        bh = banhao.items(rows, known, anime)
+        raw.extend(bh)
+        log("banhao rows", len(rows), "anime", len(anime), "items", len(bh))
     except Exception as ex:  # noqa: BLE001
         log("official fail", type(ex).__name__, ex)
     tap = fetch_taptap()
