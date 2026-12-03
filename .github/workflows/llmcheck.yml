@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  models: read
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -14,13 +13,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q requests
-      - run: python collector/llm_probe.py
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-          OWNER: ${{ github.repository_owner }}
       - run: python collector/llm_check.py
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}

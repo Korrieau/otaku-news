@@ -599,7 +599,7 @@ def detect_lang(t: str, default: str) -> str:
 # ---------------------------------------------------------------- LLM translation: several free providers, tried in order
 # Each provider is an OpenAI-compatible chat endpoint. A provider is used only when its key is present:
 #   gemini      GEMINI_API_KEY      (Google AI Studio, free tier)
-#   github      GITHUB_TOKEN        (GitHub Models, free with the Actions token; workflow needs "models: read")
+#   gemini2     GEMINI_API_KEY_2    (optional: a second Google account's key, separate free quota)
 #   groq        GROQ_API_KEY        (optional, free tier)
 #   cerebras    CEREBRAS_API_KEY    (optional, free tier)
 #   openrouter  OPENROUTER_API_KEY  (optional, ":free" models)
@@ -614,8 +614,8 @@ LLM_SYS = ("너는 한국 서브컬처(게임·애니·버튜버·굿즈) 뉴스
 PROVIDERS = [
     {"name": "gemini", "env": "GEMINI_API_KEY", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
      "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"], "gap": 4},
-    {"name": "github", "env": "GITHUB_TOKEN", "url": "https://models.github.ai/inference/chat/completions",
-     "models": ["openai/gpt-4.1-mini", "deepseek/DeepSeek-V3-0324", "openai/gpt-4o-mini", "openai/gpt-4.1-nano", "mistral-ai/mistral-medium-2505"], "gap": 5},
+    {"name": "gemini2", "env": "GEMINI_API_KEY_2", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"], "gap": 4},  # key of a second Google account: its own free quota
     {"name": "groq", "env": "GROQ_API_KEY", "url": "https://api.groq.com/openai/v1/chat/completions",
      "models": ["llama-3.3-70b-versatile", "qwen/qwen3-32b"], "gap": 3},
     {"name": "cerebras", "env": "CEREBRAS_API_KEY", "url": "https://api.cerebras.ai/v1/chat/completions",
@@ -641,7 +641,7 @@ def _list_models(p: dict) -> None:
     st["listed"] = True
     key = os.environ.get(p["env"], "")
     try:
-        if p["name"] == "gemini":
+        if p["name"].startswith("gemini"):
             r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": key, "pageSize": 200}, timeout=20)
             ms = [m["name"].split("/", 1)[-1] for m in r.json().get("models", []) if "generateContent" in (m.get("supportedGenerationMethods") or [])]
             ms = [n for n in ms if n.startswith("gemini") and not _SKIP_MODEL.search(n)]
@@ -651,14 +651,6 @@ def _list_models(p: dict) -> None:
                 tier = 0 if re.search(r"flash(?!-lite)", n) else 1 if "flash-lite" in n else 3 if "pro" in n else 2
                 return (tier, -(float(v.group(1)) if v else 0), "preview" in n or "latest" in n, len(n))
             ms.sort(key=key_)
-        elif p["name"] == "github":
-            r = requests.get("https://models.github.ai/catalog/models", headers={"Authorization": f"Bearer {key}"}, timeout=20)
-            cat = {m["id"]: m for m in r.json()} if isinstance(r.json(), list) else {}
-            pref = [m for m in p["models"] if m in cat]
-            extra = [i for i, m in cat.items() if i not in pref and "text" in (m.get("supported_output_modalities") or ["text"])
-                     and re.search(r"gpt-4\.1|gpt-4o|deepseek-v3|mistral-medium|llama-4|grok-3", i, re.I) and not _SKIP_MODEL.search(i)
-                     and not re.search(r"reason|o1|o3|o4|r1", i, re.I)]
-            ms = pref + extra
         else:
             r = requests.get(p["url"].replace("/chat/completions", "/models"), headers={"Authorization": f"Bearer {key}"}, timeout=20)
             avail = {m.get("id") for m in (r.json().get("data") or [])}
@@ -709,7 +701,7 @@ def _call(p: dict, lines: list[str], sysmsg: str) -> list[str] | None:
             if st["fails"] >= 3:
                 st["off"] = True
             return None
-        if r.status_code == 401 or (r.status_code == 403 and p["name"] in ("github", "gemini") and "model" not in r.text.lower()):
+        if r.status_code == 401 or (r.status_code == 403 and p["name"].startswith("gemini") and "model" not in r.text.lower()):
             print("llm", p["name"], "off:", r.status_code, r.text[:160].replace("\n", " "))
             st["off"] = True
             return None
