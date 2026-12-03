@@ -300,6 +300,97 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
+SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+
+
+def _og(url: str) -> tuple[str, str]:
+    from bs4 import BeautifulSoup
+    try:
+        r = HTTP.get(url, headers=SHOP_UA, timeout=15)
+        r.encoding = r.apparent_encoding if "charset" not in r.headers.get("content-type", "") else r.encoding
+        s_ = BeautifulSoup(r.text, "lxml")
+    except Exception:  # noqa: BLE001
+        return "", ""
+    t = s_.find("meta", property="og:title")
+    i = s_.find("meta", property="og:image")
+    title = (t.get("content") if t else (s_.title.get_text() if s_.title else "")) or ""
+    return re.split(r"\s*[|｜]\s*", title.strip())[0], (i.get("content") if i else "") or ""
+
+
+def fetch_shops() -> list[dict]:
+    """Big figure / goods makers' own sites: newest products (Alter, Ichiban Kuji, Aniplex+, Kotobukiya)."""
+    from bs4 import BeautifulSoup
+    out = []
+
+    def page(url):
+        r = HTTP.get(url, headers=SHOP_UA, timeout=20)
+        if r.status_code != 200:
+            raise RuntimeError(f"HTTP {r.status_code}")
+        r.encoding = r.apparent_encoding if "charset" not in r.headers.get("content-type", "") else r.encoding
+        return BeautifulSoup(r.text, "lxml")
+
+    def add(src, dom, url, title, img, text="", date=""):
+        title = " ".join((title or "").split())
+        if not title or re.search(rules.GOODS_NONSUB, title, re.I):
+            return
+        out.append({"id": hid(url), "url": url, "title": title, "text": text or src, "image": img, "published": iso(NOW),
+                    "src": src, "domain": dom, "region": "JP", "kind": "news", "_ami": date})
+
+    # Alter: product pages linked from the top page
+    try:
+        s_ = page("https://www.alter-web.jp/")
+        links = list(dict.fromkeys(re.findall(r"/products/\d+/", " ".join(a["href"] for a in s_.find_all("a", href=True)))))[:8]
+        for l_ in links:
+            t_, i_ = _og("https://www.alter-web.jp" + l_)
+            add("알터", "alter-web.jp", "https://www.alter-web.jp" + l_, t_, i_, "알터 신상품")
+    except Exception as ex:  # noqa: BLE001
+        log("shop fail alter", type(ex).__name__, ex)
+    # Ichiban Kuji (Bandai Spirits)
+    try:
+        s_ = page("https://1kuji.com/products")
+        seen = set()
+        for a in s_.find_all("a", href=re.compile(r"^/products/[a-z0-9_]+$")):
+            h = a["href"]
+            txt = " ".join(a.get_text(" ", strip=True).split())
+            if h in seen or "一番くじ" not in txt:
+                continue
+            seen.add(h)
+            im = a.find("img")
+            name = "一番くじ " + txt.split("一番くじ", 1)[1].strip()
+            m = re.search(r"(\d{4})年(\d{2})月(\d{2})日", txt)
+            add("제일복권", "1kuji.com", "https://1kuji.com" + h, name, (im.get("src") if im else "") or "",
+                "반다이 스피리츠 제일복권", f"{m[1]}-{m[2]}-{m[3]}" if m else "")
+    except Exception as ex:  # noqa: BLE001
+        log("shop fail 1kuji", type(ex).__name__, ex)
+    # Aniplex+
+    try:
+        s_ = page("https://www.aniplexplus.com/")
+        for a in s_.find_all("a", href=re.compile(r"/item[A-Za-z0-9]+\.html")):
+            txt = " ".join(a.get_text(" ", strip=True).split())
+            im = a.find("img")
+            if len(txt) < 8:
+                continue
+            name = re.sub(r"\s*¥\s*[\d,]+.*$", "", txt).replace("期間限定 ", "")
+            src_ = (im.get("src") or im.get("data-src") or "") if im else ""
+            add("애니플렉스+", "aniplexplus.com", "https://www.aniplexplus.com" + a["href"], name,
+                ("https://www.aniplexplus.com" + src_) if src_.startswith("/") else src_, "애니플렉스+ 신상품")
+    except Exception as ex:  # noqa: BLE001
+        log("shop fail aniplex", type(ex).__name__, ex)
+    # Kotobukiya (may refuse datacenter IPs)
+    try:
+        s_ = page("https://www.kotobukiya.co.jp/product/")
+        for a in s_.find_all("a", href=re.compile(r"/product/detail/")):
+            txt = " ".join(a.get_text(" ", strip=True).split())
+            im = a.find("img")
+            if len(txt) >= 6:
+                add("코토부키야", "kotobukiya.co.jp", urllib.parse.urljoin("https://www.kotobukiya.co.jp/", a["href"]), txt,
+                    (im.get("src") or "") if im else "", "코토부키야 신상품")
+    except Exception as ex:  # noqa: BLE001
+        log("shop fail kotobukiya", type(ex).__name__, ex)
+    log("shops ok", len(out))
+    return out
+
+
 def fetch_youtube() -> list[dict]:
     vids = []
     cutoff = NOW - timedelta(days=21)
@@ -522,7 +613,9 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
             continue
         it.update(rules.classify(it))
         if it.get("_off"):  # official notice: always an update of that game
-            it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "off" if it.get("cat") == "off" else "upd"})
+            og_ = bool(re.search(r"굿즈|グッズ|周边|商品化|피규어|フィギュア|手办|一番くじ|제일복권|팝업 ?스토어|ポップアップ|コラボカフェ|콜라보 ?카페|merch", it["title"], re.I))
+            it.update({"game": it["_off"], "upd": not og_, "official": True, "goods": og_,
+                       "cat": "gds" if og_ else ("off" if it.get("cat") == "off" else "upd")})
             it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
         if it.get("_ami") is not None:
             it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": rules.guess_game(it["title"]) or "",
@@ -754,6 +847,7 @@ def main():
     _TR_CACHE = state.setdefault("tr", {})
     raw.extend(fetch_amiami())
     raw.extend(fetch_goodsmile())
+    raw.extend(fetch_shops())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -1062,7 +1156,7 @@ def main():
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
-    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일"}
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야"}
     from games import CN_KO
     ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
     for k in list(items):

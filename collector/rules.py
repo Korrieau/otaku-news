@@ -55,7 +55,7 @@ TRUSTED = (
     "famitsu.com", "4gamer.net", "inside-games.jp", "automaton-media.com", "dengekionline.com", "news.denfaminicogamer.jp", "gamer.ne.jp",
     "animeanime.jp", "natalie.mu", "animatetimes.com", "gamespark.jp", "prtimes.jp", "collabo-cafe.com", "hobby.watch.impress.co.jp",
     "game.watch.impress.co.jp", "hobby.dengeki.com", "figsoku.net", "hobbyjapan.co.jp", "news.walkerplus.com", "mantan-web.jp", "anime.eiga.com",
-    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "kotobukiya.co.jp",
+    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "alter-web.jp", "1kuji.com", "aniplexplus.com", "kotobukiya.co.jp", "kotobukiya.co.jp",
     "amiami.jp", "amiami.com", "goodsmile.com", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
     "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
@@ -174,7 +174,8 @@ GOODS_SUB = (r"アニメ|애니|ゲーム|게임|VTuber|버튜버|ホロライ�
              r"ねんどろいど|넨도로이드|figma|POP UP PARADE|プライズ|프라이즈|一番くじ|제일복권|コラボ|콜라보|原作|원작|劇場版|극장판|二次元|动漫|手办|周边")
 GOODS_NONSUB = (r"DC ?コミック|DC 코믹스|マーベル|Marvel|마블|スター・ウォーズ|스타워즈|Star Wars|トランスフォーマー|트랜스포머|たまごっち|다마고치|"
                 r"ミニカー|미니카|鉄道|プラレール|トミカ|토미카|リカちゃん|シルバニア|실바니안|メタル|메탈 카드|LEGO|레고|ディズニー|디즈니|サンリオ|산리오|"
-                r"スーパーマン|슈퍼맨|バットマン|배트맨|スパイダーマン|스파이더맨|ゴジラ|고질라|ウルトラマン|울트라맨|仮面ライダー|가면라이더|戦隊|전대")
+                r"スーパーマン|슈퍼맨|バットマン|배트맨|スパイダーマン|스파이더맨|ゴジラ|고질라|ウルトラマン|울트라맨|仮面ライダー|가면라이더|戦隊|전대|"
+                r"トイ・ストーリー|ピクサー|Pixar|Mrs\. ?GREEN APPLE|サラブレッド|競馬|아이돌 그룹|K-?POP|チェゴシム|ミッフィー|スヌーピー|リラックマ|すみっコ")
 NOT_MUST = r"분석|인터뷰|대담|리포트|리뷰|매출|순위|랭킹|セルラン|インタビュー|対談|レポート|レビュー|ランキング|分析|采访|评测|排行|销量|interview|review|ranking|analysis"
 
 
