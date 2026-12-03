@@ -239,7 +239,7 @@ def fetch_taptap_calendar(days: int = 30) -> list[dict]:
 _TR_CACHE = None
 
 
-def fetch_amiami(n: int = 60) -> list[dict]:
+def fetch_amiami(n: int = 50) -> list[dict]:
     """AmiAmi: newly opened pre-orders (figures, goods). Cloudflare may refuse datacenter IPs; then nothing is added."""
     out = []
     try:
@@ -307,6 +307,7 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -669,7 +670,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     for it in new:
         if it.get("_ami") is not None:
             g_ = rules.guess_game(it["title"]) or it.get("_ip")
-            if not g_ and not it.get("src", "").endswith("공식샵") and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
+            if not g_ and it.get("src") not in SHOP_SRC and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
                 continue
         elif not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
             continue
@@ -894,14 +895,14 @@ def main():
         todo_bh = [r["name"] for r in rows if banhao._norm(r["name"]) not in known and r["name"] not in bh_cache][:150]
         with ThreadPoolExecutor(6) as ex_:
             list(ex_.map(lambda nm: banhao.is_anime_game(nm, xua, bh_cache, official._tt_get), todo_bh))
-        anime = {r["name"] for r in rows if bh_cache.get(r["name"])}
-        if anime:
-            names_tr = sorted(anime)
+        bh_anime = {r["name"] for r in rows if bh_cache.get(r["name"])}
+        if bh_anime:
+            names_tr = sorted(bh_anime)
             for zh_, ko_ in zip(names_tr, rules.translate(names_tr, "zh-CN", state.setdefault("tr", {}))):
                 known[banhao._norm(zh_)] = CN_KO.get(zh_) or (ko_ if rules.HANGUL.search(ko_ or "") else zh_)
-        bh = banhao.items(rows, known, anime)
+        bh = banhao.items(rows, known, bh_anime)
         raw.extend(bh)
-        log("banhao rows", len(rows), "anime", len(anime), "items", len(bh))
+        log("banhao rows", len(rows), "anime", len(bh_anime), "items", len(bh))
     except Exception as ex:  # noqa: BLE001
         log("official fail", type(ex).__name__, ex)
     tap = fetch_taptap()
@@ -1244,7 +1245,8 @@ def main():
         # goods: subculture only (games, anime, VTuber, Vocaloid, bishoujo figures) - not western comics / kids' toys / mecha model kits
         if x.get("goods") and not x.get("game"):
             gt = (x.get("title_orig") or "") + " " + x["title"]
-            if re.search(rules.GOODS_NONSUB, gt, re.I) or not re.search(rules.GOODS_SUB, gt, re.I):
+            maker = x["src"] in SHOP_SRC  # figure makers / official shops: everything they sell is subculture unless blacklisted
+            if re.search(rules.GOODS_NONSUB, gt, re.I) or (not maker and not re.search(rules.GOODS_SUB, gt, re.I)):
                 items.pop(k)
                 continue
         # renamed / dropped auto-tracked Chinese games

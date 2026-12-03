@@ -576,6 +576,11 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
     gl = {k: v for k, v in GLOSSARY.items() if len(k) >= 2 and any(k in ln for ln in lines)}
     terms = "\n".join(f"{k}={v}" for k, v in list(gl.items())[:60])
     LLM["used"] += 1
+    import time as _tm
+    gap = _tm.time() - LLM.get("last", 0)
+    if gap < 4:  # free tier allows only a few requests per minute
+        _tm.sleep(4 - gap)
+    LLM["last"] = _tm.time()
     try:
         r = requests.post(LLM_URL,
                           headers={"Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}", "Content-Type": "application/json"},
