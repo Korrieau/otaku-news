@@ -307,7 +307,7 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -401,7 +401,7 @@ def fetch_shops() -> list[dict]:
 
 # Official goods shops on Shopify (products.json is public): VTuber agencies and game publishers
 SHOPIFY = [("홀로라이브 공식샵", "shop.hololivepro.com", "홀로라이브"), ("니지산지 공식샵", "nijisanji-store.com", "니지산지"),
-           ("요스타 공식샵", "yostar.store", "")]
+           ("요스타 공식샵", "yostar.store", ""), ("부시로드 공식샵", "bushiroad-store.com", "")]
 
 
 # HoYoverse official goods: each game's goods account on miyoushe (China, where the goods are released first)
@@ -435,6 +435,71 @@ def fetch_miyoushe(days: int = 30) -> list[dict]:
     return out
 
 
+# Yostar OFFICIAL SHOP ONLINE (Japan): Blue Archive / Arknights / Azur Lane / Stella Sora goods, one card per release batch
+YOSTAR_JP = [(21, "블루 아카이브"), (19, "명일방주"), (18, "벽람항로"), (170, "스텔라 소라"), (212, "아주르 프로밀리아")]
+
+
+def fetch_yostar_jp(days: int = 21) -> list[dict]:
+    out = []
+    api = "https://shop.yostar.co.jp/ecshop-api/api/v1/product/list"
+    for cid, ip in YOSTAR_JP:
+        try:
+            rows = HTTP.post(api, json={"category_id": cid, "page": {"page": 1, "page_size": 40}},
+                             headers={**SHOP_UA, "Referer": "https://shop.yostar.co.jp/"}, timeout=20).json()["data"]["list"]
+        except Exception as ex:  # noqa: BLE001
+            log("yostar jp fail", ip, type(ex).__name__)
+            continue
+        batch = {}
+        for r in rows:
+            st = int(r.get("buy_start_at") or 0)
+            dt = datetime.fromtimestamp(st, timezone.utc) if st else NOW
+            if NOW - dt > timedelta(days=days):
+                continue
+            # "KPF2026 アクリルスタンド（ココロ）" -> series "KPF2026 アクリルスタンド"
+            series = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", r.get("name") or "").strip()
+            series = re.split(r"\s+(?=\S+$)", series)[0] if re.search(r"(バッジ|マグネット|スタンド|キーホルダー|チャーム)\s+\S+$", series) else series
+            key = (dt.strftime("%Y-%m-%d"), "")
+            b = batch.setdefault(key, {"names": [], "r": r, "dt": dt, "series": series})
+            b["names"].append(series)
+        for (day, _), b in sorted(batch.items(), key=lambda kv: kv[1]["dt"], reverse=True)[:6]:
+            r, names = b["r"], list(dict.fromkeys(b["names"]))
+            title = f"{names[0]}" + (f" 외 {len(names) - 1}종" if len(names) > 1 else "")
+            url = f"https://shop.yostar.co.jp/products/detail?product_id={r['id']}"
+            price = ((r.get("sku_list") or [{}])[0] or {}).get("price", "")
+            out.append({"id": hid(url), "url": url, "title": f"[{ip}] {title}", "text": f"요스타 공식샵 · 판매 시작 {day}" + (f" · {price}엔" if price else ""),
+                        "image": r.get("head_image") or "", "published": iso(min(b["dt"], NOW)), "src": "요스타 공식샵(일본)",
+                        "domain": "shop.yostar.co.jp", "region": "JP", "kind": "news", "_ami": day, "_ip": ip})
+        log("yostar jp", ip, len(batch))
+    return out
+
+
+# Kuro Games official goods brand account on kurobbs (Wuthering Waves / Punishing: Gray Raven)
+KURO_GAME = {"鸣潮": ("명조", "mc"), "战双帕弥什": ("퍼니싱: 그레이 레이븐", "pns")}
+
+
+def fetch_kurobbs(days: int = 30) -> list[dict]:
+    out = []
+    try:
+        rows = HTTP.post("https://api.kurobbs.com/forum/getMinePost", data={"otherUserId": "10011001", "pageIndex": 1, "pageSize": 30, "postType": 1, "searchType": 1},
+                         headers={**SHOP_UA, "source": "h5", "version": "2.3.2", "devCode": "web"}, timeout=20).json()["data"]["postList"]
+    except Exception as ex:  # noqa: BLE001
+        log("kurobbs fail", type(ex).__name__)
+        return out
+    for p_ in rows:
+        dt = datetime.fromtimestamp(int(p_.get("createTimestamp") or 0) / 1000, timezone.utc)
+        title = " ".join((p_.get("postTitle") or "").split())
+        game = KURO_GAME.get(p_.get("gameName") or "")
+        if not game or NOW - dt > timedelta(days=days) or re.search(r"征集|补款|教程|返图|结束提醒|采访|指南|灯谜", title):
+            continue
+        url = f"https://www.kurobbs.com/{game[1]}/post/{p_['postId']}"
+        img_ = next((c.get("url") or c.get("sourceUrl") for c in (p_.get("coverImages") or []) + (p_.get("imgContent") or []) if c.get("url") or c.get("sourceUrl")), "")
+        out.append({"id": hid(url), "url": url, "title": re.sub(r"^\S+?[丨｜|]\s*", "", title), "text": re.sub(r"<[^>]+>", " ", p_.get("postContent") or "")[:300].strip(),
+                    "image": img_, "published": iso(dt), "src": "쿠로 공식 굿즈", "domain": "kurobbs.com", "region": "CN",
+                    "kind": "news", "_ami": "", "_ip": game[0]})
+    log("kurobbs", len(out))
+    return out
+
+
 def fetch_shopify(days: int = 21) -> list[dict]:
     out = []
     for name, dom, ip in SHOPIFY:
@@ -456,10 +521,12 @@ def fetch_shopify(days: int = 21) -> list[dict]:
             if not title:
                 continue
             # one card per product line (e.g. a plush series per member): "... 외 N종"
-            if re.search(r"black ?friday|cyber ?monday|\bsale\b|セール|세일|割引|discount", title, re.I):
+            if re.search(r"black ?friday|cyber ?monday|\bsale\b|セール|세일|割引|discount|抽選券|福袋", title, re.I):
                 continue
             m_ = re.match(r'^\s*(\[[^\]]+\]|"[^"]+"|「[^」]+」|【[^】]+】)', title)
-            if "|" in title:
+            if dom == "bushiroad-store.com" and pr.get("vendor"):
+                sk = pr["vendor"]
+            elif "|" in title:
                 sk = title.split("|")[0].strip() + "|" + title.split("|")[-1].strip()
             elif m_ and not re.match(r"^【(再販売|受注生産|2次販売|予約)", m_.group(1)):
                 sk = m_.group(1)
@@ -954,6 +1021,8 @@ def main():
     raw.extend(fetch_shops())
     raw.extend(fetch_shopify())
     raw.extend(fetch_miyoushe())
+    raw.extend(fetch_yostar_jp())
+    raw.extend(fetch_kurobbs())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
