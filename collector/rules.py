@@ -176,7 +176,7 @@ GOODS_NONSUB = (r"DC ?コミック|DC 코믹스|マーベル|Marvel|마블|ス�
                 r"ミニカー|미니카|鉄道|プラレール|トミカ|토미카|リカちゃん|シルバニア|실바니안|メタル|메탈 카드|LEGO|레고|ディズニー|디즈니|サンリオ|산리오|"
                 r"スーパーマン|슈퍼맨|バットマン|배트맨|スパイダーマン|스파이더맨|ゴジラ|고질라|ウルトラマン|울트라맨|仮面ライダー|가면라이더|戦隊|전대|"
                 r"トイ・ストーリー|ピクサー|Pixar|Mrs\. ?GREEN APPLE|サラブレッド|競馬|아이돌 그룹|K-?POP|チェゴシム|ミッフィー|スヌーピー|リラックマ|すみっコ")
-NOT_MUST = r"분석|인터뷰|대담|리포트|리뷰|매출|순위|랭킹|セルラン|インタビュー|対談|レポート|レビュー|ランキング|分析|采访|评测|排行|销量|interview|review|ranking|analysis"
+NOT_MUST = r"다시보기|준비 완료|앞으로 \d+일|D-\d+|가이드|튜닝|축전 공개|고찰|팬들|반응|요약|정리|분석|인터뷰|대담|리포트|리뷰|매출|순위|랭킹|セルラン|インタビュー|対談|レポート|レビュー|ランキング|分析|采访|评测|排行|销量|interview|review|ranking|analysis"
 
 
 def importance(title: str, cat: str, official: bool = False, n_src: int = 1, game: str = "") -> int:
@@ -494,7 +494,15 @@ def _claude_tr(lines: list[str]) -> list[str] | None:
         res = _json.loads(r.stdout)
         text = res.get("result", "") if isinstance(res, dict) else ""
         text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        try:
+            out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        except ValueError:
+            if len(lines) > 1:  # model broke the JSON (quotes inside titles): translate the halves separately
+                LLM["used"] -= 1
+                h = len(lines) // 2
+                a, b = _llm_tr(lines[:h]), _llm_tr(lines[h:])
+                return a + b if a is not None and b is not None else None
+            raise
         if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
             return out
         print("claude translate: size mismatch", len(out) if isinstance(out, list) else type(out))
@@ -608,7 +616,15 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
         if "[" not in text:
             print("llm no list:", LLM_MODELS[LLM["mi"]], text[:200].replace("\n", " "))
             raise ValueError("no list")
-        out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        try:
+            out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        except ValueError:
+            if len(lines) > 1:  # model broke the JSON (quotes inside titles): translate the halves separately
+                LLM["used"] -= 1
+                h = len(lines) // 2
+                a, b = _llm_tr(lines[:h]), _llm_tr(lines[h:])
+                return a + b if a is not None and b is not None else None
+            raise
         if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
             LLM["ok"] += 1
             return out

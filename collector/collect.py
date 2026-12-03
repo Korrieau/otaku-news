@@ -691,9 +691,9 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
             it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
                        "goods": False, "collab": False})
         if it.get("_bili"):
-            it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1], "goods": False, "collab": False})
+            it.update({"cat": "new", "importance": 2, "game": it["title"].split("] ", 1)[-1], "goods": False, "collab": False})
         if it.get("_tt"):
-            it.update({"cat": "new", "importance": 3 if it.get("_rank", 99) <= 10 else 2, "game": it["title"].split("] ", 1)[-1]})
+            it.update({"cat": "new", "importance": 2, "game": it["title"].split("] ", 1)[-1]})
         kept.append(it)
     cache = state.setdefault("tr", {})
     by_lang: dict[str, list[dict]] = {}
@@ -1236,13 +1236,17 @@ def main():
             continue
         # no original-language text in titles: drop "(原文)" tails of ranking / calendar items
         if x.get("src") in ("TapTap", "bilibili"):
+            x["importance"] = min(x.get("importance", 1), 2)
+            if x.get("game"):
+                x["game"] = re.sub(r"\s*[（(][^()（）]*[\u3040-\u30ff\u4e00-\u9fff][^()（）]*[)）]\s*$", "", x["game"])
+                x["game"] = CN_KO.get(x["game"]) or x["game"]
             m_ = re.search(r"^(\[[^\]]+\]\s*)(.*?)\s*[（(]([^()（）]*[\u3040-\u30ff\u4e00-\u9fff][^()（）]*)[)）]\s*$", x["title"])
             if m_:
                 zh_ = m_.group(3)
                 ko_ = CN_KO.get(zh_) or ALIAS_KO.get(zh_.replace(" ", "")) or m_.group(2)
                 x["title"] = m_.group(1) + ko_
-                if x.get("_cal") is None and x.get("game") in (m_.group(2), ""):
-                    x["game"] = ko_
+            if x["title"].startswith("[") and "] " in x["title"]:
+                x["game"] = x["title"].split("] ", 1)[1].strip()
             for zh_k, ko_v in TAPTAP_EVENT_KO.items():
                 x["title"] = x["title"].replace(f"[중국 {zh_k} ", f"[중국 {ko_v} ")
         # goods: subculture only (games, anime, VTuber, Vocaloid, bishoujo figures) - not western comics / kids' toys / mecha model kits
