@@ -1603,6 +1603,7 @@ def main():
         for f_ in ("title", "summary"):
             if x.get(f_):
                 x[f_] = re.sub(r"\s*丨\s*", " | ", x[f_])
+                x[f_] = x[f_].replace("・", "·")
                 x[f_] = re.sub(r"【\s*】|「\s*」|\(\s*\)", "", x[f_]).strip()
         # no original-language text in titles: drop "(原文)" tails of ranking / calendar items
         if x.get("src") in ("TapTap", "bilibili"):
