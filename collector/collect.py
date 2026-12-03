@@ -794,7 +794,7 @@ def main():
         elif x.get("cat") == "iss":
             x["cat"] = "upd"
     # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
-    redo = [x for x in items.values() if (x.get("tv") != 4 or rules.RESID.search(x["title"] + " " + (x.get("summary") or ""))) and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
+    redo = [x for x in items.values() if (x.get("tv") != 4 or rules.RESID.search(x["title"] + " " + (x.get("summary") or "")) or len(re.findall(r"\b[A-Za-z]{3,}\b", x["title"])) >= 4) and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
     if redo:
         trc = state.setdefault("tr", {})
         for x in redo:
