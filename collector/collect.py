@@ -412,11 +412,15 @@ GOODS_POST = re.compile(r"周边|新品|手办|上新|开售|预售|贩售|商�
 def fetch_miyoushe(days: int = 30) -> list[dict]:
     out = []
     for uid, ip, slug in MIYOUSHE_GOODS:
-        try:
-            rows = HTTP.get("https://bbs-api.miyoushe.com/post/wapi/userPost", params={"uid": uid, "size": 20},
-                            headers=SHOP_UA, timeout=20).json()["data"]["list"]
-        except Exception as ex:  # noqa: BLE001
-            log("miyoushe fail", ip, type(ex).__name__)
+        rows = None
+        for _try in range(3):  # the server is in China and slow from abroad
+            try:
+                rows = HTTP.get("https://bbs-api.miyoushe.com/post/wapi/userPost", params={"uid": uid, "size": 20},
+                                headers=SHOP_UA, timeout=45).json()["data"]["list"]
+                break
+            except Exception as ex:  # noqa: BLE001
+                log("miyoushe retry", ip, type(ex).__name__)
+        if rows is None:
             continue
         n = 0
         for r in rows:
@@ -1090,7 +1094,8 @@ def main():
         retry_shop = it.get("src") in SHOP_SRC and it["id"] not in stored_ids
         if (it["id"] in seen and not retry_shop) or it["id"] in by_id:
             continue
-        if parse_iso(it["published"]) < NOW - (timedelta(days=10) if it.get("_off") else window):
+        lim = timedelta(days=30) if it.get("src") in SHOP_SRC else timedelta(days=10) if it.get("_off") else window
+        if parse_iso(it["published"]) < NOW - lim:
             continue
         by_id[it["id"]] = it
     # same press release in several outlets -> keep one (prefer direct feeds over Google News)
