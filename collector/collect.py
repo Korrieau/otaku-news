@@ -6,6 +6,7 @@ Run: python collector/collect.py            (needs ANTHROPIC_API_KEY for summari
 from __future__ import annotations
 
 import base64
+import collections
 import hashlib
 import html
 import json
@@ -1796,6 +1797,20 @@ def main():
         log("rankings fail", type(ex).__name__, ex)
     ranks = ranks or feed.get("ranks", {})
 
+    # generic card images (site logo / shared OGP / favicon / "no image"): use the article's own first picture instead, else none
+    GENERIC_IMG = re.compile(r"favicon|ogtag\.png|noimage|no_image|/ogp\.(jpg|png)$|app-banner|assets/images/ogp|_ogp_?\d*\.(png|jpg)$|default[-_]?(og|share)", re.I)
+    img_n = collections.Counter(x.get("image") for x in items_list if x.get("image") and not x.get("shop"))
+    for x in items_list:
+        u = x.get("image") or ""
+        if not u or not (GENERIC_IMG.search(u) or (img_n[u] >= 3 and not x.get("shop"))):
+            continue
+        alt = ""
+        try:
+            a_ = load_json(DATA / "a" / f"{x['id']}.json", {})
+            alt = next((i for i in (a_.get("imgs") or []) if i and not GENERIC_IMG.search(i) and img_n.get(i, 0) < 3), "")
+        except Exception:  # noqa: BLE001
+            pass
+        x["image"] = alt
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
