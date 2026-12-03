@@ -111,17 +111,29 @@
     [/発売|발매|販売開始|판매 ?(개시|시작)|出荷|출하/i, "발매"], [/開催|개최|オープン|오픈/i, "진행"]];
   const gStat = (x) => { const t = (x.title_orig || "") + " " + x.title; const m = G_STAT.find(([r]) => r.test(t)); return m ? m[1] : ""; };
   const gTitle = (t) => (t || "").replace(/【[^】]*】/g, " ").replace(/\[[^\]]*(예약|발매|출하|공개|추가)[^\]]*\]/g, " ").replace(/\s{2,}/g, " ").trim();
+  // price in the shop's currency + rough won amount
+  const CUR = { KRW: "₩", JPY: "¥", USD: "$", CNY: "¥" };
+  function gPrice(x) {
+    if (!x.price) return "";
+    const n = Number(x.price), cur = x.cur || "JPY", sym = CUR[cur] || "";
+    const main = `${sym}${n.toLocaleString()}${cur === "CNY" ? " 위안" : ""}${x.price_from ? "~" : ""}`;
+    const fx = (FEED.fx || {})[cur];
+    const won = cur !== "KRW" && fx ? Math.round(n * fx) : 0;
+    const wonTxt = won ? (won >= 10000 ? `약 ${(won / 10000).toFixed(won >= 100000 ? 0 : 1)}만원` : `약 ${Math.round(won / 100) * 100}원`) : "";
+    return `<div class="g-price"><b>${main}</b>${wonTxt ? `<small>${wonTxt}</small>` : ""}</div>`;
+  }
   function gcard(x, i = 0) {
     const c = catOf(x);
     const [, tl] = gType(x);
-    const st = gStat(x);
+    const st = x.status || gStat(x);
     const ip = x.game || "";
-    const d = x.event_date ? x.event_date.slice(5).replace("-", ".") : "";
+    const d = x.event_date ? `${x.event_label || "발매"} ${x.event_date.slice(5).replace("-", ".")}` : "";
     return `<button class="gcard rise" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
       <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image, 240)}
-        <span class="g-type">${esc(tl)}</span>${st ? `<span class="g-st">${esc(st)}${d ? " " + d : ""}</span>` : ""}</div>
+        <span class="g-type">${esc(tl)}</span>${st ? `<span class="g-st">${esc(st)}</span>` : ""}</div>
       ${ip ? `<span class="g-ip">${esc(ip)}</span>` : ""}<h3>${esc(gTitle(x.title))}</h3>
-      <div class="meta">${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div></button>`;
+      ${gPrice(x)}${d ? `<div class="g-date">${esc(d)}</div>` : ""}
+      <div class="meta">${ico(x.domain)}${esc(x.src)}</div></button>`;
   }
   function mini(x) {
     const c = catOf(x);
@@ -167,7 +179,7 @@
     const upd = it.filter(isUpd).slice(0, 4);
     const aniTop = (FEED.ranks.anime_season || []).slice(0, 3);
     const orc = (FEED.ranks.manga_oricon || []).slice(0, 3);
-    const goods = it.filter((x) => x.goods && x.image).slice(0, 4);
+    const goods = it.filter((x) => x.goods && x.shop && x.image).slice(0, 4);
     const upAt = FEED.updated_at ? new Date(FEED.updated_at) : null;
     return `<div class="hero2 rise"><div class="h-date"><small>TODAY</small><b>${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}</b><em>${wd}</em>${upAt ? `<span class="h-upd">${String(upAt.getHours()).padStart(2, "0")}:${String(upAt.getMinutes()).padStart(2, "0")} 수집</span>` : ""}</div>
         <div class="h-stats"><button data-goch="game"><b>${fresh.length}</b><small>새 소식</small></button><button id="bellBtn2"><b>${hot.length}</b><small>중요</small></button><button data-goch="update"><b>${it.filter(isUpd).length}</b><small>업데이트</small></button></div>
@@ -370,11 +382,14 @@
     return `<div class="ph"><h2>MANGA<small>판매 순위 · 신작 · 소식</small></h2></div>${seg("mangaSeg", [["rank", "판매 순위"], ["new", "신작 연재"], ["news", "소식"]], ST.mangaSeg)}${body}`;
   };
 
-  const G_SEG = [["all", "전체"], ["game", "게임 공식"], ["fig", "피규어"], ["prize", "프라이즈"], ["kuji", "제일복권"], ["collab", "콜라보"], ["popup", "팝업·카페"]];
+  const G_SEG = [["all", "전체"], ["res", "예약 중"], ["kr", "국내 판매"], ["game", "게임"], ["fig", "피규어"], ["kuji", "제일복권"], ["collab", "콜라보"]];
   PAGES.goods = () => {
-    const all = FEED.items.filter((x) => x.goods);
+    // products only (shop listings with price / status); goods news stays in the news feed
+    const all = FEED.items.filter((x) => x.goods && x.shop);
     let arr = all;
     if (ST.goodsMk === "game") arr = arr.filter((x) => x.game && !ANIME_IPS.has(x.game));
+    else if (ST.goodsMk === "res") arr = arr.filter((x) => (x.status || "").includes("예약"));
+    else if (ST.goodsMk === "kr") arr = arr.filter((x) => x.cur === "KRW");
     else if (ST.goodsMk !== "all") arr = arr.filter((x) => gType(x)[0] === ST.goodsMk);
     const seg = G_SEG.map(([k, l]) => [k, k === "all" ? `${l} ${all.length}` : l]);
     // group by IP so a title's goods sit together; unknown IP last
@@ -384,7 +399,7 @@
     const body = ST.goodsMk === "all" || ST.goodsMk === "game"
       ? groups.slice(0, 40).map(([g, xs]) => `<div class="g-sec"><div class="sec-t"><b>${esc(g)}</b><small>${xs.length}건</small></div><div class="ggrid">${xs.slice(0, 6).map(gcard).join("")}</div></div>`).join("")
       : `<div class="ggrid">${arr.slice(0, 80).map(gcard).join("")}</div>`;
-    return `<div class="ph"><h2>GOODS<small>게임·애니 굿즈 · 피규어 · 콜라보</small></h2><span class="count">${arr.length}건</span></div>${chips("goodsMk", seg, ST.goodsMk)}
+    return `<div class="ph"><h2>GOODS<small>상품 · 가격 · 예약 마감 · 판매처</small></h2><span class="count">${arr.length}건</span></div>${chips("goodsMk", seg, ST.goodsMk)}
       ${arr.length ? body : empty("해당 굿즈가 없어요", "다른 분류를 골라보세요")}`;
   };
 

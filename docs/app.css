@@ -879,3 +879,7 @@ body.shell{position:fixed;inset:0;height:auto;overflow:hidden}
 .g-sec .sec-t{margin:0;display:flex;align-items:baseline;gap:6px}
 .g-sec .sec-t b{font:800 15px var(--f-body)}
 .g-sec .sec-t small{font:700 11px var(--f-body);color:var(--muted,#8a93a6)}
+.gcard .g-price{display:flex;align-items:baseline;gap:6px;font-variant-numeric:tabular-nums}
+.gcard .g-price b{font:800 15px/1.1 var(--f-body);color:var(--ink)}
+.gcard .g-price small{font-size:11px;color:var(--muted)}
+.gcard .g-date{font:700 11.5px/1.2 var(--f-body);color:#D9467A}

@@ -239,6 +239,27 @@ def fetch_taptap_calendar(days: int = 30) -> list[dict]:
 _TR_CACHE = None
 
 
+def _num(v) -> int:
+    try:
+        return int(float(str(v).replace(",", "").replace("￥", "").replace("¥", "").strip()))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _cn_price(text: str) -> int:
+    m = re.search(r"(?:售价|定价|价格|到手价|¥|￥)\s*[:：]?\s*(\d{2,5}(?:\.\d+)?)\s*元?|(\d{2,5})\s*元", text or "")
+    return _num(m[1] or m[2]) if m else 0
+
+
+def fx_rates(old: dict | None) -> dict:
+    """Won per 1 unit of JPY / USD / CNY for price conversion in the goods catalog."""
+    try:
+        r = HTTP.get("https://open.er-api.com/v6/latest/KRW", timeout=15).json()["rates"]
+        return {c: round(1 / r[c], 3) for c in ("JPY", "USD", "CNY") if r.get(c)} | {"KRW": 1}
+    except Exception:  # noqa: BLE001
+        return old or {"JPY": 9.2, "USD": 1400, "CNY": 195, "KRW": 1}
+
+
 def fetch_amiami(n: int = 50) -> list[dict]:
     """AmiAmi: newly opened pre-orders (figures, goods). Cloudflare may refuse datacenter IPs; then nothing is added."""
     out = []
@@ -268,7 +289,10 @@ def fetch_amiami(n: int = 50) -> list[dict]:
         rel = (it.get("releasedate") or "")[:10]
         out.append({"id": hid(url), "url": url, "title": name, "text": f"{it.get('maker_name') or ''} · 발매 {rel}".strip(" ·"),
                     "image": ("https://img.amiami.com" + thumb) if thumb.startswith("/") else thumb, "published": iso(NOW),
-                    "src": "아미아미", "domain": "amiami.com", "region": "GL", "kind": "news", "_ami": rel})
+                    "src": "아미아미", "domain": "amiami.com", "region": "GL", "kind": "news", "_ami": rel,
+                    "price": _num(it.get("c_price_taxed") or it.get("min_price")), "cur": "JPY",
+                    "status": "예약 중" if it.get("preorderitem") else "판매 중" if it.get("instock_flg") else "",
+                    "maker": it.get("maker_name") or ""})
     log("amiami ok", len(out))
     return out
 
@@ -302,12 +326,13 @@ def fetch_goodsmile() -> list[dict]:
         img_ = d["img"]
         out.append({"id": hid(url), "url": url, "title": name, "text": f"굿스마일컴퍼니 · {price}" + (f" · {extra}" if extra else ""),
                     "image": ("https://www.goodsmile.com" + img_) if img_.startswith("/") else img_, "published": iso(NOW),
-                    "src": "굿스마일", "domain": "goodsmile.com", "region": "JP", "kind": "news", "_ami": ""})
+                    "src": "굿스마일", "domain": "goodsmile.com", "region": "JP", "kind": "news", "_ami": "",
+                    "price": _num(price), "cur": "JPY", "status": "예약 중" if re.search(r"予約|受注", extra) else "", "maker": "굿스마일컴퍼니"})
     log("goodsmile ok", len(out))
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈", "아트플렉스"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -322,7 +347,12 @@ def _og(url: str) -> tuple[str, str]:
     t = s_.find("meta", property="og:title")
     i = s_.find("meta", property="og:image")
     title = (t.get("content") if t else (s_.title.get_text() if s_.title else "")) or ""
+    _OG_PRICE[url] = _num((re.search(r"(?:[￥¥]\s*([\d,]{3,9}))|(?:([\d,]{3,9})\s*円)", s_.get_text(" ")) or [None, None, None])[1]
+                          or (re.search(r"([\d,]{3,9})\s*円", s_.get_text(" ")) or [None, "0"])[1])
     return re.split(r"\s*[|｜]\s*", title.strip())[0], (i.get("content") if i else "") or ""
+
+
+_OG_PRICE: dict = {}
 
 
 def fetch_shops() -> list[dict]:
@@ -342,7 +372,7 @@ def fetch_shops() -> list[dict]:
         if not title or re.search(rules.GOODS_NONSUB, title, re.I):
             return
         out.append({"id": hid(url), "url": url, "title": title, "text": text or src, "image": img, "published": iso(NOW),
-                    "src": src, "domain": dom, "region": "JP", "kind": "news", "_ami": date})
+                    "src": src, "domain": dom, "region": "JP", "kind": "news", "_ami": date, "price": _OG_PRICE.get(url, 0), "cur": "JPY"})
 
     # Alter: product pages linked from the top page
     try:
@@ -366,6 +396,9 @@ def fetch_shops() -> list[dict]:
             im = a.find("img")
             name = "一番くじ " + txt.split("一番くじ", 1)[1].strip()
             m = re.search(r"(\d{4})年(\d{2})月(\d{2})日", txt)
+            pm = re.search(r"([\d,]{3,5})\s*円", txt)
+            if pm:
+                _OG_PRICE["https://1kuji.com" + h] = _num(pm[1])
             add("제일복권", "1kuji.com", "https://1kuji.com" + h, name, (im.get("src") if im else "") or "",
                 "반다이 스피리츠 제일복권", f"{m[1]}-{m[2]}-{m[3]}" if m else "")
     except Exception as ex:  # noqa: BLE001
@@ -437,7 +470,7 @@ def fetch_miyoushe(days: int = 30) -> list[dict]:
             img_ = q.get("cover") or ((q.get("images") or [""])[0])
             out.append({"id": hid(url), "url": url, "title": subj, "text": re.sub(r"\[图片\]", "", q.get("content") or "")[:300].strip(),
                         "image": img_, "published": iso(dt), "src": "호요버스 공식 굿즈", "domain": "miyoushe.com", "region": "CN",
-                        "kind": "news", "_ami": "", "_ip": ip})
+                        "kind": "news", "_ami": "", "_ip": ip, "cur": "CNY"})
             n += 1
         log("miyoushe", ip, n)
     return out
@@ -467,16 +500,21 @@ def fetch_yostar_jp(days: int = 21) -> list[dict]:
             series = re.sub(r"\s*[（(][^）)]*[）)]\s*$", "", r.get("name") or "").strip()
             series = re.split(r"\s+(?=\S+$)", series)[0] if re.search(r"(バッジ|マグネット|スタンド|キーホルダー|チャーム)\s+\S+$", series) else series
             key = (dt.strftime("%Y-%m-%d"), "")
-            b = batch.setdefault(key, {"names": [], "r": r, "dt": dt, "series": series})
+            b = batch.setdefault(key, {"names": [], "r": r, "dt": dt, "series": series, "rows": []})
             b["names"].append(series)
+            b["rows"].append(r)
         for (day, _), b in sorted(batch.items(), key=lambda kv: kv[1]["dt"], reverse=True)[:6]:
             r, names = b["r"], list(dict.fromkeys(b["names"]))
             title = f"{names[0]}" + (f" 외 {len(names) - 1}종" if len(names) > 1 else "")
             url = f"https://shop.yostar.co.jp/products/detail?product_id={r['id']}"
             price = ((r.get("sku_list") or [{}])[0] or {}).get("price", "")
+            prices = [_num(((x.get("sku_list") or [{}])[0] or {}).get("price")) for x in b["rows"]]
+            prices = [p_ for p_ in prices if p_]
             out.append({"id": hid(url), "url": url, "title": f"[{ip}] {title}", "text": f"요스타 공식샵 · 판매 시작 {day}" + (f" · {price}엔" if price else ""),
                         "image": r.get("head_image") or "", "published": iso(min(b["dt"], NOW)), "src": "요스타 공식샵(일본)",
-                        "domain": "shop.yostar.co.jp", "region": "JP", "kind": "news", "_ami": day, "_ip": ip})
+                        "domain": "shop.yostar.co.jp", "region": "JP", "kind": "news", "_ami": day, "_ip": ip,
+                        "price": min(prices) if prices else 0, "price_from": len(set(prices)) > 1, "cur": "JPY",
+                        "status": "판매 예정" if b["dt"] > NOW else "판매 중"})
         log("yostar jp", ip, len(batch))
     return out
 
@@ -503,7 +541,7 @@ def fetch_kurobbs(days: int = 30) -> list[dict]:
         img_ = next((c.get("url") or c.get("sourceUrl") for c in (p_.get("coverImages") or []) + (p_.get("imgContent") or []) if c.get("url") or c.get("sourceUrl")), "")
         out.append({"id": hid(url), "url": url, "title": re.sub(r"^\S+?[丨｜|]\s*", "", title), "text": re.sub(r"<[^>]+>", " ", p_.get("postContent") or "")[:300].strip(),
                     "image": img_, "published": iso(dt), "src": "쿠로 공식 굿즈", "domain": "kurobbs.com", "region": "CN",
-                    "kind": "news", "_ami": "", "_ip": game[0]})
+                    "kind": "news", "_ami": "", "_ip": game[0], "cur": "CNY"})
     log("kurobbs", len(out))
     return out
 
@@ -541,14 +579,80 @@ def fetch_skland(days: int = 30) -> list[dict]:
         img_ = next((i.get("url") for i in (it.get("imageList") or []) if i.get("url")), "")
         out.append({"id": hid(url), "url": url, "title": title, "text": (it.get("caption") and str(it["caption"])[:300]) or "",
                     "image": img_, "published": iso(dt), "src": "하이퍼그리프 공식 굿즈", "domain": "skland.com", "region": "CN",
-                    "kind": "news", "_ami": "", "_ip": ip})
+                    "kind": "news", "_ami": "", "_ip": ip, "cur": "CNY"})
     log("skland", len(out))
+    return out
+
+
+# ARTPLEX (Korean shop for official game / anime goods): new pre-orders with won prices and order deadlines
+ARTPLEX_IP = {"니케": "승리의 여신: 니케", "리버스 1999": "리버스: 1999", "명일방주 엔드필드": "명일방주: 엔드필드", "명일방주": "명일방주", "명조": "명조",
+              "무기미도": "무기미도", "뱅드림": "뱅드림", "붕괴 3rd": "붕괴3rd", "블루 아카이브": "블루 아카이브", "스타레일": "붕괴: 스타레일", "원신": "원신",
+              "젠레스 존 제로": "젠레스 존 제로", "프로세카": "프로젝트 세카이", "하츠네 미쿠": "하츠네 미쿠", "러브앤딥스페이스": "러브앤딥스페이스",
+              "최애의 아이": "최애의 아이", "봇치더락": "봇치 더 록!", "명탐정 코난": "명탐정 코난", "은혼": "은혼", "마도조사": "마도조사", "천관사복": "천관사복",
+              "시광대리인": "시광대리인", "에일리언 스테이지": "에일리언 스테이지", "빛과 밤의 사랑": "빛과 밤의 사랑", "미해결 사건부": "미해결 사건부"}
+
+
+def fetch_artplex(pages: int = 3) -> list[dict]:
+    from bs4 import BeautifulSoup
+    out, series = [], {}
+    for cate, pg in [(58, 1), (58, 2), (50, 1)][:pages]:
+        try:
+            r = HTTP.get("https://artplex.co.kr/product/list.html", params={"cate_no": cate, "page": pg}, headers=SHOP_UA, timeout=25)
+            soup = BeautifulSoup(r.text, "lxml")
+        except Exception as ex:  # noqa: BLE001
+            log("artplex fail", cate, type(ex).__name__)
+            continue
+        for li in soup.select('li[id^="anchorBoxId_"]'):
+            pno = li["id"].split("_")[-1]
+            a = li.select_one(".name a")
+            name = " ".join((a.get_text(" ", strip=True) if a else "").replace("상품명 :", "").split())
+            if not name:
+                continue
+            price = _num((li.select_one("[ec-data-price]") or {}).get("ec-data-price", 0))
+            spec = [" ".join(x.get_text(" ", strip=True).split()) for x in li.select(".spec li")]
+            note = next((re.sub(r"^상품요약정보\s*:\s*", "", t) for t in spec if "상품요약정보" in t), "")
+            im = li.select_one(".thumbnail img")
+            img_ = (im.get("src") or "") if im else ""
+            img_ = "https:" + img_ if img_.startswith("//") else img_
+            ip = next((v for k, v in sorted(ARTPLEX_IP.items(), key=lambda kv: -len(kv[0])) if name.replace("-", " ").startswith(k)), "")
+            # "...포스터 A루비 / B코마치" -> one card per product line
+            name = re.sub(r"\s*공식\s*정품\s*굿즈\s*", " ", name).strip()
+            # series key: name cut after the product type ("... A3 매트 포스터"), same price and note
+            mt = None
+            for mt in re.finditer(r"포스터|매트|보드|캔뱃지|캔배지|뱃지|배지|스티커|키링|키홀더|스탠드|아크릴|피규어|인형|누이|쿠션|카드|브로마이드|색지|"
+                                  r"파우치|머그|티셔츠|후드|타월|담요|스트랩|클리어 ?파일|족자|태피스트리|북|앨범|박스|세트|랜덤", name):
+                pass
+            cut = name[:mt.end()] if mt else " ".join(name.split()[:6])
+            base = (cut, price, note)
+            disp = cut if mt else name
+            md = re.search(r"(\d{1,2})월\s*(\d{1,2})일\s*마감", note)
+            dl = ""
+            if md:
+                y = NOW.year + (1 if int(md[1]) < NOW.month - 6 else 0)
+                dl = f"{y}-{int(md[1]):02d}-{int(md[2]):02d}"
+            if base in series:
+                series[base]["_more"] = series[base].get("_more", 1) + 1
+                continue
+            url = f"https://artplex.co.kr/product/detail.html?product_no={pno}"
+            out.append({"id": hid(url), "url": url, "title": name, "_disp": disp, "text": note or "아트플렉스", "image": img_, "published": iso(NOW),
+                        "src": "아트플렉스", "domain": "artplex.co.kr", "region": "KR", "kind": "news", "_ko": True, "_ami": dl, "_ip": ip,
+                        "price": price, "cur": "KRW", "dlabel": "마감", "status": "예약 중" if "마감" in note or cate == 58 else "판매 중", "note": note})
+            series[base] = out[-1]
+    for it in series.values():
+        d_ = it.pop("_disp")
+        if it.get("_more"):
+            it["title"] = f"{d_} ({it.pop('_more')}종)"
+    log("artplex", len(out))
     return out
 
 
 def fetch_shopify(days: int = 21) -> list[dict]:
     out = []
     for name, dom, ip in SHOPIFY:
+        try:
+            cur = (HTTP.get(f"https://{dom}/meta.json", headers=SHOP_UA, timeout=15).json() or {}).get("currency") or "JPY"
+        except Exception:  # noqa: BLE001
+            cur = "JPY"
         try:
             rows = HTTP.get(f"https://{dom}/products.json", params={"limit": 60}, headers=SHOP_UA, timeout=20).json().get("products") or []
         except Exception as ex:  # noqa: BLE001
@@ -583,8 +687,13 @@ def fetch_shopify(days: int = 21) -> list[dict]:
                 sk = m_.group(1)
             else:
                 sk = re.sub(r"^【[^】]*】\s*", "", title)[:18]
+            pr_ = min([_num(v.get("price")) for v in (pr.get("variants") or []) if _num(v.get("price"))] or [0])
             if sk in series:
                 series[sk]["_more"] = series[sk].get("_more", 0) + 1
+                if pr_ and (not series[sk]["price"] or pr_ < series[sk]["price"]):
+                    series[sk]["price"], series[sk]["price_from"] = pr_, True
+                elif pr_ and pr_ != series[sk]["price"]:
+                    series[sk]["price_from"] = True
                 continue
             if n >= 15:
                 continue
@@ -593,7 +702,7 @@ def fetch_shopify(days: int = 21) -> list[dict]:
             price = ((pr.get("variants") or [{}])[0] or {}).get("price", "")
             out.append({"id": hid(url), "url": url, "title": title, "text": f"{name}" + (f" · {price}" if price else ""),
                         "image": img_, "published": iso(dt), "src": name, "domain": dom, "region": "JP", "kind": "news",
-                        "_ami": "", "_ip": ip_})
+                        "_ami": "", "_ip": ip_, "price": pr_, "cur": cur, "status": "판매 중"})
             series[sk] = out[-1]
             n += 1
         for it in series.values():
@@ -840,8 +949,15 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
                        "cat": "gds" if og_ else ("off" if it.get("cat") == "off" else "upd")})
             it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
         if it.get("_ami") is not None:
+            it["shop"] = True  # a product listing (price / status / date), shown in the goods catalog
+            if it.get("cur") == "CNY" and not it.get("price"):
+                it["price"] = _cn_price(it["title"] + " " + (it.get("text") or ""))
+            if not it.get("status"):
+                t_ = it["title"]
+                it["status"] = ("예약 중" if re.search(r"预售|预约|予約|受注|예약", t_) else "판매 중" if re.search(r"开售|上架|上新|発売中|販売中|판매", t_)
+                                else "공개" if re.search(r"实物|展示|公开|公開|공개|预告|情报", t_) else "")
             it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": it.get("_ip") or rules.guess_game(it["title"]) or "",
-                       "event_date": it["_ami"] if re.match(r"\d{4}-\d{2}-\d{2}$", it["_ami"]) else None, "event_label": "발매"})
+                       "event_date": it["_ami"] if re.match(r"\d{4}-\d{2}-\d{2}$", it["_ami"]) else None, "event_label": it.get("dlabel") or "발매"})
         if it.get("_bh"):  # China licence approval
             it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
                        "importance": 2 if it["_bh"] == "판호" else 3})
@@ -1075,6 +1191,7 @@ def main():
     raw.extend(fetch_yostar_jp())
     raw.extend(fetch_kurobbs())
     raw.extend(fetch_skland())
+    raw.extend(fetch_artplex())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -1137,7 +1254,10 @@ def main():
     # 2) new items only
     by_id = {}
     stored_ids = {x["id"] for x in feed.get("items", [])}
+    shop_upd = {}  # stored shop listings: refresh price / status / title from the live shop every run
     for it in raw:
+        if it.get("src") in SHOP_SRC and it["id"] in stored_ids:
+            shop_upd[it["id"]] = {k: it[k] for k in ("price", "cur", "status", "price_from", "note") if it.get(k) not in (None, "")}
         # maker / official-shop products dropped by an older filter get another chance while they are still listed
         retry_shop = it.get("src") in SHOP_SRC and it["id"] not in stored_ids
         if (it["id"] in seen and not retry_shop) or it["id"] in by_id:
@@ -1403,6 +1523,9 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        if x.get("src") in SHOP_SRC and x.get("cat") == "gds":
+            x["shop"] = True
+            x.update(shop_upd.get(x["id"], {}))
         if x.get("src") == "그리프라인 공식샵" and "엔드필드" in x["title"]:
             x["game"] = "명일방주: 엔드필드"
         if x.get("cat") == "iss" and not re.search(rules.ISSUE_RE, x["title"], re.I):
@@ -1544,7 +1667,7 @@ def main():
     ranks = ranks or feed.get("ranks", {})
 
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
-           "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
+           "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
     save_json(DATA / "feed.json", out)
 
