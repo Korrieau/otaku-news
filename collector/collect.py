@@ -243,10 +243,17 @@ def fetch_amiami(n: int = 60) -> list[dict]:
     """AmiAmi: newly opened pre-orders (figures, goods). Cloudflare may refuse datacenter IPs; then nothing is added."""
     out = []
     try:
-        r = HTTP.get("https://api.amiami.com/api/v1.0/items", params={"pagemax": n, "pagecnt": 1, "lang": "eng", "s_st_list_newitem_available": 1,
-                     "s_sortkey": "regtimed"}, headers={"X-User-Key": "amiami_dev", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}, timeout=20)
-        if r.status_code != 200 or "json" not in r.headers.get("content-type", ""):
-            log("amiami blocked", r.status_code)
+        hd = {"X-User-Key": "amiami_dev", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36",
+              "Accept": "application/json", "Referer": "https://www.amiami.com/"}
+        r = None
+        for ps in ({"pagemax": n, "pagecnt": 1, "lang": "eng", "s_st_list_newitem_available": 1},
+                   {"pagemax": n, "pagecnt": 1, "lang": "eng", "s_st_list_preorder_available": 1},
+                   {"pagemax": n, "pagecnt": 1, "lang": "eng", "s_cate_tag": 1}):
+            r = HTTP.get("https://api.amiami.com/api/v1.0/items", params=ps, headers=hd, timeout=20)
+            if r.status_code == 200 and "json" in r.headers.get("content-type", ""):
+                break
+        if r is None or r.status_code != 200 or "json" not in r.headers.get("content-type", ""):
+            log("amiami blocked", r.status_code if r is not None else 0, (r.text[:160] if r is not None else "").replace("\n", " "))
             return out
         rows = r.json().get("items") or []
     except Exception as ex:  # noqa: BLE001
@@ -388,6 +395,61 @@ def fetch_shops() -> list[dict]:
     except Exception as ex:  # noqa: BLE001
         log("shop fail kotobukiya", type(ex).__name__, ex)
     log("shops ok", len(out))
+    return out
+
+
+# Official goods shops on Shopify (products.json is public): VTuber agencies and game publishers
+SHOPIFY = [("홀로라이브 공식샵", "shop.hololivepro.com", "홀로라이브"), ("니지산지 공식샵", "nijisanji-store.com", "니지산지"),
+           ("요스타 공식샵", "yostar.store", "")]
+
+
+def fetch_shopify(days: int = 21) -> list[dict]:
+    out = []
+    for name, dom, ip in SHOPIFY:
+        try:
+            rows = HTTP.get(f"https://{dom}/products.json", params={"limit": 60}, headers=SHOP_UA, timeout=20).json().get("products") or []
+        except Exception as ex:  # noqa: BLE001
+            log("shopify fail", dom, type(ex).__name__)
+            continue
+        n, series = 0, {}
+        for pr in sorted(rows, key=lambda p_: p_.get("published_at") or "", reverse=True):
+            pub = pr.get("published_at") or pr.get("created_at") or ""
+            try:
+                dt = datetime.fromisoformat(pub.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if NOW - dt > timedelta(days=days):
+                continue
+            title = " ".join((pr.get("title") or "").split())
+            if not title:
+                continue
+            # one card per product line (e.g. a plush series per member): "... 외 N종"
+            if re.search(r"black ?friday|cyber ?monday|\bsale\b|セール|세일|割引|discount", title, re.I):
+                continue
+            m_ = re.match(r'^\s*(\[[^\]]+\]|"[^"]+"|「[^」]+」|【[^】]+】)', title)
+            if "|" in title:
+                sk = title.split("|")[0].strip() + "|" + title.split("|")[-1].strip()
+            elif m_ and not re.match(r"^【(再販売|受注生産|2次販売|予約)", m_.group(1)):
+                sk = m_.group(1)
+            else:
+                sk = re.sub(r"^【[^】]*】\s*", "", title)[:18]
+            if sk in series:
+                series[sk]["_more"] = series[sk].get("_more", 0) + 1
+                continue
+            if n >= 15:
+                continue
+            url = f"https://{dom}/products/{pr.get('handle')}"
+            img_ = ((pr.get("images") or [{}])[0] or {}).get("src", "")
+            price = ((pr.get("variants") or [{}])[0] or {}).get("price", "")
+            out.append({"id": hid(url), "url": url, "title": title, "text": f"{name}" + (f" · {price}" if price else ""),
+                        "image": img_, "published": iso(dt), "src": name, "domain": dom, "region": "JP", "kind": "news",
+                        "_ami": "", "_ip": ip})
+            series[sk] = out[-1]
+            n += 1
+        for it in series.values():
+            if it.get("_more"):
+                it["title"] += f" 외 {it.pop('_more')}종"
+        log("shopify", dom, n)
     return out
 
 
@@ -606,8 +668,8 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     kept = []
     for it in new:
         if it.get("_ami") is not None:
-            g_ = rules.guess_game(it["title"])
-            if not g_ and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
+            g_ = rules.guess_game(it["title"]) or it.get("_ip")
+            if not g_ and not it.get("src", "").endswith("공식샵") and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
                 continue
         elif not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
             continue
@@ -618,7 +680,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
                        "cat": "gds" if og_ else ("off" if it.get("cat") == "off" else "upd")})
             it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
         if it.get("_ami") is not None:
-            it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": rules.guess_game(it["title"]) or "",
+            it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": rules.guess_game(it["title"]) or it.get("_ip") or "",
                        "event_date": it["_ami"] if re.match(r"\d{4}-\d{2}-\d{2}$", it["_ami"]) else None, "event_label": "발매"})
         if it.get("_bh"):  # China licence approval
             it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
@@ -848,6 +910,7 @@ def main():
     raw.extend(fetch_amiami())
     raw.extend(fetch_goodsmile())
     raw.extend(fetch_shops())
+    raw.extend(fetch_shopify())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -1104,7 +1167,7 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq", "_ami", "_bh"):
+        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq", "_ami", "_bh", "_ip"):
             it.pop(k, None)
         it["ai"] = client is not None
         it["sv"] = 4
@@ -1156,7 +1219,7 @@ def main():
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
-    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야"}
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵"}
     from games import CN_KO
     ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
     for k in list(items):

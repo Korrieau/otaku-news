@@ -55,7 +55,7 @@ TRUSTED = (
     "famitsu.com", "4gamer.net", "inside-games.jp", "automaton-media.com", "dengekionline.com", "news.denfaminicogamer.jp", "gamer.ne.jp",
     "animeanime.jp", "natalie.mu", "animatetimes.com", "gamespark.jp", "prtimes.jp", "collabo-cafe.com", "hobby.watch.impress.co.jp",
     "game.watch.impress.co.jp", "hobby.dengeki.com", "figsoku.net", "hobbyjapan.co.jp", "news.walkerplus.com", "mantan-web.jp", "anime.eiga.com",
-    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "alter-web.jp", "1kuji.com", "aniplexplus.com", "kotobukiya.co.jp", "kotobukiya.co.jp",
+    "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "shop.hololivepro.com", "nijisanji-store.com", "yostar.store", "alter-web.jp", "1kuji.com", "aniplexplus.com", "kotobukiya.co.jp", "kotobukiya.co.jp",
     "amiami.jp", "amiami.com", "goodsmile.com", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
     "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
@@ -533,9 +533,38 @@ LLM_SYS = ("너는 한국 서브컬처(게임·애니·버튜버·굿즈) 뉴스
            "출력은 입력과 같은 개수·순서의 JSON 문자열 배열 하나만. 다른 말, 코드블록 금지.")
 
 
+def _llm_models() -> None:
+    """Pick the account's current Gemini text models (names change over time): flash-lite / flash first, newest version first."""
+    import os
+    if LLM.get("listed"):
+        return
+    LLM["listed"] = True
+    try:
+        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 200}, timeout=20)
+        ms = [m for m in r.json().get("models", []) if "generateContent" in (m.get("supportedGenerationMethods") or [])]
+    except Exception as ex:  # noqa: BLE001
+        print("llm model list fail", type(ex).__name__)
+        return
+    names = [m["name"].split("/", 1)[-1] for m in ms]
+    names = [n for n in names if n.startswith("gemini") and not re.search(r"image|tts|audio|live|embed|vision|thinking|learnlm|exp|computer|robotics|native", n)]
+
+    def key(n):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        ver = float(v.group(1)) if v else 0
+        tier = 0 if "flash-lite" in n else 1 if "flash" in n else 3 if "pro" in n else 2
+        return (tier, -ver, "preview" in n, len(n))
+    names.sort(key=key)
+    if names:
+        LLM_MODELS[:] = names[:8]
+    print("llm models:", ", ".join(LLM_MODELS[:5]))
+
+
 def llm_ready() -> bool:
     import os
-    return bool(os.environ.get("GEMINI_API_KEY")) and not LLM["off"] and LLM["used"] < LLM["budget"]
+    if not os.environ.get("GEMINI_API_KEY") or LLM["off"] or LLM["used"] >= LLM["budget"]:
+        return False
+    _llm_models()
+    return True
 
 
 def _llm_tr(lines: list[str]) -> list[str] | None:
