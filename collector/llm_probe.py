@@ -1,18 +1,13 @@
-"""Print raw answers of GitHub Models endpoint variants (diagnostics)."""
-import os
+"""Diagnostics: free machine-translation endpoints reachable from Actions."""
 import requests
-T = os.environ["GITHUB_TOKEN"]
-H = {"Authorization": f"Bearer {T}", "Content-Type": "application/json", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
-body = {"model": "openai/gpt-4.1-mini", "messages": [{"role": "user", "content": "say hi"}]}
-for name, method, url, js in [
-    ("catalog", "GET", "https://models.github.ai/catalog/models", None),
-    ("inference", "POST", "https://models.github.ai/inference/chat/completions", body),
-    ("org-inference", "POST", f"https://models.github.ai/orgs/{os.environ.get('OWNER','')}/inference/chat/completions", body),
-    ("azure", "POST", "https://models.inference.ai.azure.com/chat/completions", dict(body, model="gpt-4o-mini")),
-    ("api.github", "GET", "https://api.github.com/models", None),
-]:
-    try:
-        r = requests.request(method, url, headers=H, json=js, timeout=30, allow_redirects=False)
-        print(name, r.status_code, r.headers.get("content-type"), r.headers.get("location"), repr(r.text[:300]))
-    except Exception as ex:
-        print(name, "ERR", ex)
+S = ["『学園アイドルマスター』新シナリオ配信開始、1周年記念キャンペーンも", "《明日方舟：终末地》全新版本「熔火」前瞻特别节目12月5日开启"]
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36"}
+try:
+    tok = requests.get("https://edge.microsoft.com/translate/auth", headers=UA, timeout=15).text
+    print("ms auth", len(tok))
+    for fr in ("ja", "zh-Hans"):
+        r = requests.post(f"https://api-edge.cognitive.microsofttranslator.com/translate?api-version=3.0&to=ko&from={fr}",
+                          headers=dict(UA, Authorization="Bearer " + tok), json=[{"Text": S[0] if fr == "ja" else S[1]}], timeout=20)
+        print("ms", fr, r.status_code, r.text[:300])
+except Exception as ex:
+    print("ms ERR", ex)
