@@ -922,3 +922,9 @@ html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 12px)!important}
 .u-row>.u-tt{grid-column:1/-1;padding-right:18px}
 .u-row .u-tt .u-off{margin-right:6px;vertical-align:1px}
 .u-row small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nc2{grid-template-columns:118px minmax(0,1fr)}
+.nc2-th{width:118px;height:88px}
+.u-row{grid-template-columns:110px minmax(0,1fr)}
+.u-row .u-l{display:grid;gap:5px;align-content:start}
+.u-row .u-th{width:110px;height:78px}
+.u-row .u-gn{font:800 11px/1.25 var(--f-body);color:#fff;background:var(--accent);padding:4px 6px;border-radius:6px;text-align:center;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
