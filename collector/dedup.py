@@ -83,6 +83,11 @@ def cluster(items: list[dict]) -> list[dict]:
             gname = _norm(a.get("game") or "").replace(" ", "")
             rare = {w for w in words[i] & words[j] if df.get(w, 0) <= 5 and w not in gname}
             same_story = bool(rare) and ts[j] - ts[i] <= 2 * 86400 and sim >= 0.22 and (same_game or not (a.get("game") or b.get("game")))
+            if both_off:  # templated notices ("12/3 update" vs "11/26 update", "13.2b hotfix" vs "13.2d") are different posts
+                nums = lambda x: re.findall(r"\d+[a-z]?", (x.get("title_orig") or x.get("title") or "").lower())
+                if sim >= 0.8 and nums(a) == nums(b):
+                    par[root(j)] = root(i)
+                continue
             if same_event or same_story or sim >= (0.45 if same_game else 0.72):
                 par[root(j)] = root(i)
     groups: dict = {}

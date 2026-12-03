@@ -164,7 +164,7 @@
     return `<button class="vf rise" data-v="${i}"><div class="vthumb has-img" style="background:${GR.upd}">${img(v.thumb, 0, v.thumb_fb || "")}<span class="play"><svg><use href="#i-play"/></svg></span></div>
       <b>${esc(v.title)}</b><small>${esc(v.ch)} · ${ago(v.published)}</small></button>`;
   }
-  const list = (arr, fn = card, n = 60) => arr.length ? `<div class="list">${arr.slice(0, n).map(fn).join("")}</div>` : empty("아직 소식이 없어요", "다음 수집 때 채워집니다");
+  const list = (arr, fn = card, n = 60) => arr.length ? `<div class="list">${arr.slice(0, n * PAGE_N).map(fn).join("")}</div>` : empty("아직 소식이 없어요", "다음 수집 때 채워집니다");
 
   // ---------- page renderers ----------
   const PAGES = {};
@@ -278,7 +278,7 @@
     if (!all.length) return head + empty("업데이트 소식이 아직 없어요", "다음 수집 때 채워집니다");
     if (ST.updView === "latest") {
       const arr = ST.updGame ? byG[ST.updGame] || [] : all;
-      return head + chips("updGame", [["", "전체"], ...games.map(([g, a]) => [g, `${g} ${a.length}`])], ST.updGame) + `<div class="u-list">${arr.slice(0, 80).map(updRow).join("")}</div>`;
+      return head + chips("updGame", [["", "전체"], ...games.map(([g, a]) => [g, `${g} ${a.length}`])], ST.updGame) + `<div class="u-list">${arr.slice(0, 80 * PAGE_N).map(updRow).join("")}</div>`;
     }
     return head + games.map(([g, a]) => {
       const cover = GAME_IMG[g] || (a.find((x) => x.image) || {}).image;
@@ -366,7 +366,7 @@
     } else if (ST.newSeg === "news") {
       const rest = items.filter((x) => !(x.event_date && x.event_date >= today));
       let h = "", last = "";
-      for (const x of rest.slice(0, 60)) { const d = kstDate(new Date(x.published)); if (d !== last) { h += (last ? "</div>" : "") + dayHead(d, today) + '<div class="ev2-list">'; last = d; } h += tlRow(x); }
+      for (const x of rest.slice(0, 60 * PAGE_N)) { const d = kstDate(new Date(x.published)); if (d !== last) { h += (last ? "</div>" : "") + dayHead(d, today) + '<div class="ev2-list">'; last = d; } h += tlRow(x); }
       if (h) h += "</div>";
       body = h ? `<div class="ev2-wrap">${h}</div>` : empty("신작 소식이 없어요", "");
     } else if (ST.newSeg === "list") {
@@ -462,8 +462,8 @@
     for (const xs of by.values()) xs.sort((a, b) => (OFF_SHOP.test(b.src) - OFF_SHOP.test(a.src)) || b.published.localeCompare(a.published));
     const groups = [...by.entries()].sort((a, b) => (a[0] === "기타") - (b[0] === "기타") || rk(a[0]) - rk(b[0]) || b[1].length - a[1].length);
     const body = ST.goodsMk === "all" || ST.goodsMk === "game"
-      ? groups.slice(0, 40).map(([g, xs]) => `<div class="g-sec"><div class="sec-t"><b>${esc(g)}</b><small>${xs.length}건</small></div><div class="ggrid">${xs.slice(0, 6).map(gcard).join("")}</div></div>`).join("")
-      : `<div class="ggrid">${arr.slice(0, 80).map(gcard).join("")}</div>`;
+      ? groups.slice(0, 40 * PAGE_N).map(([g, xs]) => `<div class="g-sec"><div class="sec-t"><b>${esc(g)}</b><small>${xs.length}건</small></div><div class="ggrid">${xs.slice(0, 6).map(gcard).join("")}</div></div>`).join("")
+      : `<div class="ggrid">${arr.slice(0, 80 * PAGE_N).map(gcard).join("")}</div>`;
     return `<div class="ph"><h2>GOODS<small>상품 · 가격 · 예약 마감 · 판매처</small></h2><span class="count">${arr.length}건</span></div>${chips("goodsMk", seg, ST.goodsMk)}
       ${arr.length ? body : empty("해당 굿즈가 없어요", "다른 분류를 골라보세요")}`;
   };
@@ -532,7 +532,50 @@
   PAGES.shop = () => seg("shop", [["goods", "굿즈"], ["collab", "콜라보"]], ST.shop) + PAGES[ST.shop]();
   PAGES.animanga = () => seg("animanga", [["anime", "애니"], ["manga", "만화"]], ST.animanga) + PAGES[ST.animanga]();
   PAGES.media = () => seg("media", [["video", "영상"], ["vtuber", "버튜버"]], ST.media) + PAGES[ST.media]();
-  function renderPage(k) { const el = $("#pg-" + k); if (el) el.innerHTML = PAGES[k](); if (k === "home") startBanner(); }
+  // ---------- older items: monthly archive on the server, loaded on demand ----------
+  let PAGE_N = 1, OKF = () => true;
+  const ARC = { idx: null, v: "", next: 0, busy: false };
+  async function arcIdx() {
+    if (!ARC.idx) {
+      try { const r = await fetch("data/archive/index.json?ts=" + Date.now(), { cache: "no-store" }); const j = r.ok ? await r.json() : {}; ARC.idx = j.months || []; ARC.v = j.updated_at || ""; }
+      catch (e) { ARC.idx = []; }
+    }
+    return ARC.idx;
+  }
+  async function loadArchive(n = 1) {
+    if (ARC.busy) return 0; ARC.busy = true; let added = 0;
+    try {
+      const idx = await arcIdx(), have = new Set(FEED.items.map((x) => x.id));
+      for (let k = 0; k < n && ARC.next < idx.length; k++, ARC.next++) {
+        try {
+          const r = await fetch(`data/archive/${idx[ARC.next].m}.json?v=${encodeURIComponent(ARC.v)}`);
+          if (!r.ok) continue;
+          for (const x of (await r.json()).items || []) {
+            if (have.has(x.id) || !OKF(x)) continue;
+            x.arc = 1; x.title = ko(x.title) || x.title; if (x.game) x.game = ko(x.game) || x.game; if (x.summary) x.summary = ko(x.summary);
+            FEED.items.push(x); have.add(x.id); added++;
+          }
+        } catch (e) { /* month unavailable */ }
+      }
+      if (added) {
+        FEED.items.sort((a, b) => (a.published > b.published ? -1 : 1));
+        IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; }); gameIndex();
+      }
+    } finally { ARC.busy = false; }
+    return added;
+  }
+  const MORE_PAGES = new Set(["game", "update", "new", "shop", "event"]);
+  const moreBtn = () => {
+    const left = ARC.idx ? ARC.idx.slice(ARC.next) : null, m = left && left[0] ? left[0].m : "";
+    return `<button class="arc-more" data-more>${m ? `지난 소식 더 보기 · ${+m.slice(5)}월` : left && !left.length && PAGE_N >= 6 ? "" : "더 보기"}</button>`;
+  };
+  async function moreClick(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = "불러오는 중…"; }
+    PAGE_N++;
+    await loadArchive(1);
+    renderAll();
+  }
+  function renderPage(k) { const el = $("#pg-" + k); if (el) el.innerHTML = PAGES[k]() + (MORE_PAGES.has(k) ? moreBtn() : ""); if (k === "home") startBanner(); }
   function renderAll() { CHANNELS.forEach(([k]) => renderPage(k)); renderIssue(); renderCal(); updateMeta(); }
   function setActive(i) {
     curIdx = i;
@@ -579,6 +622,7 @@
     if (t.closest("#followBtn")) { toggleFollow(CUR_GAME); return; }
     if (t.closest("#readAll")) { FEED.items.forEach((x) => isNew(x) && markRead(x.id)); renderAll(); toast("모두 읽음 처리했어요"); return; }
     if (t.closest("#bellBtn2")) { $("#bellBtn").click(); return; }
+    if (t.closest("[data-more]")) { moreClick(t.closest("[data-more]")); return; }
     if (t.closest("#searchBtn") || t.closest('[data-act="search"]')) { openSearch(); return; }
     if (t.closest('[data-act="hot"]')) { closeMenu(); $("#bellBtn").click(); return; }
     if (t.closest("#popShare") || t.closest("#rdShare")) { sharePop(); return; }
@@ -676,7 +720,7 @@
   }
 
   // ---------- search ----------
-  function openSearch() { closeMenu(); closeSheets(); $("#sp-search").classList.add("on"); const f = $("#qField"); f.value = ""; runSearch(""); setTimeout(() => f.focus(), 250); }
+  function openSearch() { closeMenu(); closeSheets(); $("#sp-search").classList.add("on"); const f = $("#qField"); f.value = ""; runSearch(""); setTimeout(() => f.focus(), 250); loadArchive(99).then((n) => { if (n && $("#sp-search").classList.contains("on")) runSearch(f.value); }); }
   function runSearch(q) {
     q = q.trim().toLowerCase(); const out = $("#qOut");
     if (!q) {
@@ -770,6 +814,7 @@
     const EXCL = /소녀전선(?!\s*2|\s*[:：]|\s*블루|\s*뉴럴|\s*결전|\s*시리즈)|少女前线(?!\s*2|\s*[:：])|Girls\'? ?Frontline(?! ?2|:)|소전1|카운터 ?사이드|COUNTER ?: ?SIDE|カウンターサイド|스노우 ?브레이크|Snowbreak|尘白|スノウブレイク|킹스 ?레이드|스타 ?리프|하이큐!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ|가디언 ?테일즈|ガーディアンテイルズ|坎公骑冠剑|Guardian Tales|스타 ?레조넌스|Star Resonance|星痕共鸣|인피니티 ?니키|Infinity Nikki|无限暖暖|インフィニティニキ|뉴럴 ?클라우드|Neural Cloud|云图计划|에버소울|EVERSOUL|어비스디아|ABYSSDIA|테일즈 ?오브|옥토패스|OCTOPATH|몬스터 ?헌터 ?나우|Monster Hunter Now|신월동행|新月同行|아우터 ?플레인|OUTERPLANE/i;
     const EXCL_G = /원펀맨|ワンパンマン|One ?Punch|죠죠|ジョジョ|JoJo/i;
     const ok = (o) => !EXCL.test(JSON.stringify([o.title, o.title_ko, o.game, o.src, o.name, o.title_orig])) && (o.cat === "ani" || o.goods || !EXCL_G.test(JSON.stringify([o.title, o.game, o.src, o.title_ko])));
+    OKF = ok; ARC.next = 0; ARC.idx = null; PAGE_N = 1;
     FEED.items = FEED.items.filter(ok); FEED.charts = (FEED.charts || []).filter(ok);
     Object.keys(FEED.ranks || {}).forEach((k) => { if (Array.isArray(FEED.ranks[k])) FEED.ranks[k] = FEED.ranks[k].filter(ok); });
     if (FEED.upcoming) FEED.upcoming = FEED.upcoming.filter(ok);

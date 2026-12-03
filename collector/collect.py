@@ -1332,6 +1332,42 @@ def fetch_upcoming(state: dict) -> list[dict]:
     return out
 
 
+ARC_DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried",
+            "art_v", "dlabel", "kind", "text", "points", "_body", "also"}
+
+
+def write_archive(leaving: list[dict], live_ids: set) -> set:
+    """Items that leave the live feed (too old / over the cap) are kept for good in docs/data/archive/YYYY-MM.json.
+    The app loads those months on demand. Returns ids whose reader pages stay (archived in the last 60 days)."""
+    ARC = DATA / "archive"
+    ARC.mkdir(parents=True, exist_ok=True)
+    by_m: dict = {}
+    for x in leaving:
+        if x["id"] in live_ids or not x.get("published"):
+            continue
+        t = (x.get("game") or "") + " " + x.get("title", "") + " " + (x.get("title_orig") or "") + " " + (x.get("src") or "")
+        if re.search(EXCL_RX, t, re.I) or (x.get("cat") != "ani" and not x.get("goods") and re.search(EXCL_GAME_RX, t)):
+            continue
+        by_m.setdefault(x["published"][:7], []).append({k: v for k, v in x.items() if k not in ARC_DROP and v not in (None, "", False, [], {})})
+    for m, rows in by_m.items():
+        f = ARC / f"{m}.json"
+        old = load_json(f, {"items": []}).get("items", [])
+        cur = {x["id"]: x for x in old}
+        cur.update({x["id"]: x for x in rows})
+        arr = sorted(cur.values(), key=lambda x: x["published"], reverse=True)
+        f.write_text(json.dumps({"month": m, "items": arr}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    months = []
+    for f in sorted(ARC.glob("20??-??.json"), reverse=True):
+        arr = load_json(f, {"items": []}).get("items", [])
+        months.append({"m": f.stem, "n": len(arr)})
+    save_json(ARC / "index.json", {"updated_at": iso(NOW), "months": months})
+    keep, lim = set(), iso(NOW - timedelta(days=60))
+    for f in sorted(ARC.glob("20??-??.json"), reverse=True)[:3]:
+        keep |= {x["id"] for x in load_json(f, {"items": []}).get("items", []) if x.get("art") and x["published"] >= lim}
+    log("archive", sum(len(v) for v in by_m.values()), "new;", ", ".join(f"{m['m']} {m['n']}" for m in months[:4]))
+    return keep
+
+
 def main():
     state = load_json(STATE_FILE, {})
     # games found earlier (headline discovery + new Chinese games from TapTap / bilibili) join the dictionary
@@ -1596,6 +1632,7 @@ def main():
     # once AI is on, drop items that were stored without AI (raw titles)
     g_cutoff = iso(NOW - timedelta(days=30))  # goods stay a month: pre-orders run for weeks
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= (g_cutoff if x.get("cat") == "gds" else cutoff)}
+    aged = [x for x in feed.get("items", []) if x["id"] not in items]  # leaving the live feed -> monthly archive
     for x in items.values():  # one-time cleanup of summaries stored before the summarizer
         if x.get("sv") != 4:
             if x.get("points") and x.get("art"):
@@ -1887,8 +1924,9 @@ def main():
                         key=lambda x: x["published"], reverse=True)
     log("dedup", before, "->", len(items_list))
     keep_ids = {x["id"] for x in items_list}
+    arc_ids = write_archive(aged + [x for x in _all if x["id"] not in keep_ids], keep_ids)
     for p in (DATA / "a").glob("*.json"):
-        if p.stem not in keep_ids:
+        if p.stem not in keep_ids and p.stem not in arc_ids:
             p.unlink()
 
     # TapTap chart (subculture games in the reserve ranking) with cached Korean names from news items

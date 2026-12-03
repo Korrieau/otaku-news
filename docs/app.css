@@ -963,3 +963,6 @@ html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 12px)!important}
 #calList .ev2-list{gap:0}
 #calList .ev2.cal{border-radius:0;box-shadow:none;margin:0;border:0;border-bottom:1px solid var(--line);background:transparent}
 #calList .ev2.cal:last-child{border-bottom:0}
+
+.arc-more{display:block;width:calc(100% - 32px);margin:14px 16px 28px;padding:12px;border-radius:12px;border:1px solid var(--line,rgba(127,127,127,.25));background:var(--card,transparent);color:inherit;font:inherit;font-size:14px;font-weight:600}
+.arc-more:empty{display:none}.arc-more:disabled{opacity:.6}
