@@ -628,7 +628,16 @@ def main():
             news_g = []
             log("taptap new games fail", type(ex).__name__)
         alias_ko = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
+        from games import CN_KO, CN_SKIP
+        news_g = [g for g in news_g if g["title"] not in CN_SKIP and "测试版" not in g["title"]]
         names_ko = state.setdefault("cn_new_ko", {})
+        fix = state.setdefault("cn_ko_fix", {})
+        for zh_, ko_ in list(names_ko.items()):
+            if zh_ in CN_SKIP:
+                fix[ko_] = ""
+            elif zh_ in CN_KO and CN_KO[zh_] != ko_:
+                fix[ko_] = CN_KO[zh_]
+        names_ko.update(CN_KO)
         todo_tr = [g["title"] for g in news_g if g["title"].replace(" ", "") not in alias_ko and g["title"] not in names_ko]
         if todo_tr:
             for zh_, ko_ in zip(todo_tr, rules.translate(todo_tr, "zh-CN", {})):
@@ -960,6 +969,14 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        # renamed / dropped auto-tracked Chinese games
+        if x.get("official") and x.get("game") in state.get("cn_ko_fix", {}):
+            nk = state["cn_ko_fix"][x["game"]]
+            if not nk:
+                items.pop(k)
+                continue
+            x["src"] = x["src"].replace(x["game"], nk)
+            x["game"] = nk
         # official notices: keep only the server the region policy picks
         if x.get("official"):
             import official as _of
