@@ -1554,6 +1554,10 @@ def main():
         cn_list = new_rows + cn_list
         tto = official.taptap_official(cn_list, xua, state.setdefault("tt_groups", {}), per_game=5, max_games=140)
         log("official taptap", len(tto), "games", len(cn_list), "| api", official.TT_STATS)
+        try:
+            state["tt_cover"] = official.tt_banners(cn_list, state.setdefault("tt_groups", {}), xua)
+        except Exception as ex:  # noqa: BLE001
+            log("tt banners fail", type(ex).__name__)
         offs += tto
         raw.extend(offs)
         log("official", len(offs))
@@ -2166,10 +2170,31 @@ def main():
         is_ban = lambda i: (cnt[fname(i)] >= 2 and not re.search(r"\d{4}x\d{3,4}", fname(i))) or bool(BANNER_RX.search(fname(i)))
         if is_ban(x["image"]):
             x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not is_ban(i) and not GENERIC_IMG.search(i)), "")
+    # anime news without a picture (natalie / Crunchyroll pages refuse bots): the show's poster when the title names it
+    ani_keys = []
+    for r_ in ani_rows or []:
+        im = r_.get("cover") or r_.get("image")
+        for t_ in (r_.get("title"), r_.get("title_ko"), r_.get("title_en")):
+            t_ = re.sub(r"\s+", "", t_ or "")
+            if im and len(t_) >= 4:
+                ani_keys.append((t_.lower(), im))
+    n_ap = 0
+    for x in items_list:
+        if x.get("image") or x.get("shop"):
+            continue
+        hay = re.sub(r"\s+", "", (x.get("title") or "") + (x.get("title_orig") or "")).lower()
+        hit = next((im for k_, im in ani_keys if k_ in hay), None)
+        if hit:
+            x["image"] = hit
+            n_ap += 1
+    log("anime posters", n_ap)
     covers = {}
     try:
         import official as _ofc
-        covers = {g: {"image": u, "url": "https://game.naver.com/"} for g, u in _ofc.lounge_covers(state.setdefault("covers", {})).items()}
+        cov = dict(state.get("tt_cover") or {})
+        cov.update(_ofc.steam_covers())
+        cov.update(_ofc.lounge_covers(state.setdefault("covers", {})))  # Naver Lounge art wins (Korean service)
+        covers = {g: {"image": u, "url": ""} for g, u in cov.items() if u}
     except Exception as ex:  # noqa: BLE001
         log("covers fail", type(ex).__name__, ex)
     try:
@@ -2184,7 +2209,9 @@ def main():
     save_json(DATA / "feed.json", out)
     # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load
     DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
-    lite = dict(out, items=[{k: v for k, v in x.items() if k not in DROP and v not in (None, "", False, [], {})} for x in items_list])
+    # key points of items with a reader page live in data/a/<id>.json (the reader loads them there)
+    lite = dict(out, items=[{k: v for k, v in x.items() if k not in DROP and v not in (None, "", False, [], {}) and not (k == "points" and x.get("art"))}
+                            for x in items_list])
     (DATA / "app.json").write_text(json.dumps(lite, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("discovered games", discover_games(items_list, state))
 

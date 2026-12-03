@@ -174,6 +174,33 @@ def lounge_covers(cache: dict) -> dict:
     return {g: v[0] for g, v in cache.items()}
 
 
+def steam_covers() -> dict:
+    """Store header art of the Steam games we follow (static CDN path, no request needed)."""
+    return {g: f"https://cdn.akamai.steamstatic.com/steam/apps/{app}/header.jpg" for g, app in STEAM_EV}
+
+
+def tt_banners(rows: list, cache: dict, xua: str, limit: int = 15) -> dict:
+    """TapTap group banner per Chinese game (key art). Looked up a few per run, refreshed monthly."""
+    import time as _t
+    now, out, n = int(_t.time()), {}, 0
+    for row in rows:
+        ko, names = row[0], row[1]
+        c = next((cache[nm] for nm in names if (cache.get(nm) or {}).get("group")), None)
+        if not c:
+            continue
+        if c.get("app") and (not c.get("banner") or now - c.get("bt", 0) > 30 * 86400) and n < limit:
+            n += 1
+            try:
+                g = _tt_get("group/v1/detail", xua, app_id=c["app"]).get("group") or {}
+                b = (g.get("banner") or {}).get("original_url") or (g.get("banner") or {}).get("url") or ""
+                c.update({"banner": b, "bt": now})
+            except Exception:  # noqa: BLE001
+                pass
+        if c.get("banner"):
+            out[ko] = c["banner"]
+    return out
+
+
 def lounge(per_board: int = 5) -> list[dict]:
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(8) as ex:

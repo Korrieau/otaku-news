@@ -807,7 +807,9 @@
     $("#updLabel").textContent = up ? `${String(up.getHours()).padStart(2, "0")}:${String(up.getMinutes()).padStart(2, "0")} 업데이트` : "";
     const hot = FEED.items.filter((x) => x.importance >= 3 && new Date(x.published) > Date.now() - 24 * 3600e3).length;
     $("#bellBtn .bang").textContent = hot; $("#bellBtn .bang").hidden = !hot;
-    $("#dataInfo").textContent = FEED.updated_at ? `마지막 수집: ${new Date(FEED.updated_at).toLocaleString("ko-KR")} · 소식 ${FEED.items.length}건` : "아직 수집 전";
+    const stale = ((FEED.health || {}).stale || []);
+    $("#dataInfo").textContent = (FEED.updated_at ? `마지막 수집: ${new Date(FEED.updated_at).toLocaleString("ko-KR")} · 소식 ${FEED.items.length}건` : "아직 수집 전")
+      + (FEED.updated_at ? (stale.length ? ` · 3일 넘게 소식이 없는 출처 ${stale.length}곳: ${stale.slice(0, 8).join(", ")}${stale.length > 8 ? " 외" : ""}` : " · 모든 출처 정상") : "");
   }
   $("#bellBtn").onclick = () => {
     const arr = FEED.items.filter((x) => x.importance >= 3 && new Date(x.published) > Date.now() - 48 * 3600e3);
