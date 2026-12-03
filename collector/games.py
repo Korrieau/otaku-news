@@ -194,7 +194,7 @@ DEV_GAMES = [
     ["다이브로스 코어", "ダイブロス・コア"], ["테크로노스", "テクロノス"], ["아스터코드", "アスターコード", "ASTERCORD"], ["비 갠 뒤 맑은 소녀", "雨のちハレ女", "Rainy Day, Sunny Girl", "비 온 뒤 맑은 소녀"],
     ["마법소녀 인습촌", "魔法少女ノ因習村"], ["홀로라이브 드림즈", "ホロライブドリームス"],
     # China
-    ["허환", "虚环", "Virtual Ring"], ["그녀의 메아리", "他予回声", "IDOL a TOUCH away"], ["추적 카레도", "追逐卡蕾多"], ["시간의 종", "时之铃"],
+    ["허환", "虚环", "Virtual Ring"], ["그녀의 메아리", "他予回声", "IDOL a TOUCH away"], ["시간의 종", "时之铃"],
     ["사랑의 침묵 법칙", "爱的缄默法则"], ["코드명 캐넌", "代号：坎农"], ["이인지하", "异人之下"], ["진혼가 왕의 귀환", "镇魂街王者归来"],
     ["오육칠: 암영교봉", "伍六七：暗影交锋"], ["궤비지주: 우자", "诡秘之主：愚者"], ["영혼조석: 식월", "灵魂潮汐：蚀月", "Soul Tide: Eclipse"], ["군성만카", "群星漫卡"],
     ["만물계약", "万物契约"], ["바르사푸라", "Varsapura"], ["오버필드", "开放空间", "Overfield"], ["무한대", "无限大", "Ananta"],
@@ -203,7 +203,7 @@ DEV_GAMES = [
     ["바르사푸라", "雨雾之城"], ["프롬 스타더스트", "来自星尘", "Exodus from Stardust"], ["망월", "望月", "Moon Gaze", "Wang Yue", "Wangyue"],
     ["물화미신", "物华弥新"], ["신월동행", "新月同行"], ["교착전선", "交错战线"], ["피오라스 소울", "Fyoras Soul"],
     ["리와인딩 케이던스", "Rewinding Cadence"], ["쿠로 프로젝트 썬", "Project SUN"], ["쿠로 프로젝트 나미", "Project NAMI"],
-    ["체이싱 칼레이도라이더", "Chasing Kaleidorider", "칼레이도라이더", "칼레이도 라이더", "Kaleidorider", "Kaleido Rider"],
+    ["체이싱 칼레이도라이더", "追逐卡蕾多", "Chasing Kaleidorider", "칼레이도라이더", "칼레이도 라이더", "Kaleidorider", "Kaleido Rider"],
     ["테르비스", "Terbis"], ["스칼렛 타이드: 제로에라", "Scarlet Tide: ZeroERA"],
     ["프로젝트 2/3", "Project 2/3"], ["브링어", "Bringer"], ["슬립리스 와일즈", "Sleepless Wilds"], ["나 혼자만 레벨업: 카르마", "Solo Leveling: KARMA"],
     ["샹그릴라 프론티어: 일곱 거신", "Shangri-La Frontier: The Seven Colossi"], ["위스퍼본", "Whisperborne"], ["애저 헤이븐", "Azure Haven", "창람의 피난처", "苍蓝避风港"],
@@ -218,6 +218,7 @@ GAMES += DEV_GAMES
 
 # Korean names for new Chinese games auto-found on TapTap (machine translation of titles reads badly).
 CN_KO = {
+    "追逐卡蕾多": "체이싱 칼레이도라이더",
     "不完全燃烧": "번 노아 블레이즈",
     "绿梦：时空之声": "녹몽: 시공의 소리", "夜幕之下": "야막지하", "篮球少女：飞跃巅峰": "농구소녀: 비약의 정점", "绯月絮语": "비월서어",
     "乱涂彩世界": "난도채세계", "卡厄思梦境": "카오스 몽경", "吉星派对": "길성 파티", "米塔": "미타", "望月": "망월", "深渊之歌": "심연의 노래",

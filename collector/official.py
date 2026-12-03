@@ -118,7 +118,7 @@ LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "�
 # Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
 KR_SAME = {"에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
            "스워드 오브 콘발라리아", "카오스 제로 나이트메어", "실버 앤 블러드", "백야극광"}
-LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송")
+LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송|공식 ?정보|최신 ?정보|핫픽스|개발일지|소식지|게임 이벤트|진행 ?(중 ?|중인 )?이벤트|^\W*이벤트\s*$|행사 ?정보|미디어 소식|FES")
 LBOARD_NO = re.compile(r"라운지|결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
 LAPI = "https://comm-api.game.naver.com/nng_main/v1"
 KST_TZ = timezone(timedelta(hours=9))
@@ -164,7 +164,7 @@ def _lounge_one(game: str, lid: str, per_board: int) -> list[dict]:
     for _ in (0,):
         try:
             bv = requests.get(f"{LAPI}/lounge/{lid}/board", timeout=12).json()["content"]["boardViews"]
-            boards = [v["board"] for v in bv if v.get("board") and LBOARD_OK.search(v["board"]["boardName"]) and not LBOARD_NO.search(v["board"]["boardName"])][:4]
+            boards = [v["board"] for v in bv if v.get("board") and LBOARD_OK.search(v["board"]["boardName"]) and not LBOARD_NO.search(v["board"]["boardName"])][:7]
         except Exception as ex:  # noqa: BLE001
             print("lounge fail", lid, type(ex).__name__)
             return out
@@ -404,6 +404,7 @@ TT = "https://www.taptap.cn/webapiv2"
 TT_KEEP = re.compile(r"版本|前瞻|特别节目|上线|更新|新角色|角色|联动|周年|公测|测试|开服|活动|卡池|跃迁|祈愿|新章|剧情|PV|预告|直播|皮肤|时装|发布|定档|预约|预下载|开启|登场|实装|赛季")
 # physical goods posts on a game's official TapTap channel (not in-game cosmetics)
 TT_GOODS = re.compile(r"周边|手办|粘土人|盲盒|徽章|立牌|毛绒|抱枕|谷子|一番赏|实物展示|吧唧|色纸|亚克力|挂件|商品|快闪店|主题店|设定集|黑胶|原声碟")
+TT_STRONG = re.compile(r"测试招募|测试资格|实机|定档|公测|首曝|上线|前瞻|版本|PV|预下载")  # real news wrapped in a giveaway post
 TT_SKIP = re.compile(r"反馈|集中贴|创作者激励|生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
 
 
@@ -467,7 +468,7 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
             m = it.get("moment") or {}
             tp = m.get("topic") or {}
             title = (tp.get("title") or "").strip()
-            if not title or TT_SKIP.search(title):
+            if not title or (TT_SKIP.search(title) and not TT_STRONG.search(title)):
                 continue
             goods = bool(TT_GOODS.search(title)) and not re.search(r"装饰物品|家具|换装|皮肤|时装", title)
             if not goods and (not TT_KEEP.search(title) or n >= per_game):
