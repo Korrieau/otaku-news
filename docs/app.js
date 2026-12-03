@@ -767,7 +767,7 @@
   function ingest(j) {
     FEED = Object.assign({ items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} }, j);
     // games the user stopped tracking (also dropped by the collector; this covers cached data and rank lists)
-    const EXCL = /카운터 ?사이드|COUNTER ?: ?SIDE|カウンターサイド|스노우 ?브레이크|Snowbreak|尘白|スノウブレイク|킹스 ?레이드|스타 ?리프|하이큐!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ|가디언 ?테일즈|ガーディアンテイルズ|坎公骑冠剑|Guardian Tales|스타 ?레조넌스|Star Resonance|星痕共鸣|인피니티 ?니키|Infinity Nikki|无限暖暖|インフィニティニキ|뉴럴 ?클라우드|Neural Cloud|云图计划|에버소울|EVERSOUL|어비스디아|ABYSSDIA|테일즈 ?오브|옥토패스|OCTOPATH|몬스터 ?헌터 ?나우|Monster Hunter Now|신월동행|新月同行|아우터 ?플레인|OUTERPLANE/i;
+    const EXCL = /소녀전선(?!\s*2|\s*[:：]|\s*블루|\s*뉴럴|\s*결전|\s*시리즈)|少女前线(?!\s*2|\s*[:：])|Girls\'? ?Frontline(?! ?2|:)|소전1|카운터 ?사이드|COUNTER ?: ?SIDE|カウンターサイド|스노우 ?브레이크|Snowbreak|尘白|スノウブレイク|킹스 ?레이드|스타 ?리프|하이큐!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ|가디언 ?테일즈|ガーディアンテイルズ|坎公骑冠剑|Guardian Tales|스타 ?레조넌스|Star Resonance|星痕共鸣|인피니티 ?니키|Infinity Nikki|无限暖暖|インフィニティニキ|뉴럴 ?클라우드|Neural Cloud|云图计划|에버소울|EVERSOUL|어비스디아|ABYSSDIA|테일즈 ?오브|옥토패스|OCTOPATH|몬스터 ?헌터 ?나우|Monster Hunter Now|신월동행|新月同行|아우터 ?플레인|OUTERPLANE/i;
     const EXCL_G = /원펀맨|ワンパンマン|One ?Punch|죠죠|ジョジョ|JoJo/i;
     const ok = (o) => !EXCL.test(JSON.stringify([o.title, o.title_ko, o.game, o.src, o.name, o.title_orig])) && (o.cat === "ani" || o.goods || !EXCL_G.test(JSON.stringify([o.title, o.game, o.src, o.title_ko])));
     FEED.items = FEED.items.filter(ok); FEED.charts = (FEED.charts || []).filter(ok);

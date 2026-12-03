@@ -218,6 +218,7 @@ UPDATE_GAMES = [
     ("몬길 STAR DIVE", None), ("세븐나이츠 리버스", None), ("로스트 소드", None),
     ("카제나", None), ("페르소나5 X", None), ("소녀전선 블루코버넌트", None), ("스트리노바", None),
 ]
+GNEWS += [(q, "ja", "upd") for q in ("学マス 開催", "学マス 実装", "学園アイドルマスター 新", "グラブル 開催", "グラブル イベント", "グランブルーファンタジー 開催", "プリコネR 開催", "プリンセスコネクト 開催", "プリコネ 新キャラ")]
 GNEWS += [(f"{ko} 업데이트", "ko", "upd") for ko, ja in UPDATE_GAMES] + [(f"{ja} アップデート", "ja", "upd") for ko, ja in UPDATE_GAMES if ja]
 
 # Official game goods / collab goods (major subculture titles). Kept when the title names the game and a goods word.

@@ -97,7 +97,7 @@ LOUNGES = [  # official Naver Lounges whose notice boards are readable without l
     ("승리의 여신: 니케", "NIKKE"), ("트릭컬 리바이브", "Trickcal"), ("명조", "WutheringWaves"), ("브라운더스트2", "BrownDust2"),
     ("스텔라 소라", "StellaSora"), ("아난타", "Ananta"),
     ("스트리노바", "Strinova"),
-    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"), ("붕괴: 스타레일", "Honkai_Impact_Star_Rail"), ("젠레스 존 제로", "ZZZ"),
+    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"), ("프로젝트 세카이", "pjsekai"), ("붕괴: 스타레일", "Honkai_Impact_Star_Rail"), ("젠레스 존 제로", "ZZZ"),
     ("섀도우버스", "Shadowverse_Worlds_Beyond"),
     ("헤븐 번즈 레드", "HeavenBurnsRed"), ("앙상블 스타즈", "Ensemble_Stars"), 
     ("러브 앤 딥스페이스", "lovedeepspace"), ("엑스아스트리스", "Ex_Astris"),
@@ -113,8 +113,8 @@ STOVE = [("에픽세븐", "epicseven", [995, 997, 1000]),  # Smilegate STOVE boa
 # Main server ahead of KR: China (TapTap official posts) / Japan (JP official sites).
 LEAD_CN = {"명일방주", "페르소나5: 더 팬텀 X", "에테르 게이저", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "애쉬 에코즈",
            "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "음양사", "미기", "붕괴3rd", "레조넌스 솔스티스"}
-JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이"}  # games with a JP-site fetcher below
-LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이", "그랑블루 판타지", "프린세스 커넥트",
+JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메"}  # games with a JP-site fetcher below
+LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "그랑블루 판타지", "프린세스 커넥트",
            "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
 # Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
 KR_SAME = {"듀엣 나이트 어비스", "모리멘스", "아난타", "스트리노바", "에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
@@ -378,9 +378,42 @@ def pjsekai_jp(n: int = 8) -> list[dict]:
     return out
 
 
+NM_FORUM = [("몬길: STAR DIVE", "monster2", "stardive_ko", [2, 3, 4, 6])]  # Netmarble forum: notice / update / dev note / events
+
+
+def netmarble_forum(per_menu: int = 5) -> list[dict]:
+    out = []
+    for game, code, fid, menus in NM_FORUM:
+        for mseq in menus:
+            try:
+                lst = requests.get(f"https://forum.netmarble.com/api/game/{code}/official/forum/{fid}/article/list",
+                                   params={"menuSeq": mseq, "rows": per_menu, "start": 0}, headers=UA, timeout=12).json().get("articleList") or []
+            except Exception as ex:  # noqa: BLE001
+                print("netmarble fail", game, mseq, type(ex).__name__)
+                continue
+            for a in lst:
+                title = clean_title(a.get("title") or "")
+                if not title or DROP.search(title) or re.search(r"당첨|결과|확인된 현상|설문|제재|쿠폰", title):
+                    continue
+                raw = a.get("content") or ""
+                if "<" in raw:
+                    paras, imgs = _body(raw)
+                else:
+                    paras = [re.sub(r"\s+", " ", ln).strip() for ln in raw.split("\n")]
+                    paras, imgs = [p_ for p_ in paras if len(p_) >= 6][:30], []
+                img = a.get("thumbnailUrl") or (imgs[0] if imgs else "")
+                pub = datetime.fromtimestamp(int(a.get("regDate") or 0) / 1000, timezone.utc)
+                url = f"https://forum.netmarble.com/{fid}/view/{mseq}/{a.get('id')}"
+                out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
+                            "title": title if game.split(":")[0] in title else f"[{game}] {title}", "text": " ".join(paras[:4]), "image": img,
+                            "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": f"{game} 공식", "domain": "netmarble.com",
+                            "region": "KR", "kind": "news", "_ko": True, "_off": game, "_body": {"paras": paras, "imgs": imgs[:6]}})
+    return out
+
+
 def jp_official() -> list[dict]:
     out = []
-    for fn in (bluearchive_jp, fgo_jp, bangdream_jp, umamusume_jp, pjsekai_jp):
+    for fn in (bluearchive_jp, fgo_jp, bangdream_jp, umamusume_jp):
         try:
             out += fn()
         except Exception as ex:  # noqa: BLE001
@@ -390,7 +423,7 @@ def jp_official() -> list[dict]:
 
 def all_official() -> list[dict]:
     out = []
-    for fn in (hoyo, lounge, stove, steam_events, jp_official):
+    for fn in (hoyo, lounge, stove, steam_events, netmarble_forum, jp_official):
         try:
             r = fn()
             print("official", fn.__name__, len(r))
