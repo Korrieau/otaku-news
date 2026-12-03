@@ -1209,8 +1209,44 @@ def notify(state: dict, fresh: list[dict], total_new: int):
 MIXED_SRC = {"루리웹", "인벤", "게임메카", "4Gamer", "電ファミ", "インサイド", "AUTOMATON", "游戏陀螺", "AppBank", "Game*Spark", "触乐", "机核", "游研社", "Gematsu", "Siliconera", "ファミ通"}
 
 
+DISC_NEW = re.compile(r"신작|新作|新游|발표|発表|首曝|최초 ?공개|사전 ?등록|事前登録|사전 ?예약|CBT|베타|βテスト|테스트 ?참가|announce|reveal", re.I)
+DISC_NOT = re.compile(r"애니메이션|アニメ|성우|영화|만화|코믹|드라마|DLC|주년|周年|에디션|굿즈|グッズ|피규어|フィギュア|콜라보|コラボ|카페|팝업|"
+                      r"업데이트|アップデート|시즌|버전|ver\.|랭킹|순위|TOP", re.I)
+QUOTE_T = re.compile(r"『([^』]{2,30})』|《([^》]{2,30})》")
+DISC_SKIP_SRC = {"ナタリー", "コミックナタリー", "Anime Corner", "Crunchyroll", "アニメ!アニメ!", "PR TIMES"}
+QUOTE = re.compile(r"『([^』]{2,30})』|「([^」]{2,30})」|《([^》]{2,30})》|'([^']{2,30})'|‘([^’]{2,30})’|\"([^\"]{2,30})\"")
+
+
+def discover_games(items: list, state: dict) -> int:
+    """New games named in announcement headlines (quoted title) become tracked games: tagging, game list, relevance."""
+    disc = state.setdefault("disc_games", {})
+    n = 0
+    for x in items:
+        t, o = x.get("title") or "", x.get("title_orig") or ""
+        if x.get("cat") != "new" or not DISC_NEW.search(t) or DISC_NOT.search(t) or x.get("goods") or x.get("src") in DISC_SKIP_SRC:
+            continue
+        # title brackets only: 『』《》 (JP/CN convention); Korean press quotes '' only next to "신작" / "게임"
+        q = QUOTE_T if not (x.get("region") == "KR" and re.search(r"신작|게임|RPG", t)) else QUOTE
+        ko = [next(g for g in m if g) for m in q.findall(t)]
+        orig = [next(g for g in m if g) for m in QUOTE_T.findall(o)] if o and o != t else []
+        for i, k in enumerate(ko):
+            k = re.sub(r"\s+", " ", k).strip(" :：-")
+            if not (2 <= len(k) <= 30) or rules.guess_game(k) or re.search(r"[.!?。！？]|\d+[일월년]", k) or k in disc:
+                continue
+            al = [orig[i]] if i < len(orig) and orig[i] != k else []
+            disc[k] = al
+            n += 1
+    if len(disc) > 400:
+        state["disc_games"] = dict(list(disc.items())[-400:])
+    return n
+
+
 def main():
     state = load_json(STATE_FILE, {})
+    # games found earlier (headline discovery + new Chinese games from TapTap / bilibili) join the dictionary
+    n_reg = rules.register_games([[k] + v for k, v in state.get("disc_games", {}).items()]
+                                 + [[ko, zh] for zh, ko in state.get("cn_new_ko", {}).items() if ko])
+    log("registered discovered games", n_reg)
     seen: dict = state.setdefault("seen", {})
     feed = load_json(DATA / "feed.json", {"items": [], "videos": [], "charts": [], "briefing": []})
     first_run = not seen
@@ -1815,6 +1851,7 @@ def main():
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
     save_json(DATA / "feed.json", out)
+    log("discovered games", discover_games(items_list, state))
 
     # prune state
     old = iso(NOW - timedelta(days=21))

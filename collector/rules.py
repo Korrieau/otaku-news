@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from games import ANIME_IPS, COMPANIES, GAMES, WIKI_EN
+from games import ANIME_IPS, COMPANIES, DEV_GAMES, GAMES, WIKI_EN
 from sources import WATCH_GAMES, YOUTUBE
 
 TAG_KO = {"二次元": "2차원", "美少女": "미소녀", "乙女": "여성향", "偶像": "아이돌", "国漫": "중국 애니", "漫改": "만화 원작", "卡牌": "카드", "养成": "육성",
@@ -140,6 +140,29 @@ def _compile(words):
 
 
 _RX, _CJK = _compile(_kw)
+
+
+NEWISH = {g[0] for g in DEV_GAMES}
+
+
+def register_games(entries) -> int:
+    """Add auto-discovered games ([korean name, alias...]) to the dictionary used for tagging, glossary and relevance."""
+    known = {a.lower() for g in GAMES for a in g}
+    n = 0
+    for e in entries:
+        e = [a for a in e if a and 2 <= len(a) <= 40]
+        if not e or e[0].lower() in known:
+            continue
+        GAMES.append(e)
+        NEWISH.add(e[0])
+        known.update(a.lower() for a in e)
+        for a in e[1:]:
+            if not _is_ascii(a) and not HANGUL.search(a):
+                GLOSSARY.setdefault(a, e[0])
+        n += 1
+    if n:
+        add_runtime_keywords([a for e in entries for a in e])
+    return n
 
 
 def add_runtime_keywords(words):
@@ -411,8 +434,11 @@ def guess_game(text: str) -> str:
                 i = m.start() if m else -1
             else:
                 i = low.find(a.lower())
-            if 0 <= i < pos:
-                best, pos = g[0], i
+            if i >= 0:
+                # an upcoming / newly found game beats a famous title cited in the same headline ("by the Wuthering Waves team")
+                i_ = i - 10 ** 6 if g[0] in NEWISH else i
+                if i_ < pos:
+                    best, pos = g[0], i_
     return best
 
 
