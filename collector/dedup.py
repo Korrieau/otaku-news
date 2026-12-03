@@ -60,13 +60,13 @@ def cluster(items: list[dict]) -> list[dict]:
             k = par[k]
         return k
     for i, a in enumerate(arr):
-        if a.get("src") in skip or not grams[i]:
+        if a.get("src") in skip or a.get("shop") or not grams[i]:
             continue
         for j in range(i + 1, len(arr)):
             b = arr[j]
             if ts[j] - ts[i] > 3 * 86400:
                 break
-            if b.get("src") in skip or not grams[j] or bool(a.get("goods")) != bool(b.get("goods")):
+            if b.get("src") in skip or b.get("shop") or not grams[j] or bool(a.get("goods")) != bool(b.get("goods")):
                 continue
             same_game = a.get("game") and a.get("game") == b.get("game")
             both_off = a.get("official") and b.get("official")

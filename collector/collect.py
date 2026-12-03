@@ -1326,7 +1326,7 @@ def main():
     # same press release in several outlets -> keep one (prefer direct feeds over Google News)
     uniq, keys = {}, {x2: 1 for x2 in state.get("title_keys", [])}
     for it in sorted(by_id.values(), key=lambda x: (bool(x.get("gn")), x["published"])):
-        k = re.sub(r"[\W_]+", "", it["title"].lower())[:36]
+        k = ("shop:" + it["id"]) if it.get("src") in SHOP_SRC else re.sub(r"[\W_]+", "", it["title"].lower())[:36]
         if (k in keys and not (it.get("src") in SHOP_SRC and it["id"] not in stored_ids)) or k in uniq:
             seen[it["id"]] = iso(NOW)
             continue
