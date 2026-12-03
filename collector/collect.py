@@ -973,8 +973,11 @@ def main():
 
     # 2) new items only
     by_id = {}
+    stored_ids = {x["id"] for x in feed.get("items", [])}
     for it in raw:
-        if it["id"] in seen or it["id"] in by_id:
+        # maker / official-shop products dropped by an older filter get another chance while they are still listed
+        retry_shop = it.get("src") in SHOP_SRC and it["id"] not in stored_ids
+        if (it["id"] in seen and not retry_shop) or it["id"] in by_id:
             continue
         if parse_iso(it["published"]) < NOW - (timedelta(days=10) if it.get("_off") else window):
             continue
