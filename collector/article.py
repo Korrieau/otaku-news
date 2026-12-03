@@ -190,7 +190,7 @@ def build(html_text: str, url: str, lang: str, title_ko: str, cache: dict) -> di
     if not paras and not imgs:
         return None
     if lang != "ko":
-        ko = rules.translate(paras, lang, cache)
+        ko = rules.translate(paras, lang, cache, use_llm=False)
         if paras and sum(1 for a, b in zip(paras, ko) if a == b) > len(paras) / 2:
             return None  # translation failed: retry next run
     else:

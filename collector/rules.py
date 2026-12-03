@@ -583,7 +583,7 @@ def _llm_batches(chunk: list[str], max_chars: int = 2200) -> list[list[str]]:
     return out
 
 
-def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False) -> list[str]:
+def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False, use_llm: bool = True) -> list[str]:
     """Translate to Korean, keeping order. Uses and fills `cache` (src text -> ko).
     Texts that could not be translated come back unchanged and are not cached (retried next run)."""
     if sl == "ko":
@@ -625,8 +625,8 @@ def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False) ->
                 cache[t] = _restore(o)
             continue
         rest = []
-        for b in _llm_batches(chunk):
-            o2 = _llm_tr([t.replace("\n", " ") for t in b])
+        for b in (_llm_batches(chunk) if use_llm else [chunk]):
+            o2 = None if not use_llm else _llm_tr([t.replace("\n", " ") for t in b])
             if o2 is None:
                 rest += b
                 continue

@@ -887,7 +887,7 @@ def main():
     if rules.llm_ready():
         trc = state.setdefault("tr", {})
         lq = sorted([x for x in items.values() if x.get("tv") != 5 and x.get("lang", "ko") != "ko" and x.get("title_orig")],
-                    key=lambda x: x["published"], reverse=True)[:120]
+                    key=lambda x: x["published"], reverse=True)[:400]
         by_l: dict = {}
         for x in lq:
             by_l.setdefault(x["lang"], []).append(x)
@@ -917,7 +917,7 @@ def main():
         if b and (b["paras"] or b["imgs"]):
             paras = [p for p in b["paras"] if len(p) >= 6][:30]
             if it.get("lang", "ko") != "ko" and paras:
-                paras = rules.translate(paras, it["lang"], state.setdefault("tr", {}))
+                paras = rules.translate(paras, it["lang"], state.setdefault("tr", {}), use_llm=False)
             pts = _art.key_points(paras, it["title"])
             save_json(ART0 / f"{it['id']}.json", {"paras": paras, "imgs": b["imgs"], "points": pts, "orig_lang": "ko"})
             it["art"] = 1
