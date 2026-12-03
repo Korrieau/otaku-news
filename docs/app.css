@@ -869,3 +869,5 @@ body.shell{position:fixed;inset:0;height:auto;overflow:hidden}
 .nc2 p{margin:0;font:500 13px/1.55 var(--f-body);color:var(--ink-soft);word-break:keep-all;overflow-wrap:anywhere}
 .nc2.read h3{color:var(--ink-soft);font-weight:700}
 .nc2.fresh::before{content:"";position:absolute;left:6px;top:20px;width:6px;height:6px;border-radius:50%;background:var(--pink)}
+.nc2-g.c-off,.nc-cat.c-off{background:#E2453C}.k-off{background:#E2453C}.c-off{background:#E2453C}
+.sec-t{margin:18px 16px 8px;font:800 15px var(--f-body);color:var(--ink)}

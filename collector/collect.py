@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -26,6 +27,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
+from games import GAMES  # noqa: E402
 import anime  # noqa: E402
 import rankings  # noqa: E402
 
@@ -455,8 +457,8 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
             continue
         it.update(rules.classify(it))
         if it.get("_off"):  # official notice: always an update of that game
-            it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "upd",
-                       "importance": 3 if re.search(r"버전.*(업데이트|특별 방송)|특별 방송", it["title"]) else 2})
+            it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "off" if it.get("cat") == "off" else "upd"})
+            it["importance"] = rules.importance(it["title"], it["cat"], True)
         if it.get("_cal"):
             cal = it["_cal"]
             it.update({"cat": "new", "importance": 2, "event_date": cal["date"], "event_label": cal["label"], "cbt": cal["cbt"], "game": cal["game"],
@@ -608,6 +610,15 @@ def main():
     try:
         import official
         offs = official.all_official()
+        covered = {g for g, *_ in official.HOYO_GAMES} | {g for g, _ in official.LOUNGES} | {g for g, *_ in official.NEXON}
+        cn_list = []
+        for g in GAMES:
+            zhs = [a for a in g[1:] if re.search(r"[\u4e00-\u9fff]", a) and not re.search(r"[\u3040-\u30ff]", a) and len(a) >= 2]
+            if zhs and g[0] not in covered and g[0] not in rules.ANIME_NAMES:
+                cn_list.append((g[0], sorted(zhs, key=lambda a: -len(a))))
+        tto = official.taptap_official(cn_list, urllib.parse.unquote(TAPTAP_XUA), state.setdefault("tt_groups", {}), per_game=3, max_games=70)
+        log("official taptap", len(tto), "games", len(cn_list))
+        offs += tto
         raw.extend(offs)
         log("official", len(offs))
     except Exception as ex:  # noqa: BLE001
@@ -793,6 +804,13 @@ def main():
             x["cat"] = "iss"
         elif x.get("cat") == "iss":
             x["cat"] = "upd"
+        if x.get("cat") not in ("iss",) and x.get("src") not in ("TapTap", "bilibili") and (re.search(rules.EVENT_RE, tt, re.I) or (re.search(rules.EVENT_GENERIC, tt) and not x.get("collab") and not x.get("goods"))) \
+                and not re.search(r"コラボカフェ|콜라보 ?카페", tt):
+            x["cat"] = "off"
+        elif x.get("cat") == "off" and not re.search(rules.EVENT_RE + "|" + rules.EVENT_GENERIC, tt, re.I):
+            x["cat"] = "evt" if x.get("collab") else "upd"
+        if x.get("src") not in ("TapTap", "bilibili"):
+            x["importance"] = rules.importance(tt, x.get("cat", ""), bool(x.get("official")), 1 + len(x.get("also") or []))
     # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
     redo = [x for x in items.values() if (x.get("tv") != 4 or rules.RESID.search(x["title"] + " " + (x.get("summary") or "")) or len(re.findall(r"\b[A-Za-z]{3,}\b", x["title"])) >= 4) and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
     if redo:
@@ -839,7 +857,9 @@ def main():
     for it in kept:
         b = it.pop("_body", None)
         if b and (b["paras"] or b["imgs"]):
-            paras = [p for p in b["paras"] if len(p) >= 8][:30]
+            paras = [p for p in b["paras"] if len(p) >= 6][:30]
+            if it.get("lang", "ko") != "ko" and paras:
+                paras = rules.translate(paras, it["lang"], state.setdefault("tr", {}))
             pts = _art.key_points(paras, it["title"])
             save_json(ART0 / f"{it['id']}.json", {"paras": paras, "imgs": b["imgs"], "points": pts, "orig_lang": "ko"})
             it["art"] = 1

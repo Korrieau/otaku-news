@@ -12,6 +12,7 @@ import requests
 from bs4 import BeautifulSoup
 
 API = "https://sg-public-api-static.hoyoverse.com/content_v2_user/app/{app}/getContentList?iPageSize={n}&iPage=1&sLangKey=ko-kr&iChanId={chan}{extra}"
+HOYO_GAMES = [("원신",), ("붕괴: 스타레일",), ("젠레스 존 제로",)]
 HOYO = [
     {"game": "원신", "app": "a1b1f9d3315447cc", "chan": 395, "extra": "&iAppId=32", "url": "https://genshin.hoyoverse.com/ko/news/detail/{id}"},
     {"game": "붕괴: 스타레일", "app": "113fe6d3b4514cdd", "chan": 248, "extra": "", "url": "https://hsr.hoyoverse.com/ko-kr/news/{id}"},
@@ -204,4 +205,69 @@ def all_official() -> list[dict]:
             out += r
         except Exception as ex:  # noqa: BLE001
             print("official fail", fn.__name__, type(ex).__name__, ex)
+    return out
+
+
+# ---------------------------------------------------------------- TapTap official posts (CN servers of every tracked game)
+TT = "https://www.taptap.cn/webapiv2"
+TT_KEEP = re.compile(r"版本|前瞻|特别节目|上线|更新|新角色|角色|联动|周年|公测|测试|开服|活动|卡池|跃迁|祈愿|新章|剧情|PV|预告|直播|皮肤|时装|发布|定档|预约|预下载|开启|登场|实装|赛季")
+TT_SKIP = re.compile(r"生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
+
+
+def _tt_get(path: str, xua: str, **params):
+    params["X-UA"] = xua
+    r = requests.get(f"{TT}/{path}", params=params, timeout=12, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                                                                        "Referer": "https://www.taptap.cn/"})
+    return r.json().get("data") or {}
+
+
+def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_games: int = 45) -> list[dict]:
+    """games: [(korean name, [chinese names])]. cache: name -> {"group": id, "app": id, "t": ts} (also caches misses)."""
+    import time as _t
+    out, now = [], int(_t.time())
+    for ko, names in games[:max_games]:
+        zh, c = names[0], None
+        for nm in names:  # first alias that resolves to a TapTap group
+            c = cache.get(nm)
+            zh = nm
+            if c and c.get("group"):
+                break
+            if not c or now - c.get("t", 0) > 14 * 86400:
+                break
+        if not c or (not c.get("group") and now - c.get("t", 0) > 14 * 86400):
+            c = {"t": now}
+            try:
+                lst = _tt_get("search/v2/app", xua, kw=zh, limit=3).get("list") or []
+                app = next((x["app"] for x in lst if x.get("app") and (x["app"].get("title") or "").replace(" ", "").startswith(zh.replace(" ", ""))), None)
+                if app:
+                    g = _tt_get("group/v1/detail", xua, app_id=app["id"]).get("group") or {}
+                    c.update({"app": app["id"], "group": g.get("id")})
+            except Exception:  # noqa: BLE001
+                pass
+            cache[zh] = c
+        if not c.get("group"):
+            continue
+        try:
+            lst = _tt_get("feed/v7/by-group", xua, group_id=c["group"], type="official", limit=per_game + 4).get("list") or []
+        except Exception:  # noqa: BLE001
+            continue
+        n = 0
+        for it in lst:
+            m = it.get("moment") or {}
+            tp = m.get("topic") or {}
+            title = (tp.get("title") or "").strip()
+            if not title or TT_SKIP.search(title) or not TT_KEEP.search(title):
+                continue
+            body = (tp.get("summary") or "").strip()
+            imgs = [(i.get("original_url") or i.get("url")) for i in (tp.get("images") or tp.get("footer_images") or []) if isinstance(i, dict)][:6]
+            pub = datetime.fromtimestamp(int(m.get("publish_time") or m.get("created_time") or 0), tz=timezone.utc)
+            url = f"https://www.taptap.cn/moment/{m.get('id_str')}"
+            paras = [re.sub(r"\s+", " ", p).strip() for p in body.split("\n") if len(p.strip()) >= 6][:20]
+            out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url, "title": title, "text": " ".join(paras[:4]),
+                        "image": imgs[0] if imgs else "", "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                        "src": f"{ko} 공식(중국)", "domain": "taptap.cn", "region": "CN", "kind": "news",
+                        "_off": ko, "_body": {"paras": paras, "imgs": imgs}})
+            n += 1
+            if n >= per_game:
+                break
     return out

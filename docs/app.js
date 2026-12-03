@@ -17,17 +17,17 @@
   // ---------- constants ----------
   const CAT = {
     new: ["신작", "c-new", "#28C3FF"], upd: ["게임 소식", "c-upd", "#3B4FE4"], up2: ["업데이트", "c-upd", "#3B4FE4"], iss: ["이슈", "c-iss", "#EC4F9B"],
-    ani: ["애니·버튜버", "c-ani", "#8C6CFF"], evt: ["행사·콜라보", "c-evt", "#FFA31A"], gds: ["굿즈", "c-gds", "#1FB5A0"],
+    ani: ["애니·버튜버", "c-ani", "#8C6CFF"], evt: ["콜라보", "c-evt", "#FFA31A"], off: ["행사", "c-off", "#E2453C"], gds: ["굿즈", "c-gds", "#1FB5A0"],
   };
   const GR = {
     new: "linear-gradient(135deg,#28C3FF,#7BE2F2)", upd: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", up2: "linear-gradient(135deg,#3B4FE4,#7B8CFF)", iss: "linear-gradient(135deg,#EC4F9B,#FFA3CF)",
-    ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
+    ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", off: "linear-gradient(135deg,#E2453C,#FF9A7A)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
   };
   const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
   const catOf = (x) => (x.official || (x.upd === true && (x.cat === "upd" || !CAT[x.cat])) ? "up2" : CAT[x.cat] ? x.cat : "upd");
   const CHANNELS = [
     ["home", "홈"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["anime", "애니"], ["manga", "만화"],
-    ["goods", "굿즈"], ["collab", "콜라보"], ["video", "영상"], ["vtuber", "버튜버"],
+    ["event", "행사"], ["goods", "굿즈"], ["collab", "콜라보"], ["video", "영상"], ["vtuber", "버튜버"],
   ];
   const ANIME_SRC = new Set(["アニメ!アニメ!", "Crunchyroll", "Anime Corner"]);
   const RX = {
@@ -255,7 +255,7 @@
     closeMenu(); $$(".sheetpage.on").forEach((s) => s.classList.remove("on"));
     $("#sp-game").classList.add("on"); $("#sp-game .sp-body").scrollTop = 0;
   }
-  function kindOf(x) { const l = (x.event_label || "") + " " + x.title; return /출시|정식|launch/i.test(l) ? ["출시", "k-launch"] : /테스트|CBT|베타/i.test(l) || x.cbt ? ["테스트", "k-test"] : /사전|예약/.test(l) ? ["사전등록", "k-pre"] : /업데이트/.test(l) ? ["업데이트", "k-upd"] : ["일정", "k-etc"]; }
+  function kindOf(x) { if (x.cat === "off") return ["행사", "k-off"]; const l = (x.event_label || "") + " " + x.title; return /출시|정식|launch/i.test(l) ? ["출시", "k-launch"] : /테스트|CBT|베타/i.test(l) || x.cbt ? ["테스트", "k-test"] : /사전|예약/.test(l) ? ["사전등록", "k-pre"] : /업데이트/.test(l) ? ["업데이트", "k-upd"] : ["일정", "k-etc"]; }
   const WD = ["일", "월", "화", "수", "목", "금", "토"];
   function dayLabel(d, today) { const t = new Date(d + "T00:00:00+09:00"); const diff = Math.round((t - new Date(today + "T00:00:00+09:00")) / 864e5); return `${d.slice(5).replace("-", ".")} (${WD[new Date(d + "T12:00:00Z").getUTCDay()]})<small>${diff === 0 ? "오늘" : diff > 0 ? `D-${diff}` : ""}</small>`; }
   function tlRowOld(x) { const c = catOf(x), k = kindOf(x); return `<button class="tl-item" data-id="${esc(x.id)}"><span class="ti${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 100)}</span><span><b><span class="tl-kind ${k[1]}">${k[0]}</span>${esc(x.game || x.title)}</b><small>${esc(x.game ? x.title : x.summary || "")}</small><small>${esc(RGN[x.region] || x.region)} · ${esc(x.src)}</small></span></button>`; }
@@ -372,6 +372,19 @@
     if (ST.colRg !== "all") arr = arr.filter((x) => x.region === ST.colRg);
     return `<div class="ph"><h2>COLLAB<small>콜라보 · 카페 · 팝업</small></h2><span class="count">${arr.length}건</span></div>
       ${chips("colRg", [["all", "전체"], ...["KR", "JP", "CN", "TW", "US"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.colRg)}${list(arr, card, 60)}`;
+  };
+
+  PAGES.event = () => {
+    const today = kstNow().toISOString().slice(0, 10);
+    const all = FEED.items.filter((x) => x.cat === "off");
+    const cnt = (r) => all.filter((x) => x.region === r).length;
+    let arr = ST.evRg && ST.evRg !== "all" ? all.filter((x) => x.region === ST.evRg) : all;
+    const up = arr.filter((x) => x.event_date && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const rest = arr.filter((x) => !up.includes(x));
+    return `<div class="ph"><h2>EVENT<small>오프라인 행사 · 게임쇼 · 팬행사 · 콘서트 · 팝업</small></h2><span class="count">${all.length}건</span></div>
+      ${chips("evRg", [["all", "전체"], ...["KR", "JP", "CN", "GL"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.evRg || "all")}
+      ${up.length ? `<h3 class="sec-t">다가오는 행사</h3><div class="list">${up.slice(0, 20).map((x) => tlRow(x)).join("")}</div>` : ""}
+      <h3 class="sec-t">행사 소식</h3>${list(rest, card, 60)}`;
   };
 
   PAGES.video = () => {

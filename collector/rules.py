@@ -152,6 +152,40 @@ ANI_CORE = r"アニメ化|TVアニメ|新作アニメ|放送開始|放送決定|
 MERCH_RE = r"グッズ|ぬいぐるみ|ケース|カプセルトイ|ガシャポン|ガチャガチャ|プライズ|ビスケット|スナック|ウエハース|アパレル|コラボカフェ|メガネ|アイウェア|ステッカー|フィギュア|プラモ|くじ|文具|ボトル|mug|merch|figure|plush|manga to add|vote:|live-action"
 VT_RE = r"VTuber|Vtuber|Vチューバー|バーチャル|ホロライブ|にじさんじ|hololive|nijisanji|버튜버|홀로라이브|니지산지"
 
+# Offline events (subculture / game): shows, conventions, fan events, concerts, pop-ups, exhibitions
+EVENT_RE = (r"AGF|アニメジャパン|AnimeJapan|애니메 ?재팬|ジャンプフェスタ|Jump ?Festa|점프 ?페스타|東京ゲームショウ|도쿄 ?게임 ?쇼|\bTGS\b|G-?STAR|지스타|코믹월드|"
+            r"コミケ|コミックマーケット|Comiket|코미케|일러스타 ?페스|ワンフェス|ワンダーフェスティバル|원더 ?페스티벌|WonFes|BitSummit|ChinaJoy|차이나조이|"
+            r"Bilibili ?World|BilibiliWorld|BW20\d\d|萤火虫|漫展|Anime ?Expo|\bPAX\b|gamescom|게임스컴|ニコニコ超会議|超会議|オンリーイベント|"
+            r"오프라인 ?(행사|이벤트|팬)|팬 ?미팅|팬 ?페스|팬 ?콘서트|팬 ?페스티벌|ファンフェス|ファンミーティング|ファン感謝祭|感謝祭|リアルイベント|オフラインイベント|"
+            r"ライブツアー|ワンマンライブ|콘서트|오케스트라|オーケストラ|コンサート|팝업 ?스토어|ポップアップ ?(ストア|ショップ)|POP ?UP ?(STORE|SHOP)|"
+            r"原画展|展示会|전시회|원화전|체험회|試遊会|쇼케이스|ショーケース|博览会|嘉年华|线下活动|见面会|快闪店|演唱会|音乐会|서브컬처 ?페스|애니 ?페스|게임 ?페스티벌|"
+            r"부스 ?(운영|참가|출전)|ブース出展|出展決定")
+EVENT_GENERIC = r"개최 ?(확정|결정)|開催決定|開催概要|행사 개최|イベント開催|活动举办"
+# "Must-see" news: launches, major updates, big events, big issues
+MUST_LAUNCH = r"출시일|정식 ?출시|정식 ?서비스|그랜드 ?오픈|사전 ?다운로드|서비스 ?개시|配信日決定|配信開始|リリース日|正式サービス|サービス開始|事前ダウンロード|公测|上线时间|定档|首发|release date|launches|out now"
+MUST_REVEAL = r"신작 ?(발표|공개)|최초 ?공개|新作発表|新作.*発表|首曝|애니(메이션)?화 ?결정|アニメ化決定|続編.*決定|劇場版.*決定|announced"
+MUST_UPD = r"\d\.\d ?버전|Ver\.? ?\d|バージョン ?\d|版本 ?\d|대규모 ?업데이트|大型アップデート|大型更新|신규 ?(시즌|챕터|지역)|新章|주년|周年|anniversary|특별 ?방송|生放送|前瞻|livestream|코드 ?공개"
+MUST_ISSUE = r"서비스 ?종료|섭종|운영 ?종료|サービス終了|配信終了|停服|停运|end of service|shutting down|소송|訴訟|起诉|lawsuit|분쟁|纠纷|사과문|공식 ?사과|謝罪|道歉|환불|返金|退款|불매|보이콧|트럭 ?시위|炎上|대규모 ?논란"
+
+
+def importance(title: str, cat: str, official: bool = False, n_src: int = 1) -> int:
+    """3 = must-see (launch / big reveal / major update / big offline event / big issue), 2 = notable, 1 = normal."""
+    t = title
+    if re.search(MUST_ISSUE, t, re.I) and cat == "iss":
+        return 3
+    if re.search(MUST_LAUNCH, t, re.I) and (mentions_game(t) or cat == "new"):
+        return 3
+    if re.search(MUST_REVEAL, t, re.I):
+        return 3
+    if re.search(MUST_UPD, t, re.I) and (official or mentions_game(t)) and not re.search(r"픽업|ピックアップ|卡池|복각|復刻|이벤트 설명|안내$", t):
+        return 3
+    if cat == "off" and re.search(r"AGF|アニメジャパン|AnimeJapan|ジャンプフェスタ|東京ゲームショウ|TGS|G-?STAR|지스타|コミケ|Comiket|ワンフェス|BitSummit|ChinaJoy|Bilibili ?World|BW20|Anime ?Expo|콘서트|オーケストラ|コンサート|ライブツアー|팬 ?페스|ファンフェス|感謝祭|周年", t, re.I):
+        return 3
+    if n_src >= 3 or re.search(HOT2, t, re.I):
+        return 2
+    return 1
+
+
 # Issues = disputes / controversies / service trouble (not rankings or sales)
 ISSUE_RE = (r"논란|분쟁|갈등|소송|고소|고발|법적 대응|가처분|사과문|공식 사과|해명|환불|보상 요구|불매|보이콧|트럭 시위|트럭|항의|규탄|성명|"
             r"서비스 종료|섭종|운영 중단|운영 종료|판호|제재|징계|정지 처분|해고|구조조정|권고사직|임금 체불|노조|파업|표절|도용|저작권 침해|"
@@ -305,11 +339,14 @@ def classify(it: dict) -> dict:
     else:
         if it["src"] in ANIME_FEEDS | {"MoguLive", "hololive"}:
             cat = "ani"
-    if collab:
+    is_off = (bool(re.search(EVENT_RE, t, re.I)) or (bool(re.search(EVENT_GENERIC, t)) and not collab and not goods)) and not re.search(r"コラボカフェ|콜라보 ?카페|联名|聯名", t)
+    if is_off and cat != "iss":
+        cat = "off"
+    elif collab:
         cat = "evt"
     elif goods:
         cat = "gds"
-    imp = 3 if re.search(HOT3, t, re.I) else 2 if re.search(HOT2, t, re.I) else 1
+    imp = importance(t, cat)
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
     tg = guess_game(t)
@@ -457,7 +494,10 @@ def detect_lang(t: str, default: str) -> str:
 
 
 # ---------------------------------------------------------------- LLM translation (GitHub Models, free with the Actions token)
-LLM = {"budget": int(__import__("os").environ.get("LLM_BUDGET", "40")), "used": 0, "off": False, "ok": 0}
+LLM = {"budget": int(__import__("os").environ.get("LLM_BUDGET", "40")), "used": 0, "off": False, "ok": 0, "mi": 0, "fails": 0}
+# Each GitHub Models model has its own daily quota: rotate to the next one when a model is exhausted.
+LLM_MODELS = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini", "deepseek/DeepSeek-V3-0324", "openai/gpt-4.1-nano", "openai/gpt-4.1", "openai/gpt-4o",
+              "mistral-ai/mistral-medium-2505", "meta/Llama-4-Maverick-17B-128E-Instruct-FP8"]
 LLM_SYS = ("너는 한국 서브컬처(게임·애니·버튜버·굿즈) 뉴스 전문 번역가다. 입력은 JSON 문자열 배열이다. 각 항목을 한국 게임 매체 기사처럼 자연스러운 한국어로 번역한다.\n"
            "규칙: 1) 게임·작품·캐릭터·회사 이름은 한국 정식 명칭을 쓴다(용어집 우선). 한국 정식명이 없으면 원어 발음대로 한글 음역한다. "
            "2) 한자·가나·영어 원문을 남기지 않는다(Ver., PV, CBT 같은 약어와 숫자는 유지). 3) 일본 인명은 일본어 읽기로 음역한다(예: 黛冬優子=마유즈미 후유코). "
@@ -482,13 +522,20 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
     try:
         r = requests.post("https://models.github.ai/inference/chat/completions",
                           headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json"},
-                          json={"model": os.environ.get("LLM_MODEL", "openai/gpt-4.1-mini"), "temperature": 0.2,
+                          json={"model": LLM_MODELS[LLM["mi"]], "temperature": 0.2,
                                 "messages": [{"role": "system", "content": LLM_SYS + (f"\n용어집:\n{terms}" if terms else "")},
                                              {"role": "user", "content": _json.dumps(lines, ensure_ascii=False)}]}, timeout=90)
-        if r.status_code in (401, 403, 404, 429):
+        if r.status_code == 401:
             print("llm off:", r.status_code, r.text[:160])
             LLM["off"] = True
             return None
+        if r.status_code in (403, 404, 413, 429, 422, 400):
+            print("llm model skip:", LLM_MODELS[LLM["mi"]], r.status_code, r.text[:120])
+            LLM["mi"] += 1
+            if LLM["mi"] >= len(LLM_MODELS):
+                LLM["off"] = True
+                return None
+            return _llm_tr(lines)  # retry the same batch on the next model
         r.raise_for_status()
         text = r.json()["choices"][0]["message"]["content"].strip()
         text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
@@ -505,10 +552,10 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
     return None
 
 
-def _llm_batches(chunk: list[str], max_chars: int = 1400) -> list[list[str]]:
+def _llm_batches(chunk: list[str], max_chars: int = 2200) -> list[list[str]]:
     out, cur, n = [], [], 0
     for t in chunk:
-        if cur and (n + len(t) > max_chars or len(cur) >= 25):
+        if cur and (n + len(t) > max_chars or len(cur) >= 40):
             out.append(cur)
             cur, n = [], 0
         cur.append(t)

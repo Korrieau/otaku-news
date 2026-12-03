@@ -94,7 +94,7 @@ def cluster(items: list[dict]) -> list[dict]:
                 keep["event_date"], keep["event_label"] = d["event_date"], d.get("event_label", "")
         if also:
             keep["also"] = also
-            if len(also) >= 2:  # reported by 3+ outlets -> important
-                keep["importance"] = max(keep.get("importance") or 0, 3)
+            if len(also) >= 2:  # reported by 3+ outlets -> at least notable
+                keep["importance"] = max(keep.get("importance") or 0, 2)
         out.append(keep)
     return out
