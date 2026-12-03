@@ -894,7 +894,11 @@ html.sa,html.sa body.shell{height:var(--sh,100%)}
 html.sa body.shell{position:relative}
 html.sa .dock{position:absolute;bottom:0}
 
-/* iOS 26 blurs a band under a see-through status bar (about 44pt below it): keep the header row out of that band.
-   The band is filled with the solid header colour, so it reads as a taller header. */
-html.sa.tr body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 44px)}
-html.sa.tr body::before{height:calc(env(safe-area-inset-top,0px) + 44px)}
+/* iOS 26 blurs a band under the status bar: in the home-screen app push the whole top part down, out of that band.
+   The band is filled with the solid header colour. */
+@media (display-mode: standalone){
+  body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!important}
+  body::before{height:calc(env(safe-area-inset-top,0px) + 48px)!important}
+}
+html.sa body.shell{padding-top:calc(env(safe-area-inset-top,0px) + 48px)!important}
+html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 48px)!important}
