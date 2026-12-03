@@ -1183,7 +1183,8 @@ def main():
     # 5) merge + prune
     cutoff = iso(NOW - timedelta(days=KEEP_DAYS))
     # once AI is on, drop items that were stored without AI (raw titles)
-    items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= cutoff}
+    g_cutoff = iso(NOW - timedelta(days=30))  # goods stay a month: pre-orders run for weeks
+    items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= (g_cutoff if x.get("cat") == "gds" else cutoff)}
     for x in items.values():  # one-time cleanup of summaries stored before the summarizer
         if x.get("sv") != 4:
             if x.get("points") and x.get("art"):
@@ -1410,7 +1411,10 @@ def main():
             items.pop(k)
     from dedup import cluster
     before = len(items)
-    items_list = sorted(cluster(list(items.values())), key=lambda x: x["published"], reverse=True)[:500]
+    # news keeps the newest 500; goods get their own 250 so a busy news day does not push them out
+    _all = sorted(cluster(list(items.values())), key=lambda x: x["published"], reverse=True)
+    items_list = sorted([x for x in _all if x.get("cat") != "gds"][:500] + [x for x in _all if x.get("cat") == "gds"][:250],
+                        key=lambda x: x["published"], reverse=True)
     log("dedup", before, "->", len(items_list))
     keep_ids = {x["id"] for x in items_list}
     for p in (DATA / "a").glob("*.json"):
