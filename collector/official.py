@@ -108,7 +108,8 @@ LOUNGES = [  # official Naver Lounges whose notice boards are readable without l
 ]
 # Members-only lounges (notice boards need login, not readable): 듀엣 나이트 어비스, 실버 앤 블러드, 소녀전선 시리즈,
 # 뉴럴 클라우드, 에테르 게이저, 실버 팰리스, 랑그릿사, 붕괴: 넥서스 아니마. Fan-run lounges (no notices): 림버스, 가디언 테일즈 등.
-STOVE = [("에픽세븐", [995, 997, 1000])]  # Smilegate STOVE boards: notice / update / event
+STOVE = [("에픽세븐", "epicseven", [995, 997, 1000]),  # Smilegate STOVE boards: notice / update / event
+         ("카오스 제로 나이트메어", "chaoszeronightmare", [139250, 142486, 139252, 142395, 139251])]  # + dev notes, news
 # Main server ahead of KR: China (TapTap official posts) / Japan (JP official sites).
 LEAD_CN = {"명일방주", "페르소나5: 더 팬텀 X", "에테르 게이저", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "애쉬 에코즈",
            "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "음양사", "미기", "붕괴3rd", "레조넌스 솔스티스"}
@@ -116,7 +117,7 @@ JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "�
 LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이", "그랑블루 판타지", "프린세스 커넥트",
            "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
 # Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
-KR_SAME = {"듀엣 나이트 어비스", "모리멘스", "스트리노바", "에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
+KR_SAME = {"듀엣 나이트 어비스", "모리멘스", "아난타", "스트리노바", "에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
            "스워드 오브 콘발라리아", "카오스 제로 나이트메어", "실버 앤 블러드", "백야극광"}
 LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송|공식 ?정보|최신 ?정보|핫픽스|개발일지|소식지|게임 이벤트|진행 ?(중 ?|중인 )?이벤트|^\W*이벤트\s*$|행사 ?정보|미디어 소식|FES")
 LBOARD_NO = re.compile(r"라운지|결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
@@ -196,7 +197,7 @@ def _lounge_one(game: str, lid: str, per_board: int) -> list[dict]:
 def stove(per_board: int = 5) -> list[dict]:
     out = []
     H = {"User-Agent": "Mozilla/5.0", "Origin": "https://page.onstove.com"}
-    for game, boards in STOVE:
+    for game, slug, boards in STOVE:
         for seq in boards:
             try:
                 lst = requests.get(f"https://api.onstove.com/cwms/v3.0/article_group/BOARD/{seq}/article/list",
@@ -207,13 +208,13 @@ def stove(per_board: int = 5) -> list[dict]:
             for a in lst:
                 if (a.get("user_info") or {}).get("manager_yn") != "Y":
                     continue
-                title = clean_title(a.get("title") or "")
-                if not title or DROP.search(title) or re.search(r"결과|당첨|확인된 문제|설문|제재", title):
+                title = clean_title(re.sub(r"[◤◢]", " ", a.get("title") or ""))
+                if not title or DROP.search(title) or re.search(r"결과|당첨|확인된 (문제|현상)|설문|제재|배경화면|프로필 이미지", title):
                     continue
                 pub = datetime.fromtimestamp(a["create_datetime"] / 1000, timezone.utc)
                 img = a.get("media_thumbnail_url") or ""
                 img = ("https:" + img) if img.startswith("//") else img
-                url = f"https://page.onstove.com/epicseven/kr/view/{a['article_id']}"
+                url = f"https://page.onstove.com/{slug}/kr/view/{a['article_id']}"
                 out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
                             "title": title if game in title else f"[{game}] {title}", "text": "", "image": img,
                             "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": f"{game} 공식", "domain": "onstove.com",
@@ -221,7 +222,7 @@ def stove(per_board: int = 5) -> list[dict]:
     return out
 
 
-STEAM_EV = [("림버스 컴퍼니", 1973530), ("스트리노바", 1282270), ("작혼", 2739990), ("듀엣 나이트 어비스", 3950020), ("모리멘스", 3052450)]  # games whose Korean notices live on their Steam event page
+STEAM_EV = [("림버스 컴퍼니", 1973530), ("스트리노바", 1282270), ("작혼", 2739990), ("듀엣 나이트 어비스", 3950020), ("모리멘스", 3052450), ("아난타", 4814120)]  # games whose Korean notices live on their Steam event page
 
 
 def steam_events(n: int = 6) -> list[dict]:
