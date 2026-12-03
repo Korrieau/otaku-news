@@ -1231,7 +1231,7 @@ def main():
     try:
         ani_rows = anime.collect()
     except Exception as ex:
-        log("anime fail", type(ex).__name__)
+        log("anime fail", type(ex).__name__, str(ex)[:160])
         ani_rows = []
     if ani_rows:
         ko = rules.translate([a["title"] for a in ani_rows], "ja", state.setdefault("tr", {}))
