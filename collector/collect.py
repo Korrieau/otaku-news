@@ -458,7 +458,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
         it.update(rules.classify(it))
         if it.get("_off"):  # official notice: always an update of that game
             it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "off" if it.get("cat") == "off" else "upd"})
-            it["importance"] = rules.importance(it["title"], it["cat"], True)
+            it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
         if it.get("_bh"):  # China licence approval
             it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
                        "importance": 2 if it["_bh"] == "판호" else 3})
@@ -694,8 +694,20 @@ def main():
     # TapTap: a game becomes a news item the first time it enters the reserve/new ranking
     tt_seen: dict = state.setdefault("taptap_seen", {})
     tcache = state.setdefault("tr", {})
+    from games import CN_KO as _CNKO
+    _alias = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
+    _auto = state.get("cn_new_ko", {})
+
+    def cn_names(zhs: list) -> list:
+        """Korean game names: hand-made names, then known aliases, then machine translation."""
+        tr_ = rules.translate(zhs, "zh-CN", tcache)
+        return [_CNKO.get(z) or _alias.get((z or "").replace(" ", "")) or _auto.get(z) or t for z, t in zip(zhs, tr_)]
+
+    def ev_kind(tp: str) -> str:
+        tp = (tp or "").strip()
+        return TAPTAP_EVENT_KO.get(tp) or next((v for k, v in TAPTAP_EVENT_KO.items() if k in tp), "") or "일정"
     fresh_tt = [g for g in tap if str(g["app_id"]) not in tt_seen and ({"reserve", "new"} & set(g["ranks"]))]
-    names_ko = rules.translate([g["title"] for g in fresh_tt], "zh-CN", tcache)
+    names_ko = cn_names([g["title"] for g in fresh_tt])
     recs_ko = rules.translate([g["rec"] for g in fresh_tt], "zh-CN", tcache)
     for g, nk, rk in zip(fresh_tt, names_ko, recs_ko):
         name = nk
@@ -708,9 +720,9 @@ def main():
 
     # TapTap calendar events (subculture games or games in the dictionary)
     cal_new = [e for e in calendar if e["title"] and (e["sub"] or rules.mentions_game(e["title"]))]
-    cal_names = rules.translate([e["title"] for e in cal_new], "zh-CN", tcache)
+    cal_names = cn_names([e["title"] for e in cal_new])
     for e, nk in zip(cal_new, cal_names):
-        kind = TAPTAP_EVENT_KO.get(e["type"], e["type"] or "일정")
+        kind = ev_kind(e["type"])
         name = nk
         raw.append({"id": hid(f"tapcal{e['event_id']}"), "url": e["url"], "title": f"[중국 {kind} {e['date'][5:].replace('-', '.')}] {name}",
                     "text": f"TapTap 일정: {e['date']} {kind} · 태그: {', '.join(rules.TAG_KO.get(t, t) for t in e['tags'])}", "image": e["banner"] or e["icon"],
@@ -721,7 +733,7 @@ def main():
     bili = rankings.bilibili_reserve()
     b_seen: dict = state.setdefault("bili_seen", {})
     b_new = [g for g in bili if g["title"] and str(g["title"]) not in b_seen and (g["sub"] or rules.mentions_game(g["title"]))]
-    b_names = rules.translate([g["title"] for g in b_new], "zh-CN", tcache)
+    b_names = cn_names([g["title"] for g in b_new])
     b_desc = rules.translate([rules.summarize(g["desc"], g["title"], 90) for g in b_new], "zh-CN", tcache)
     for g, nk, dk in zip(b_new, b_names, b_desc):
         name = nk
@@ -868,7 +880,7 @@ def main():
         elif x.get("cat") == "off" and not re.search(rules.EVENT_RE + "|" + rules.EVENT_GENERIC, tt, re.I):
             x["cat"] = "evt" if x.get("collab") else "upd"
         if x.get("src") not in ("TapTap", "bilibili"):
-            x["importance"] = rules.importance(tt, x.get("cat", ""), bool(x.get("official")), 1 + len(x.get("also") or []))
+            x["importance"] = rules.importance(tt, x.get("cat", ""), bool(x.get("official")), 1 + len(x.get("also") or []), game=x.get("game", ""))
     # one-time full re-translation with the token-protected glossary (old cached output had wrong names)
     redo = [x for x in items.values() if (x.get("tv") != 4 or rules.RESID.search(x["title"] + " " + (x.get("summary") or "")) or len(re.findall(r"\b[A-Za-z]{3,}\b", x["title"])) >= 4) and x.get("lang", "ko") != "ko" and x.get("title_orig")][:400]
     if redo:
@@ -980,13 +992,30 @@ def main():
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
-    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通"}
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호"}
+    from games import CN_KO
+    ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
     for k in list(items):
         x = items[k]
         low = (x.get("title_orig") or "").lower() + " " + x["title"].lower()
         if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK) \
                 or re.search(rules.KIDS_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) \
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
+            items.pop(k)
+            continue
+        # no original-language text in titles: drop "(原文)" tails of ranking / calendar items
+        if x.get("src") in ("TapTap", "bilibili"):
+            m_ = re.search(r"^(\[[^\]]+\]\s*)(.*?)\s*[（(]([^()（）]*[\u3040-\u30ff\u4e00-\u9fff][^()（）]*)[)）]\s*$", x["title"])
+            if m_:
+                zh_ = m_.group(3)
+                ko_ = CN_KO.get(zh_) or ALIAS_KO.get(zh_.replace(" ", "")) or m_.group(2)
+                x["title"] = m_.group(1) + ko_
+                if x.get("_cal") is None and x.get("game") in (m_.group(2), ""):
+                    x["game"] = ko_
+            for zh_k, ko_v in TAPTAP_EVENT_KO.items():
+                x["title"] = x["title"].replace(f"[중국 {zh_k} ", f"[중국 {ko_v} ")
+        # goods: only goods of a known game / anime IP
+        if x.get("cat") == "gds" and not x.get("game"):
             items.pop(k)
             continue
         # renamed / dropped auto-tracked Chinese games

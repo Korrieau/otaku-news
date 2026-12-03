@@ -168,16 +168,25 @@ MUST_UPD = r"\d\.\d ?버전|Ver\.? ?\d|バージョン ?\d|版本 ?\d|대규모 
 MUST_ISSUE = r"서비스 ?종료|섭종|운영 ?종료|サービス終了|配信終了|停服|停运|end of service|shutting down|소송|訴訟|起诉|lawsuit|분쟁|纠纷|사과문|공식 ?사과|謝罪|道歉|환불|返金|退款|불매|보이콧|트럭 ?시위|炎上|대규모 ?논란"
 
 
-def importance(title: str, cat: str, official: bool = False, n_src: int = 1) -> int:
-    """3 = must-see (launch / big reveal / major update / big offline event / big issue), 2 = notable, 1 = normal."""
+NOT_MUST = r"분석|인터뷰|대담|리포트|리뷰|매출|순위|랭킹|セルラン|インタビュー|対談|レポート|レビュー|ランキング|分析|采访|评测|排行|销量|interview|review|ranking|analysis"
+
+
+def importance(title: str, cat: str, official: bool = False, n_src: int = 1, game: str = "") -> int:
+    """3 = must-see (launch / big reveal / major update / big offline event / big issue), 2 = notable, 1 = normal.
+    Only games (not anime / toy / card-game IPs) can be must-see for launches and updates; analyses and interviews never are."""
     t = title
+    if re.search(NOT_MUST, t, re.I) or cat == "gds":
+        return 2 if n_src >= 3 else 1
+    is_game = bool(game) and game not in ANIME_NAMES
+    if game in ANIME_NAMES and cat != "ani" and not re.search(MUST_REVEAL, t, re.I):
+        return 2 if n_src >= 3 or re.search(HOT2, t, re.I) else 1
     if re.search(MUST_ISSUE, t, re.I) and cat == "iss":
         return 3
-    if re.search(MUST_LAUNCH, t, re.I) and (mentions_game(t) or cat == "new"):
+    if re.search(MUST_LAUNCH, t, re.I) and (is_game or official or cat == "new") and cat in ("new", "upd", "off"):
         return 3
     if re.search(MUST_REVEAL, t, re.I):
         return 3
-    if re.search(MUST_UPD, t, re.I) and (official or mentions_game(t)) and not re.search(r"픽업|ピックアップ|卡池|복각|復刻|이벤트 설명|안내$", t):
+    if re.search(MUST_UPD, t, re.I) and (official or is_game) and not re.search(r"픽업|ピックアップ|卡池|복각|復刻|이벤트 설명|안내$", t):
         return 3
     if cat == "off" and re.search(r"AGF|アニメジャパン|AnimeJapan|ジャンプフェスタ|東京ゲームショウ|TGS|G-?STAR|지스타|コミケ|Comiket|ワンフェス|BitSummit|ChinaJoy|Bilibili ?World|BW20|Anime ?Expo|콘서트|オーケストラ|コンサート|ライブツアー|팬 ?페스|ファンフェス|感謝祭|周年", t, re.I):
         return 3
@@ -346,10 +355,10 @@ def classify(it: dict) -> dict:
         cat = "evt"
     elif goods:
         cat = "gds"
-    imp = importance(t, cat)
     cbt = bool(re.search(CBT_RE, full, re.I))
     ev, label = find_date(full)
     tg = guess_game(t)
+    imp = importance(t, cat, game=tg or "")
     upd = is_update(t, tg) and not goods and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I)))
     return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab, "upd": upd,
             "points": [], "game": tg or guess_game(full), "cbt_period": "", "cbt_platform": ""}
