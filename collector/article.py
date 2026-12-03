@@ -185,12 +185,12 @@ def key_points(paras_ko: list[str], title: str, n: int = 3) -> list[str]:
     return out
 
 
-def build(html_text: str, url: str, lang: str, title_ko: str, cache: dict) -> dict | None:
+def build(html_text: str, url: str, lang: str, title_ko: str, cache: dict, use_llm: bool = False) -> dict | None:
     paras, imgs = extract(html_text, url)
     if not paras and not imgs:
         return None
     if lang != "ko":
-        ko = rules.translate(paras, lang, cache, use_llm=False)
+        ko = rules.translate(paras, lang, cache, use_llm=use_llm)
         if paras and sum(1 for a, b in zip(paras, ko) if a == b) > len(paras) / 2:
             return None  # translation failed: retry next run
     else:

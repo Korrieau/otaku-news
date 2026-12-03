@@ -11,6 +11,7 @@ on:
 permissions:
   contents: write   # push the data branch
   actions: write    # start the pages deploy, save the thumbnail cache
+  models: read      # GitHub Models (free translator with the Actions token)
 concurrency:
   group: data-write
   cancel-in-progress: false
@@ -46,6 +47,11 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           LLM_BUDGET: ${{ inputs.backfill && '400' || '200' }}
           BACKFILL: ${{ inputs.backfill && '1' || '0' }}
       - uses: actions/cache/save@v4

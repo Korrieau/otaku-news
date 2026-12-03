@@ -1360,6 +1360,12 @@ def source_health(raw: list[dict], videos: list[dict], state: dict):
             f.write(("**Silent 3+ days:** " + ", ".join(stale) + "\n") if stale else "No silent sources.\n")
 
 
+def body_llm(x: dict) -> bool:
+    """Article bodies get the AI translator for notable items while a fifth of the request budget is still free
+    (titles and summaries come first); the rest use Google MT."""
+    return (x.get("official") or (x.get("importance") or 0) >= 2) and rules.LLM["used"] < rules.LLM["budget"] * 0.8 and rules.llm_ready()
+
+
 TH_DIR = DOCS / "th"
 
 
@@ -1857,7 +1863,7 @@ def main():
                         x["summary"] = rules.tidy(fresh[x["summary_orig"]])
                     x["tv"] = 5
                     n_ok += 1
-        log("llm retranslated", n_ok, "of", len(lq), "| requests", rules.LLM["used"], "ok", rules.LLM["ok"], "off", rules.LLM["off"])
+        log("llm retranslated", n_ok, "of", len(lq), "| requests", rules.LLM["used"], "ok", rules.LLM["ok"], "|", rules.llm_report())
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
@@ -1870,7 +1876,7 @@ def main():
         if b and (b["paras"] or b["imgs"]):
             paras = [p for p in b["paras"] if len(p) >= 6][:30]
             if it.get("lang", "ko") != "ko" and paras:
-                paras = rules.translate(paras, it["lang"], state.setdefault("tr", {}), use_llm=False)
+                paras = rules.translate(paras, it["lang"], state.setdefault("tr", {}), use_llm=body_llm(it))
             pts = _art.key_points(paras, it["title"])
             save_json(ART0 / f"{it['id']}.json", {"paras": paras, "imgs": b["imgs"], "points": pts, "orig_lang": "ko"})
             it["art"] = 1
@@ -1918,7 +1924,7 @@ def main():
         if not h:
             continue
         try:
-            b = article.build(h, x["url"], x.get("lang") or "ko", x["title"], tcache)
+            b = article.build(h, x["url"], x.get("lang") or "ko", x["title"], tcache, use_llm=body_llm(x))
         except Exception as e:  # noqa: BLE001
             log("article fail", x["url"], e)
             b = None
@@ -1932,7 +1938,7 @@ def main():
         if b["points"]:
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
-    log("articles", made, "of", len(cand))
+    log("articles", made, "of", len(cand), "| llm", rules.llm_report())
     feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미", "굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵"}
     from games import CN_KO
     ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}

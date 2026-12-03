@@ -596,126 +596,201 @@ def detect_lang(t: str, default: str) -> str:
     return "en" if default in ("ja", "ko") or default.startswith("zh") else default
 
 
-# ---------------------------------------------------------------- LLM translation (GitHub Models, free with the Actions token)
-LLM = {"budget": int(__import__("os").environ.get("LLM_BUDGET", "40")), "used": 0, "off": False, "ok": 0, "mi": 0, "fails": 0}
-# Optional quality translator: Gemini (free API key from Google AI Studio, repo secret GEMINI_API_KEY).
-# Each model has its own daily quota: rotate to the next one when a model is exhausted.
-LLM_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-LLM_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash", "gemini-2.0-flash-lite"]
+# ---------------------------------------------------------------- LLM translation: several free providers, tried in order
+# Each provider is an OpenAI-compatible chat endpoint. A provider is used only when its key is present:
+#   gemini      GEMINI_API_KEY      (Google AI Studio, free tier)
+#   github      GITHUB_TOKEN        (GitHub Models, free with the Actions token; workflow needs "models: read")
+#   groq        GROQ_API_KEY        (optional, free tier)
+#   cerebras    CEREBRAS_API_KEY    (optional, free tier)
+#   openrouter  OPENROUTER_API_KEY  (optional, ":free" models)
+#   mistral     MISTRAL_API_KEY     (optional, free "Experiment" plan)
+# Overloaded or out-of-quota models are skipped right away (next model, then next provider); Google MT is the last resort.
+LLM = {"budget": int(__import__("os").environ.get("LLM_BUDGET", "40")), "used": 0, "off": False, "ok": 0, "fails": 0}
 LLM_SYS = ("너는 한국 서브컬처(게임·애니·버튜버·굿즈) 뉴스 전문 번역가다. 입력은 JSON 문자열 배열이다. 각 항목을 한국 게임 매체 기사처럼 자연스러운 한국어로 번역한다.\n"
            "규칙: 1) 게임·작품·캐릭터·회사 이름은 한국 정식 명칭을 쓴다(용어집 우선). 한국 정식명이 없으면 원어 발음대로 한글 음역한다. "
            "2) 한자·가나·영어 원문을 남기지 않는다(Ver., PV, CBT 같은 약어와 숫자는 유지). 3) 일본 인명은 일본어 읽기로 음역한다(예: 黛冬優子=마유즈미 후유코). "
            "4) 「」『』는 그대로 둔다. 5) 사실·숫자·날짜를 바꾸지 않는다. 6) 문장을 자르거나 요약하지 않는다.\n"
            "출력은 입력과 같은 개수·순서의 JSON 문자열 배열 하나만. 다른 말, 코드블록 금지.")
+PROVIDERS = [
+    {"name": "gemini", "env": "GEMINI_API_KEY", "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+     "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite"], "gap": 4},
+    {"name": "github", "env": "GITHUB_TOKEN", "url": "https://models.github.ai/inference/chat/completions",
+     "models": ["openai/gpt-4.1-mini", "deepseek/DeepSeek-V3-0324", "openai/gpt-4o-mini", "openai/gpt-4.1-nano", "mistral-ai/mistral-medium-2505"], "gap": 5},
+    {"name": "groq", "env": "GROQ_API_KEY", "url": "https://api.groq.com/openai/v1/chat/completions",
+     "models": ["llama-3.3-70b-versatile", "qwen/qwen3-32b"], "gap": 3},
+    {"name": "cerebras", "env": "CEREBRAS_API_KEY", "url": "https://api.cerebras.ai/v1/chat/completions",
+     "models": ["qwen-3-235b-a22b-instruct-2507", "llama-3.3-70b", "gpt-oss-120b"], "gap": 3},
+    {"name": "openrouter", "env": "OPENROUTER_API_KEY", "url": "https://openrouter.ai/api/v1/chat/completions",
+     "models": ["deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free"], "gap": 4},
+    {"name": "mistral", "env": "MISTRAL_API_KEY", "url": "https://api.mistral.ai/v1/chat/completions",
+     "models": ["mistral-small-latest", "mistral-medium-latest"], "gap": 3},
+]
+_SKIP_MODEL = re.compile(r"image|tts|audio|live|embed|vision|thinking|learnlm|exp\b|computer|robotics|native|guard|whisper|ocr|moderation|search|realtime|transcribe|codestral|coder", re.I)
 
 
-def _llm_models() -> None:
-    """Pick the account's current Gemini text models (names change over time): flash-lite / flash first, newest version first."""
+def _p_state(p: dict) -> dict:
+    return p.setdefault("st", {"mi": 0, "off": False, "busy": 0, "fails": 0, "last": 0.0, "ok": 0, "used": 0, "listed": False})
+
+
+def _list_models(p: dict) -> None:
+    """Replace the static model list with what the account can use now (model names change over time)."""
     import os
-    if LLM.get("listed"):
+    st = _p_state(p)
+    if st["listed"]:
         return
-    LLM["listed"] = True
+    st["listed"] = True
+    key = os.environ.get(p["env"], "")
     try:
-        r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": os.environ["GEMINI_API_KEY"], "pageSize": 200}, timeout=20)
-        ms = [m for m in r.json().get("models", []) if "generateContent" in (m.get("supportedGenerationMethods") or [])]
-    except Exception as ex:  # noqa: BLE001
-        print("llm model list fail", type(ex).__name__)
-        return
-    names = [m["name"].split("/", 1)[-1] for m in ms]
-    names = [n for n in names if n.startswith("gemini") and not re.search(r"image|tts|audio|live|embed|vision|thinking|learnlm|exp|computer|robotics|native", n)]
+        if p["name"] == "gemini":
+            r = requests.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": key, "pageSize": 200}, timeout=20)
+            ms = [m["name"].split("/", 1)[-1] for m in r.json().get("models", []) if "generateContent" in (m.get("supportedGenerationMethods") or [])]
+            ms = [n for n in ms if n.startswith("gemini") and not _SKIP_MODEL.search(n)]
 
-    def key(n):
-        v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
-        ver = float(v.group(1)) if v else 0
-        tier = 0 if "flash-lite" in n else 1 if "flash" in n else 3 if "pro" in n else 2
-        return (tier, -ver, "preview" in n, len(n))
-    names.sort(key=key)
-    if names:
-        LLM_MODELS[:] = names[:8]
-    print("llm models:", ", ".join(LLM_MODELS[:5]))
+            def key_(n):
+                v = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+                tier = 0 if re.search(r"flash(?!-lite)", n) else 1 if "flash-lite" in n else 3 if "pro" in n else 2
+                return (tier, -(float(v.group(1)) if v else 0), "preview" in n or "latest" in n, len(n))
+            ms.sort(key=key_)
+        elif p["name"] == "github":
+            r = requests.get("https://models.github.ai/catalog/models", headers={"Authorization": f"Bearer {key}"}, timeout=20)
+            cat = {m["id"]: m for m in r.json()} if isinstance(r.json(), list) else {}
+            pref = [m for m in p["models"] if m in cat]
+            extra = [i for i, m in cat.items() if i not in pref and "text" in (m.get("supported_output_modalities") or ["text"])
+                     and re.search(r"gpt-4\.1|gpt-4o|deepseek-v3|mistral-medium|llama-4|grok-3", i, re.I) and not _SKIP_MODEL.search(i)
+                     and not re.search(r"reason|o1|o3|o4|r1", i, re.I)]
+            ms = pref + extra
+        else:
+            r = requests.get(p["url"].replace("/chat/completions", "/models"), headers={"Authorization": f"Bearer {key}"}, timeout=20)
+            avail = {m.get("id") for m in (r.json().get("data") or [])}
+            ms = [m for m in p["models"] if m in avail] or p["models"]
+        if ms:
+            p["models"] = ms[:8]
+    except Exception as ex:  # noqa: BLE001
+        print("llm", p["name"], "model list fail", type(ex).__name__)
+    print("llm", p["name"], "models:", ", ".join(p["models"][:5]))
+
+
+def _active() -> list[dict]:
+    import os
+    return [p for p in PROVIDERS if os.environ.get(p["env"]) and not _p_state(p)["off"]]
 
 
 def llm_ready() -> bool:
-    import os
-    if not os.environ.get("GEMINI_API_KEY") or LLM["off"] or LLM["used"] >= LLM["budget"]:
+    if LLM["off"] or LLM["used"] >= LLM["budget"]:
         return False
-    _llm_models()
-    return True
+    return bool(_active())
+
+
+def _call(p: dict, lines: list[str], sysmsg: str) -> list[str] | None:
+    """One batch on one provider. Rotates through the provider's models on quota / overload errors."""
+    import json as _json
+    import os
+    import time as _tm
+    st = _p_state(p)
+    _list_models(p)
+    while not st["off"] and st["mi"] < len(p["models"]):
+        if not tr_time_left() or LLM["used"] >= LLM["budget"]:
+            return None
+        model = p["models"][st["mi"]]
+        gap = _tm.time() - st["last"]
+        if gap < p["gap"]:  # free tiers allow only a few requests per minute
+            _tm.sleep(p["gap"] - gap)
+        st["last"] = _tm.time()
+        LLM["used"] += 1
+        st["used"] += 1
+        try:
+            r = requests.post(p["url"], headers={"Authorization": f"Bearer {os.environ[p['env']]}", "Content-Type": "application/json"},
+                              json={"model": model, "temperature": 0.2,
+                                    "messages": [{"role": "system", "content": sysmsg},
+                                                 {"role": "user", "content": _json.dumps(lines, ensure_ascii=False)}]}, timeout=90)
+        except Exception as ex:  # noqa: BLE001
+            print("llm", p["name"], "net fail", type(ex).__name__)
+            st["fails"] += 1
+            if st["fails"] >= 3:
+                st["off"] = True
+            return None
+        if r.status_code == 401 or (r.status_code == 403 and p["name"] in ("github", "gemini") and "model" not in r.text.lower()):
+            print("llm", p["name"], "off:", r.status_code, r.text[:160].replace("\n", " "))
+            st["off"] = True
+            return None
+        if r.status_code in (400, 403, 404, 413, 422, 429):  # model gone / out of quota / too big: next model
+            print("llm", p["name"], "skip model:", model, r.status_code, r.text[:100].replace("\n", " "))
+            st["mi"] += 1
+            continue
+        if r.status_code >= 500:  # overloaded: next model now, provider off after repeated trouble
+            st["busy"] += 1
+            print("llm", p["name"], "busy:", model, r.status_code)
+            if st["busy"] >= 6:
+                st["off"] = True
+                return None
+            st["mi"] = (st["mi"] + 1) % len(p["models"])
+            continue
+        try:
+            text = r.json()["choices"][0]["message"]["content"].strip()
+        except Exception:  # noqa: BLE001
+            print("llm", p["name"], "bad body", r.status_code, r.text[:160].replace("\n", " "))
+            st["fails"] += 1
+            if st["fails"] >= 3:
+                st["off"] = True
+            return None
+        text = re.sub(r"(?s)<think>.*?</think>", "", text)  # reasoning models
+        text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        try:
+            out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        except ValueError:
+            out = None
+        if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out) and _good_ko(lines, out):
+            st["ok"] += 1
+            LLM["ok"] += 1
+            return out
+        print("llm", p["name"], "bad output", model, (len(out) if isinstance(out, list) else "no list"), "for", len(lines))
+        st["fails"] += 1
+        if st["fails"] >= 4:
+            st["off"] = True
+        return None
+    st["off"] = True
+    return None
+
+
+def _good_ko(src: list[str], out: list[str]) -> bool:
+    """Reject answers that are mostly untranslated (kana / hanzi left) or empty."""
+    bad = 0
+    for a, b in zip(src, out):
+        b = b.strip()
+        if not b:
+            bad += 1
+            continue
+        jp = len(KANA.findall(b)) + len(HANZI.findall(b))
+        if jp > max(3, len(b) * 0.25) and len(HANGUL.findall(b)) < len(b) * 0.3:
+            bad += 1
+    return bad <= max(0, len(out) // 5)
 
 
 def _llm_tr(lines: list[str]) -> list[str] | None:
-    """Translate one batch with the LLM translator. None on failure (caller falls back to Google)."""
-    import json as _json
-    import os
+    """Translate one batch with the first provider that answers well. None when all fail (caller falls back to Google)."""
     if not llm_ready() or not tr_time_left():
         return None
     gl = {k: v for k, v in GLOSSARY.items() if len(k) >= 2 and any(k in ln for ln in lines)}
     terms = "\n".join(f"{k}={v}" for k, v in list(gl.items())[:60])
-    LLM["used"] += 1
-    import time as _tm
-    gap = _tm.time() - LLM.get("last", 0)
-    if gap < 4:  # free tier allows only a few requests per minute
-        _tm.sleep(4 - gap)
-    LLM["last"] = _tm.time()
-    try:
-        r = requests.post(LLM_URL,
-                          headers={"Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}", "Content-Type": "application/json"},
-                          json={"model": LLM_MODELS[LLM["mi"]], "temperature": 0.2,
-                                "messages": [{"role": "system", "content": LLM_SYS + (f"\n용어집:\n{terms}" if terms else "")},
-                                             {"role": "user", "content": _json.dumps(lines, ensure_ascii=False)}]}, timeout=90)
-        if r.status_code == 401:
-            print("llm off:", r.status_code, r.text[:160])
-            LLM["off"] = True
-            return None
-        if r.status_code in (403, 404, 413, 429, 422, 400):
-            print("llm model skip:", LLM_MODELS[LLM["mi"]], r.status_code, r.text[:120])
-            LLM["mi"] += 1
-            if LLM["mi"] >= len(LLM_MODELS):
-                LLM["off"] = True
-                return None
-            return _llm_tr(lines)  # retry the same batch on the next model
-        if r.status_code in (500, 502, 503, 504):  # overloaded: back off, then try the next model
-            LLM["busy"] = LLM.get("busy", 0) + 1
-            print("llm busy:", LLM_MODELS[LLM["mi"]], r.status_code)
-            if LLM["busy"] % 2 == 1:
-                _tm.sleep(8)
-            elif LLM["mi"] + 1 < len(LLM_MODELS):
-                LLM["mi"] += 1
-            if LLM["busy"] <= 6:
-                return _llm_tr(lines)
-            if LLM["busy"] >= 12:  # service down: stop for this run instead of waiting on every batch (Google MT covers it)
-                print("llm off: overloaded")
-                LLM["off"] = True
-                return None
-        r.raise_for_status()
-        try:
-            text = r.json()["choices"][0]["message"]["content"].strip()
-        except Exception:  # noqa: BLE001
-            print("llm bad body", r.status_code, r.headers.get("content-type"), r.text[:200].replace("\n", " "))
-            raise
-        text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
-        if "[" not in text:
-            print("llm no list:", LLM_MODELS[LLM["mi"]], text[:200].replace("\n", " "))
-            raise ValueError("no list")
-        try:
-            out = _json.loads(text[text.find("["): text.rfind("]") + 1])
-        except ValueError:
-            if len(lines) > 1:  # model broke the JSON (quotes inside titles): translate the halves separately
-                LLM["used"] -= 1
-                h = len(lines) // 2
-                a, b = _llm_tr(lines[:h]), _llm_tr(lines[h:])
-                return a + b if a is not None and b is not None else None
-            raise
-        if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
-            LLM["ok"] += 1
+    sysmsg = LLM_SYS + (f"\n용어집:\n{terms}" if terms else "")
+    for p in _active():
+        out = _call(p, lines, sysmsg)
+        if out is not None:
             return out
-        print("llm size mismatch", len(out) if isinstance(out, list) else type(out), len(lines))
-    except Exception as ex:  # noqa: BLE001
-        print("llm fail", type(ex).__name__, str(ex)[:120])
-    LLM["fails"] = LLM.get("fails", 0) + 1
-    if LLM["fails"] >= 3:
+        if len(lines) > 6 and not _p_state(p)["off"]:  # broken JSON on a big batch: halves on the same provider
+            h = len(lines) // 2
+            a = _call(p, lines[:h], sysmsg)
+            b = _call(p, lines[h:], sysmsg) if a is not None else None
+            if a is not None and b is not None:
+                return a + b
+    if not _active():
         LLM["off"] = True
     return None
+
+
+def llm_report() -> str:
+    return " | ".join(f"{p['name']} {_p_state(p)['ok']}/{_p_state(p)['used']}{' off' if _p_state(p)['off'] else ''}"
+                      for p in PROVIDERS if _p_state(p)["used"] or _p_state(p)["listed"])
 
 
 def _llm_batches(chunk: list[str], max_chars: int = 2200) -> list[list[str]]:
