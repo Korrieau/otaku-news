@@ -27,6 +27,9 @@ FEEDS = [
     {"name": "電撃ホビー", "url": "https://hobby.dengeki.com/feed/", "region": "JP", "domain": "hobby.dengeki.com"},
     {"name": "FuRyu", "url": "https://www.furyu.jp/news/rss", "region": "JP", "domain": "furyu.jp"},
     {"name": "インサイド グッズ", "url": "https://www.inside-games.jp/rss/category/goods.rdf", "region": "JP", "domain": "inside-games.jp"},
+    # Official press releases (goods, collabs, cafes, events) and collab trackers
+    {"name": "PR TIMES", "url": "https://prtimes.jp/index.rdf", "region": "JP", "domain": "prtimes.jp"},
+    {"name": "コラボカフェ", "url": "https://collabo-cafe.com/feed", "region": "JP", "domain": "collabo-cafe.com"},
     # China / Japan game industry & smartphone media
     {"name": "游戏陀螺", "url": "https://www.youxituoluo.com/feed", "region": "CN", "domain": "youxituoluo.com"},
     {"name": "AppBank", "url": "https://www.appbank.net/feed", "region": "JP", "domain": "appbank.net"},
@@ -230,3 +233,12 @@ GNEWS += [("ufotable cafe コラボ", "ja"), ("アニメイト コラボ グッ�
           ("GiGO コラボ", "ja"), ("一番くじ ゲーム", "ja"), ("POP UP PARADE ゲーム", "ja"), ("米哈游 官方周边", "zh-CN"), ("鹰角 官方周边", "zh-CN")]
 GNEWS += [("体験版 配信開始 ADV", "ja"), ("ノベルゲーム 発売日決定", "ja"), ("美少女 ゲーム Steam 発売", "ja"), ("Steam 体験版 アニメ調", "ja"),
           ("TCG デジタル 配信", "ja"), ("ブシロード 新作 ゲーム", "ja"), ("インディー ゲーム 魔法少女", "ja")]
+# Press-release / collab tracker searches (wider than the RSS window)
+GNEWS += [(q, "ja") for q in ("site:prtimes.jp コラボ ゲーム", "site:prtimes.jp コラボ アニメ", "site:prtimes.jp コラボカフェ", "site:prtimes.jp 公式グッズ ゲーム",
+                              "site:prtimes.jp グッズ アニメ 発売", "site:prtimes.jp ポップアップストア アニメ", "site:prtimes.jp フィギュア 予約開始",
+                              "site:prtimes.jp 一番くじ", "site:prtimes.jp VTuber コラボ", "site:collabo-cafe.com コラボ", "site:collabo-cafe.com グッズ",
+                              "コラボ 開催決定 ゲーム", "コラボグッズ 受注", "コラボキャンペーン アニメ ローソン", "コラボ ファミリーマート アニメ",
+                              "コラボ セブンイレブン アニメ", "ポップアップストア 開催 アニメ", "POP UP SHOP ゲーム 開催")]
+GNEWS += [(q, "ko") for q in ("서브컬처 팝업스토어", "게임 팝업스토어 오픈", "애니 팝업스토어 오픈", "콜라보 카페 오픈 게임", "콜라보 굿즈 예약", "편의점 콜라보 애니",
+                              "애니메이트 콜라보", "게임 공식 굿즈 예약 판매")]
+GNEWS += [(q, "zh-CN") for q in ("联动 官宣 二次元", "联动周边 预售", "快闪店 二次元 游戏", "官方周边 预售 游戏")]

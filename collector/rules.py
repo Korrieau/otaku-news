@@ -58,7 +58,7 @@ TRUSTED = (
     "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "kotobukiya.co.jp",
     "amiami.jp", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
-    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com",
+    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com",
     # CN / TW
     "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
     "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
@@ -199,6 +199,12 @@ def is_sub(it: dict) -> bool:
         if re.search(COLLAB_RE, title, re.I) and re.search(WORK_RE, title, re.I):
             return True  # collab with an anime/game work (any IP)
         return bool(re.search(GOODS_RE + "|" + COLLAB_RE, title, re.I)) and mentions_game(title)
+    if it["src"] == "PR TIMES":  # all press releases: keep goods/collab/anime-game announcements about a known work
+        tt = title + " " + it.get("text", "")[:200]
+        return bool(re.search(GOODS_RE + "|" + COLLAB_RE + "|" + ANI_CORE + "|事前登録|リリース|配信開始|生放送", title, re.I)) and \
+            (mentions_game(tt) or bool(re.search(r"アニメ|ゲーム|VTuber|ホロライブ|にじさんじ|漫画|マンガ|ライトノベル", title)))
+    if it["src"] == "コラボカフェ":
+        return True
     if it["src"] in GOODS_FEEDS:
         return bool(re.search(GOODS_RE, title, re.I)) or mentions_game(title)
     if it["src"] == "MoguLive":  # also covers VR/XR; keep only VTuber news
@@ -450,7 +456,69 @@ def detect_lang(t: str, default: str) -> str:
     return "en" if default in ("ja", "ko") or default.startswith("zh") else default
 
 
-def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
+# ---------------------------------------------------------------- LLM translation (GitHub Models, free with the Actions token)
+LLM = {"budget": int(__import__("os").environ.get("LLM_BUDGET", "40")), "used": 0, "off": False, "ok": 0}
+LLM_SYS = ("너는 한국 서브컬처(게임·애니·버튜버·굿즈) 뉴스 전문 번역가다. 입력은 JSON 문자열 배열이다. 각 항목을 한국 게임 매체 기사처럼 자연스러운 한국어로 번역한다.\n"
+           "규칙: 1) 게임·작품·캐릭터·회사 이름은 한국 정식 명칭을 쓴다(용어집 우선). 한국 정식명이 없으면 원어 발음대로 한글 음역한다. "
+           "2) 한자·가나·영어 원문을 남기지 않는다(Ver., PV, CBT 같은 약어와 숫자는 유지). 3) 일본 인명은 일본어 읽기로 음역한다(예: 黛冬優子=마유즈미 후유코). "
+           "4) 「」『』는 그대로 둔다. 5) 사실·숫자·날짜를 바꾸지 않는다. 6) 문장을 자르거나 요약하지 않는다.\n"
+           "출력은 입력과 같은 개수·순서의 JSON 문자열 배열 하나만. 다른 말, 코드블록 금지.")
+
+
+def llm_ready() -> bool:
+    import os
+    return bool(os.environ.get("GITHUB_TOKEN")) and not LLM["off"] and LLM["used"] < LLM["budget"]
+
+
+def _llm_tr(lines: list[str]) -> list[str] | None:
+    """Translate one batch with GitHub Models. None on failure (caller falls back to Google)."""
+    import json as _json
+    import os
+    if not llm_ready():
+        return None
+    gl = {k: v for k, v in GLOSSARY.items() if len(k) >= 2 and any(k in ln for ln in lines)}
+    terms = "\n".join(f"{k}={v}" for k, v in list(gl.items())[:60])
+    LLM["used"] += 1
+    try:
+        r = requests.post("https://models.github.ai/inference/chat/completions",
+                          headers={"Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}", "Content-Type": "application/json"},
+                          json={"model": os.environ.get("LLM_MODEL", "openai/gpt-4.1-mini"), "temperature": 0.2,
+                                "messages": [{"role": "system", "content": LLM_SYS + (f"\n용어집:\n{terms}" if terms else "")},
+                                             {"role": "user", "content": _json.dumps(lines, ensure_ascii=False)}]}, timeout=90)
+        if r.status_code in (401, 403, 404, 429):
+            print("llm off:", r.status_code, r.text[:160])
+            LLM["off"] = True
+            return None
+        r.raise_for_status()
+        text = r.json()["choices"][0]["message"]["content"].strip()
+        text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        out = _json.loads(text[text.find("["): text.rfind("]") + 1])
+        if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
+            LLM["ok"] += 1
+            return out
+        print("llm size mismatch", len(out) if isinstance(out, list) else type(out), len(lines))
+    except Exception as ex:  # noqa: BLE001
+        print("llm fail", type(ex).__name__, str(ex)[:120])
+    LLM["fails"] = LLM.get("fails", 0) + 1
+    if LLM["fails"] >= 3:
+        LLM["off"] = True
+    return None
+
+
+def _llm_batches(chunk: list[str], max_chars: int = 1400) -> list[list[str]]:
+    out, cur, n = [], [], 0
+    for t in chunk:
+        if cur and (n + len(t) > max_chars or len(cur) >= 25):
+            out.append(cur)
+            cur, n = [], 0
+        cur.append(t)
+        n += len(t)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False) -> list[str]:
     """Translate to Korean, keeping order. Uses and fills `cache` (src text -> ko).
     Texts that could not be translated come back unchanged and are not cached (retried next run)."""
     if sl == "ko":
@@ -491,6 +559,18 @@ def translate(texts: list[str], sl: str, cache: dict) -> list[str]:
             for t, o in zip(chunk, out):
                 cache[t] = _restore(o)
             continue
+        rest = []
+        for b in _llm_batches(chunk):
+            o2 = _llm_tr([t.replace("\n", " ") for t in b])
+            if o2 is None:
+                rest += b
+                continue
+            for t, o in zip(b, o2):
+                cache[t] = o.strip()
+        if not rest or llm_only:
+            continue
+        chunk = rest
+        src = [_apply_glossary(t.replace("\n", " ")) for t in chunk]
         out = _gtx(src, lg)
         if out is None:
             time.sleep(4)

@@ -607,7 +607,7 @@ def main():
     raw.extend(fetch_gnews())
     try:
         import official
-        offs = official.hoyo()
+        offs = official.all_official()
         raw.extend(offs)
         log("official", len(offs))
     except Exception as ex:  # noqa: BLE001
@@ -807,6 +807,28 @@ def main():
                 x["tv"] = 4
                 x["summary"] = rules.tidy(x.get("summary") or "")
         log("retranslated (glossary v3)", sum(1 for x in redo if x.get("tv") == 4), "of", len(redo))
+    # LLM pass: re-translate stored titles/summaries with the quality translator (budget-limited, newest first)
+    if rules.llm_ready():
+        trc = state.setdefault("tr", {})
+        lq = sorted([x for x in items.values() if x.get("tv") != 5 and x.get("lang", "ko") != "ko" and x.get("title_orig")],
+                    key=lambda x: x["published"], reverse=True)[:120]
+        by_l: dict = {}
+        for x in lq:
+            by_l.setdefault(x["lang"], []).append(x)
+        n_ok = 0
+        for sl, grp in by_l.items():
+            texts = [x["title_orig"] for x in grp] + [x["summary_orig"] for x in grp if x.get("summary_orig")]
+            fresh: dict = {}
+            rules.translate(texts, sl, fresh, llm_only=True)
+            for x in grp:
+                if x["title_orig"] in fresh:
+                    x["title"] = fresh[x["title_orig"]]
+                    trc[x["title_orig"]] = x["title"]
+                    if x.get("summary_orig") and x["summary_orig"] in fresh and not x.get("art"):
+                        x["summary"] = rules.tidy(fresh[x["summary_orig"]])
+                    x["tv"] = 5
+                    n_ok += 1
+        log("llm retranslated", n_ok, "of", len(lq), "| requests", rules.LLM["used"], "ok", rules.LLM["ok"], "off", rules.LLM["off"])
     pending = [x for x in items.values() if x.get("tr_pending")][:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
