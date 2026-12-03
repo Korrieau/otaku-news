@@ -96,11 +96,11 @@
   const thumbOf = (x) => x.image || GAME_IMG[x.game] || "";
   function card(x, i = 0) {
     const c = catOf(x), im = thumbOf(x), more = (x.also || []).length, sum = x.summary || "";
-    const th = `<div class="nc-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 100)}</div>`;
-    return `<button class="nc rise${sum ? "" : " nosum"}${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
-      <div class="nc-meta"><span class="nc-cat ${CAT[c][1]}">${CAT[c][0]}</span>${x.official ? '<span class="nc-off">공식</span>' : ""}${ico(x.domain)}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
-      <h3>${esc(x.title)}</h3>
-      <div class="nc-row">${sum ? `<p>${esc(sum)}</p>` : ""}${th}</div>${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</button>`;
+    const label = x.game && !/^\[/.test(x.game) ? x.game : CAT[c][0];
+    return `<button class="nc2 rise${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
+      <div class="nc2-l"><span class="nc2-g ${CAT[c][1]}">${esc(label)}</span><div class="nc2-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 110)}</div></div>
+      <div class="nc2-r"><div class="nc-meta">${x.official ? '<span class="nc-off">공식</span>' : `<span class="nc2-c">${CAT[c][0]}</span>`}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
+      <h3>${esc(x.title)}</h3>${sum ? `<p>${esc(sum)}</p>` : ""}${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</div></button>`;
   }
   function gcard(x, i = 0) {
     const c = catOf(x);
@@ -422,7 +422,7 @@
     const b = $$("#chanbar button")[i], ind = $("#ind");
     if (b) { ind.style.width = b.offsetWidth - 16 + "px"; ind.style.transform = `translateX(${b.offsetLeft + 8}px)`; b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }
     if (location.hash !== "#" + CHANNELS[i][0]) history.replaceState(null, "", "#" + CHANNELS[i][0]);
-    $$(".dk").forEach((d) => d.classList.toggle("on", d.dataset.sheet === "home" && i === 0));
+    $$(".dk").forEach((d) => d.classList.toggle("on", (d.dataset.sheet === "home" && i === 0) || (d.dataset.goch && d.dataset.goch === CHANNELS[i][0])));
   }
   function goCh(key, smooth = true) {
     const i = Math.max(0, CHANNELS.findIndex(([k]) => k === key));
@@ -740,17 +740,8 @@
   $("#guideOk").onclick = () => { $("#guide").hidden = true; store.set("on-guide", "1"); };
 
   // ---------- iOS standalone height fix (viewport shorter than the screen -> black strip at the bottom) ----------
-  function fitScreen() {
-    const sa = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-    if (!sa) return;
-    const portrait = innerHeight > innerWidth;
-    const full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-    const gap = Math.round(full - innerHeight);
-    const de = document.documentElement;
-    if (gap > 8 && gap < 140) { de.style.setProperty("--gap", gap + "px"); de.classList.add("ios-gap"); }
-    else { de.style.removeProperty("--gap"); de.classList.remove("ios-gap"); }
-  }
-  fitScreen(); addEventListener("resize", fitScreen); addEventListener("orientationchange", () => setTimeout(fitScreen, 300));
+  // standalone layout: the shell is pinned to the screen (no document scroll, no height math)
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) document.documentElement.classList.add("sa");
 
   // ---------- boot ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -162,6 +162,7 @@ GAMES += [
     ["바이스 슈발츠 온라인", "ヴァイスシュヴァルツ オンライン", "ヴァイスシュヴァルツオンライン", "ヴァイスシュヴァルツ", "Weiss Schwarz"],
     ["PUKEY GODDESS SHOT TRICK", "PUKEY GODDESS", "Drunken Goddess Reflux", "ゲロ女神"],
     ["어나더 에덴", "アナザーエデン", "アナデン", "Another Eden", "아나덴"], ["약사의 혼잣말", "薬屋のひとりごと", "Apothecary Diaries"],
+    ["몬스터 헌터 나우", "モンハンNow", "モンハンNOW", "Monster Hunter Now", "몬헌 나우"], ["몬스터 헌터", "モンスターハンター", "モンハン", "Monster Hunter", "몬헌"],
     ["단간론파", "ダンガンロンパ", "Danganronpa"], ["슈타인즈 게이트", "シュタインズ・ゲート", "STEINS;GATE"],
     ["아틀리에 시리즈", "アトリエ", "Atelier"], ["페르소나", "ペルソナ", "Persona"], ["궤적 시리즈", "軌跡シリーズ", "Trails"],
     ["블루 프로토콜", "ブループロトコル", "Blue Protocol"], ["테일즈 오브", "テイルズ オブ", "Tales of"],
