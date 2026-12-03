@@ -931,3 +931,5 @@ html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 12px)!important}
 /* game name bar laid over the top of the image */
 .nc2-th .nc2-g,.u-row .u-th .u-gn{position:absolute;left:0;right:0;top:0;z-index:2;margin:0;border-radius:0;padding:4px 6px;font:800 11px/1.2 var(--f-body);color:#fff;text-align:center;-webkit-line-clamp:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;opacity:.94}
 .u-row .u-th .u-gn{background:var(--accent)}
+/* game name over the image: plain text on a soft shade, no colored box */
+.nc2-th .nc2-g,.u-row .u-th .u-gn,.nc2-th .nc2-g[class*="c-"]{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,0))!important;padding:5px 6px 12px;text-align:left;text-shadow:0 1px 2px rgba(0,0,0,.6);opacity:1}
