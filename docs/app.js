@@ -116,7 +116,7 @@
     const label = x.game && !/^\[/.test(x.game) ? x.game : CAT[c][0];
     return `<button class="nc2 rise${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
       <h3>${esc(cleanTitle(x))}</h3>
-      <div class="nc2-l"><span class="nc2-g ${CAT[c][1]}">${esc(label)}</span><div class="nc2-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 110)}</div></div>
+      <div class="nc2-l"><div class="nc2-th${im ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(im, 110)}<span class="nc2-g ${CAT[c][1]}">${esc(label)}</span></div></div>
       <div class="nc2-r"><div class="nc-meta">${x.official ? '<span class="nc-off">공식</span>' : `<span class="nc2-c">${CAT[c][0]}</span>`}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
       ${sum ? `<p>${esc(sum)}</p>` : ""}${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</div></button>`;
   }
@@ -240,7 +240,7 @@
   const GUIDE_T = /予想|予測|まとめ|攻略|いつ[開実始]|されるか|される[？?]|육성 요소|우선도|공략|예상/;
   const isUpd = (x) => x.official || (isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && x.upd === true);
   function updRow(x) {
-    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><b class="u-tt">${x.official ? '<i class="u-off">공식</i>' : ""}${esc(cleanTitle(x))}</b><span class="u-l"><span class="u-th has-img">${img(thumbOf(x), 110)}</span>${x.game && !/^\[/.test(x.game) ? `<span class="u-gn">${esc(x.game)}</span>` : ""}</span><span class="u-tx">${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
+    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><b class="u-tt">${x.official ? '<i class="u-off">공식</i>' : ""}${esc(cleanTitle(x))}</b><span class="u-l"><span class="u-th has-img">${img(thumbOf(x), 110)}${x.game && !/^\[/.test(x.game) ? `<span class="u-gn">${esc(x.game)}</span>` : ""}</span></span><span class="u-tx">${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }
   PAGES.update = () => {
     const all = FEED.items.filter(isUpd);
