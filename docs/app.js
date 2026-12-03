@@ -102,11 +102,26 @@
       <div class="nc2-r"><div class="nc-meta">${x.official ? '<span class="nc-off">공식</span>' : `<span class="nc2-c">${CAT[c][0]}</span>`}<span>${esc(x.src)}</span><span>·</span><span>${ago(x.published)}</span>${x.importance >= 3 ? '<span class="nc-hot">중요</span>' : ""}</div>
       <h3>${esc(x.title)}</h3>${sum ? `<p>${esc(sum)}</p>` : ""}${more ? `<span class="nc-also">외 ${more}곳 보도</span>` : ""}</div></button>`;
   }
+  // goods: what it is (type), whose it is (IP), and where it stands (status) at a glance
+  const G_TYPE = [["kuji", "제일복권", /一番くじ|くじ|제일복권|이치방쿠지/i], ["prize", "프라이즈", /プライズ|프라이즈|クレーンゲーム/i],
+    ["popup", "팝업·카페", /ポップアップ|팝업|カフェ|카페|ストア|스토어|ショップ|pop ?up/i], ["collab", "콜라보", /コラボ|콜라보|联动|聯動|联名|collab/i],
+    ["fig", "피규어", /フィギュア|피규어|スケール|스케일|ねんどろいど|넨도로이드|figma|POP UP PARADE|アクスタ/i]];
+  const gType = (x) => { const t = (x.title_orig || "") + " " + x.title; const m = G_TYPE.find(([, , r]) => r.test(t)); return m ? m : ["etc", "굿즈"]; };
+  const G_STAT = [[/予約開始|予約受付|受注|예약 ?(개시|접수|시작)|수주|预售|预约/i, "예약 중"], [/発売決定|발매 ?결정|商品化|상품화|立体化|입체화/i, "발매 결정"],
+    [/発売|발매|販売開始|판매 ?(개시|시작)|出荷|출하/i, "발매"], [/開催|개최|オープン|오픈/i, "진행"]];
+  const gStat = (x) => { const t = (x.title_orig || "") + " " + x.title; const m = G_STAT.find(([r]) => r.test(t)); return m ? m[1] : ""; };
+  const gTitle = (t) => (t || "").replace(/【[^】]*】/g, " ").replace(/\[[^\]]*(예약|발매|출하|공개|추가)[^\]]*\]/g, " ").replace(/\s{2,}/g, " ").trim();
   function gcard(x, i = 0) {
     const c = catOf(x);
+    const [, tl] = gType(x);
+    const st = gStat(x);
+    const ip = x.game || "";
+    const d = x.event_date ? x.event_date.slice(5).replace("-", ".") : "";
     return `<button class="gcard rise" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 10) * 0.03}s">
-      <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image, 200)}</div>
-      <div class="meta">${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div><h3>${esc(x.title)}</h3></button>`;
+      <div class="gimg${x.image ? " has-img" : ""}" style="background:${GR[c] || GR.gds}"><span class="mono">${mono(x)}</span>${img(x.image, 240)}
+        <span class="g-type">${esc(tl)}</span>${st ? `<span class="g-st">${esc(st)}${d ? " " + d : ""}</span>` : ""}</div>
+      ${ip ? `<span class="g-ip">${esc(ip)}</span>` : ""}<h3>${esc(gTitle(x.title))}</h3>
+      <div class="meta">${ico(x.domain)}${esc(x.src)} · ${ago(x.published)}</div></button>`;
   }
   function mini(x) {
     const c = catOf(x);
@@ -355,15 +370,22 @@
     return `<div class="ph"><h2>MANGA<small>판매 순위 · 신작 · 소식</small></h2></div>${seg("mangaSeg", [["rank", "판매 순위"], ["new", "신작 연재"], ["news", "소식"]], ST.mangaSeg)}${body}`;
   };
 
-  const MAKERS = [["all", "전체"], ["gsc", "굿스마일"], ["koto", "코토부키야"], ["alter", "알터"], ["mf", "맥스팩토리"], ["prize", "프라이즈"], ["kuji", "제일복권"], ["anx", "애니플렉스"], ["game", "게임 공식"]];
-  const MK_RX = { gsc: /グッドスマイル|グッスマ|ねんどろいど|POP UP PARADE|굿스마일|넨도로이드/i, koto: /コトブキヤ|壽屋|코토부키야/i, alter: /アルター|ALTER|알터/i, mf: /マックスファクトリー|figma|맥스팩토리/i,
-    prize: /プライズ|セガ|タイトー|フリュー|FuRyu|バンダイスピリッツ|프라이즈/i, kuji: /一番くじ|くじ|제일복권/i, anx: /ANIPLEX|アニプレックス|애니플렉스/i };
+  const G_SEG = [["all", "전체"], ["game", "게임 공식"], ["fig", "피규어"], ["prize", "프라이즈"], ["kuji", "제일복권"], ["collab", "콜라보"], ["popup", "팝업·카페"]];
   PAGES.goods = () => {
-    let arr = FEED.items.filter((x) => x.goods);
-    if (ST.goodsMk === "game") arr = arr.filter((x) => x.game);
-    else if (ST.goodsMk !== "all") arr = arr.filter((x) => MK_RX[ST.goodsMk].test((x.title_orig || "") + " " + x.title + " " + x.src));
-    return `<div class="ph"><h2>GOODS<small>굿즈 · 피규어 · 프라이즈</small></h2><span class="count">${arr.length}건</span></div>${chips("goodsMk", MAKERS, ST.goodsMk)}
-      ${arr.length ? `<div class="ggrid">${arr.slice(0, 80).map(gcard).join("")}</div>` : empty("해당 굿즈가 없어요", "다른 제작사를 골라보세요")}`;
+    const all = FEED.items.filter((x) => x.goods);
+    let arr = all;
+    if (ST.goodsMk === "game") arr = arr.filter((x) => x.game && !ANIME_IPS.has(x.game));
+    else if (ST.goodsMk !== "all") arr = arr.filter((x) => gType(x)[0] === ST.goodsMk);
+    const seg = G_SEG.map(([k, l]) => [k, k === "all" ? `${l} ${all.length}` : l]);
+    // group by IP so a title's goods sit together; unknown IP last
+    const by = new Map();
+    for (const x of arr) { const k = x.game || "기타"; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+    const groups = [...by.entries()].sort((a, b) => (a[0] === "기타") - (b[0] === "기타") || b[1][0].published.localeCompare(a[1][0].published));
+    const body = ST.goodsMk === "all" || ST.goodsMk === "game"
+      ? groups.slice(0, 40).map(([g, xs]) => `<div class="g-sec"><div class="sec-t"><b>${esc(g)}</b><small>${xs.length}건</small></div><div class="ggrid">${xs.slice(0, 6).map(gcard).join("")}</div></div>`).join("")
+      : `<div class="ggrid">${arr.slice(0, 80).map(gcard).join("")}</div>`;
+    return `<div class="ph"><h2>GOODS<small>게임·애니 굿즈 · 피규어 · 콜라보</small></h2><span class="count">${arr.length}건</span></div>${chips("goodsMk", seg, ST.goodsMk)}
+      ${arr.length ? body : empty("해당 굿즈가 없어요", "다른 분류를 골라보세요")}`;
   };
 
   PAGES.collab = () => {

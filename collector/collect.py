@@ -1014,10 +1014,12 @@ def main():
                     x["game"] = ko_
             for zh_k, ko_v in TAPTAP_EVENT_KO.items():
                 x["title"] = x["title"].replace(f"[중국 {zh_k} ", f"[중국 {ko_v} ")
-        # goods: only goods of a known game / anime IP
-        if x.get("cat") == "gds" and not x.get("game"):
-            items.pop(k)
-            continue
+        # goods: subculture only (games, anime, VTuber, Vocaloid, bishoujo figures) - not western comics / kids' toys / mecha model kits
+        if x.get("goods") and not x.get("game"):
+            gt = (x.get("title_orig") or "") + " " + x["title"]
+            if re.search(rules.GOODS_NONSUB, gt, re.I) or not re.search(rules.GOODS_SUB, gt, re.I):
+                items.pop(k)
+                continue
         # renamed / dropped auto-tracked Chinese games
         if x.get("official") and x.get("game") in state.get("cn_ko_fix", {}):
             nk = state["cn_ko_fix"][x["game"]]
