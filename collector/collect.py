@@ -239,6 +239,33 @@ def fetch_taptap_calendar(days: int = 30) -> list[dict]:
 _TR_CACHE = None
 
 
+def fetch_amiami(n: int = 60) -> list[dict]:
+    """AmiAmi: newly opened pre-orders (figures, goods). Cloudflare may refuse datacenter IPs; then nothing is added."""
+    out = []
+    try:
+        r = HTTP.get("https://api.amiami.com/api/v1.0/items", params={"pagemax": n, "pagecnt": 1, "lang": "eng", "s_st_list_newitem_available": 1,
+                     "s_sortkey": "regtimed"}, headers={"X-User-Key": "amiami_dev", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36"}, timeout=20)
+        if r.status_code != 200 or "json" not in r.headers.get("content-type", ""):
+            log("amiami blocked", r.status_code)
+            return out
+        rows = r.json().get("items") or []
+    except Exception as ex:  # noqa: BLE001
+        log("amiami fail", type(ex).__name__)
+        return out
+    for it in rows:
+        name = (it.get("gname") or "").strip()
+        if not name or re.search(rules.GOODS_NONSUB, name, re.I):
+            continue
+        url = f"https://www.amiami.com/eng/detail/?gcode={it.get('gcode')}"
+        thumb = it.get("thumb_url") or ""
+        rel = (it.get("releasedate") or "")[:10]
+        out.append({"id": hid(url), "url": url, "title": name, "text": f"{it.get('maker_name') or ''} · 발매 {rel}".strip(" ·"),
+                    "image": ("https://img.amiami.com" + thumb) if thumb.startswith("/") else thumb, "published": iso(NOW),
+                    "src": "아미아미", "domain": "amiami.com", "region": "GL", "kind": "news", "_ami": rel})
+    log("amiami ok", len(out))
+    return out
+
+
 def fetch_youtube() -> list[dict]:
     vids = []
     cutoff = NOW - timedelta(days=21)
@@ -453,12 +480,19 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
     kept = []
     for it in new:
-        if not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
+        if it.get("_ami") is not None:
+            g_ = rules.guess_game(it["title"])
+            if not g_ and not re.search(rules.GOODS_SUB + r"|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
+                continue
+        elif not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
             continue
         it.update(rules.classify(it))
         if it.get("_off"):  # official notice: always an update of that game
             it.update({"game": it["_off"], "upd": True, "official": True, "goods": False, "cat": "off" if it.get("cat") == "off" else "upd"})
             it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
+        if it.get("_ami") is not None:
+            it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": rules.guess_game(it["title"]) or "",
+                       "event_date": it["_ami"] if re.match(r"\d{4}-\d{2}-\d{2}$", it["_ami"]) else None, "event_label": "발매"})
         if it.get("_bh"):  # China licence approval
             it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
                        "importance": 2 if it["_bh"] == "판호" else 3})
@@ -684,6 +718,7 @@ def main():
     tap = fetch_taptap()
     global _TR_CACHE
     _TR_CACHE = state.setdefault("tr", {})
+    raw.extend(fetch_amiami())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -940,7 +975,7 @@ def main():
     for it in kept:
         it.pop("text", None)
         it.pop("_tt", None)
-        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq"):
+        for k in ("feed_url", "_ko", "_rank", "_cal", "gn", "_bili", "gq", "_ami", "_bh"):
             it.pop(k, None)
         it["ai"] = client is not None
         it["sv"] = 4
@@ -992,7 +1027,7 @@ def main():
             x["points"] = b["points"]
             x["summary"] = rules.join_points(b["points"]) or x.get("summary", "")
     log("articles", made, "of", len(cand))
-    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호"}
+    feed_names = {f[0] if isinstance(f, (tuple, list)) else f.get("name") for f in FEEDS} | {"TapTap", "bilibili", "ファミ通", "중국 판호", "아미아미"}
     from games import CN_KO
     ALIAS_KO = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
     for k in list(items):
