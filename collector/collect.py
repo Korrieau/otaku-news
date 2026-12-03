@@ -1836,17 +1836,20 @@ def main():
     # generic card images (site logo / shared OGP / favicon / "no image"): use the article's own first picture instead, else none
     GENERIC_IMG = re.compile(r"favicon|ogtag\.png|noimage|no_image|/ogp\.(jpg|png)$|app-banner|assets/images/ogp|_ogp_?\d*\.(png|jpg)$|default[-_]?(og|share)", re.I)
     img_n = collections.Counter(x.get("image") for x in items_list if x.get("image") and not x.get("shop"))
+    # pictures that sit in many article pages are site banners, not the article's own picture
+    art_imgs = {}
+    for x in items_list:
+        if not x.get("shop") and x.get("art"):
+            try:
+                art_imgs[x["id"]] = load_json(DATA / "a" / f"{x['id']}.json", {}).get("imgs") or []
+            except Exception:  # noqa: BLE001
+                pass
+    art_n = collections.Counter(i for v in art_imgs.values() for i in set(v))
     for x in items_list:
         u = x.get("image") or ""
         if not u or not (GENERIC_IMG.search(u) or (img_n[u] >= 3 and not x.get("shop"))):
             continue
-        alt = ""
-        try:
-            a_ = load_json(DATA / "a" / f"{x['id']}.json", {})
-            alt = next((i for i in (a_.get("imgs") or []) if i and not GENERIC_IMG.search(i) and img_n.get(i, 0) < 3), "")
-        except Exception:  # noqa: BLE001
-            pass
-        x["image"] = alt
+        x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not GENERIC_IMG.search(i) and img_n.get(i, 0) < 3 and art_n[i] < 3), "")
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS})}
