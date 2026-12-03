@@ -69,7 +69,7 @@ TRUSTED = (
     "animeanime.jp", "natalie.mu", "animatetimes.com", "gamespark.jp", "prtimes.jp", "collabo-cafe.com", "hobby.watch.impress.co.jp",
     "game.watch.impress.co.jp", "hobby.dengeki.com", "figsoku.net", "hobbyjapan.co.jp", "news.walkerplus.com", "mantan-web.jp", "anime.eiga.com",
     "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "shop.hololivepro.com", "nijisanji-store.com", "yostar.store", "alter-web.jp", "1kuji.com", "aniplexplus.com", "kotobukiya.co.jp", "kotobukiya.co.jp",
-    "amiami.jp", "amiami.com", "goodsmile.com", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
+    "amiami.jp", "amiami.com", "miyoushe.com", "goodsmile.com", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
     "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
     # CN / TW

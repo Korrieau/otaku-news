@@ -307,7 +307,7 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -402,6 +402,37 @@ def fetch_shops() -> list[dict]:
 # Official goods shops on Shopify (products.json is public): VTuber agencies and game publishers
 SHOPIFY = [("홀로라이브 공식샵", "shop.hololivepro.com", "홀로라이브"), ("니지산지 공식샵", "nijisanji-store.com", "니지산지"),
            ("요스타 공식샵", "yostar.store", "")]
+
+
+# HoYoverse official goods: each game's goods account on miyoushe (China, where the goods are released first)
+MIYOUSHE_GOODS = [("218080295", "원신", "ys"), ("378227948", "붕괴: 스타레일", "sr"), ("378227983", "젠레스 존 제로", "zzz"), ("50111872", "붕괴3rd", "bh3")]
+GOODS_POST = re.compile(r"周边|新品|手办|上新|开售|预售|贩售|商品|盲盒|服饰|徽章|立牌|玩偶|粘土人|联名")
+
+
+def fetch_miyoushe(days: int = 30) -> list[dict]:
+    out = []
+    for uid, ip, slug in MIYOUSHE_GOODS:
+        try:
+            rows = HTTP.get("https://bbs-api.miyoushe.com/post/wapi/userPost", params={"uid": uid, "size": 20},
+                            headers=SHOP_UA, timeout=20).json()["data"]["list"]
+        except Exception as ex:  # noqa: BLE001
+            log("miyoushe fail", ip, type(ex).__name__)
+            continue
+        n = 0
+        for r in rows:
+            q = r.get("post") or {}
+            dt = datetime.fromtimestamp(int(q.get("created_at") or 0), timezone.utc)
+            subj = " ".join((q.get("subject") or "").split())
+            if NOW - dt > timedelta(days=days) or not GOODS_POST.search(subj) or re.search(r"开奖|抽奖|退款|征集|活动开启", subj):
+                continue
+            url = f"https://www.miyoushe.com/{slug}/article/{q['post_id']}"
+            img_ = q.get("cover") or ((q.get("images") or [""])[0])
+            out.append({"id": hid(url), "url": url, "title": subj, "text": re.sub(r"\[图片\]", "", q.get("content") or "")[:300].strip(),
+                        "image": img_, "published": iso(dt), "src": "호요버스 공식 굿즈", "domain": "miyoushe.com", "region": "CN",
+                        "kind": "news", "_ami": "", "_ip": ip})
+            n += 1
+        log("miyoushe", ip, n)
+    return out
 
 
 def fetch_shopify(days: int = 21) -> list[dict]:
@@ -922,6 +953,7 @@ def main():
     raw.extend(fetch_goodsmile())
     raw.extend(fetch_shops())
     raw.extend(fetch_shopify())
+    raw.extend(fetch_miyoushe())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
