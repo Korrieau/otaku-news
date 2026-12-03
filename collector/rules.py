@@ -447,7 +447,8 @@ def _restore(s: str) -> str:
 
 
 import time as _time
-TR_DEADLINE = [_time.time() + 22 * 60]  # collect.py resets this; past it, translation calls fail fast (run must finish in time)
+T0 = _time.time()
+TR_DEADLINE = [T0 + 22 * 60]  # collect.py resets this; past it, translation calls fail fast (run must finish in time)
 
 
 def tr_time_left() -> bool:

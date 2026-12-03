@@ -411,17 +411,20 @@ GOODS_POST = re.compile(r"周边|新品|手办|上新|开售|预售|贩售|商�
 
 
 def fetch_miyoushe(days: int = 30) -> list[dict]:
-    out = []
+    out, fails = [], 0
     for uid, ip, slug in MIYOUSHE_GOODS:
         rows = None
-        for _try in range(3):  # the server is in China and slow from abroad
+        if fails >= 2:  # host unreachable this run: do not burn the time budget
+            break
+        for _try in range(2):  # the server is in China and slow from abroad
             try:
                 rows = HTTP.get("https://bbs-api.miyoushe.com/post/wapi/userPost", params={"uid": uid, "size": 20},
-                                headers=SHOP_UA, timeout=45).json()["data"]["list"]
+                                headers=SHOP_UA, timeout=(8, 20)).json()["data"]["list"]
                 break
             except Exception as ex:  # noqa: BLE001
                 log("miyoushe retry", ip, type(ex).__name__)
         if rows is None:
+            fails += 1
             continue
         n = 0
         for r in rows:
@@ -787,7 +790,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
     kept = []
     for it in new:
         if it.get("_ami") is not None:
-            g_ = rules.guess_game(it["title"]) or it.get("_ip")
+            g_ = it.get("_ip") or rules.guess_game(it["title"])
             if not g_ and it.get("src") not in SHOP_SRC and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
                 continue
         elif not it.get("_off") and not it.get("_bh") and not rules.is_sub(it):
@@ -799,7 +802,7 @@ def rule_pass(new: list[dict], state: dict) -> list[dict]:
                        "cat": "gds" if og_ else ("off" if it.get("cat") == "off" else "upd")})
             it["importance"] = rules.importance(it["title"], it["cat"], True, game=it["game"])
         if it.get("_ami") is not None:
-            it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": rules.guess_game(it["title"]) or it.get("_ip") or "",
+            it.update({"cat": "gds", "goods": True, "collab": False, "upd": False, "importance": 1, "game": it.get("_ip") or rules.guess_game(it["title"]) or "",
                        "event_date": it["_ami"] if re.match(r"\d{4}-\d{2}-\d{2}$", it["_ami"]) else None, "event_label": "발매"})
         if it.get("_bh"):  # China licence approval
             it.update({"cat": "new", "game": "" if it["_bh"] == "판호" else it["_bh"], "goods": False, "collab": False, "upd": False,
@@ -1108,7 +1111,7 @@ def main():
     uniq, keys = {}, {x2: 1 for x2 in state.get("title_keys", [])}
     for it in sorted(by_id.values(), key=lambda x: (bool(x.get("gn")), x["published"])):
         k = re.sub(r"[\W_]+", "", it["title"].lower())[:36]
-        if k in keys or k in uniq:
+        if (k in keys and not (it.get("src") in SHOP_SRC and it["id"] not in stored_ids)) or k in uniq:
             seen[it["id"]] = iso(NOW)
             continue
         uniq[k] = it
@@ -1250,6 +1253,9 @@ def main():
                 x["summary"] = rules.tidy(x.get("summary") or "")
         log("retranslated (glossary v3)", sum(1 for x in redo if x.get("tv") == 4), "of", len(redo))
     # LLM pass: re-translate stored titles/summaries with the quality translator (budget-limited, newest first)
+    # the Gemini pass always gets its own few minutes, even when collecting ran long (job limit is 35 min)
+    import time as _tm
+    rules.TR_DEADLINE[0] = max(rules.TR_DEADLINE[0], min(_tm.time() + 8 * 60, rules.T0 + 29 * 60))
     if rules.llm_ready():
         trc = state.setdefault("tr", {})
         lq = sorted([x for x in items.values() if (x.get("tv") != 5 or rules.RESID.search(x["title"] + " " + (x.get("summary") or "")))
@@ -1358,6 +1364,8 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        if x.get("cat") == "iss" and not re.search(rules.ISSUE_RE, x["title"] + " " + (x.get("title_orig") or ""), re.I):
+            x["cat"] = "upd" if x.get("game") else "new"
         for f_ in ("summary", "text"):  # older new-game items: Chinese TapTap tags -> Korean
             if x.get(f_) and "태그:" in x[f_]:
                 x[f_] = re.sub(r"태그: ([^\n·]*)", lambda m: "태그: " + rules.tag_ko([t.strip() for t in re.split(r",\s*", m[1])]), x[f_])
