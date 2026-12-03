@@ -179,7 +179,7 @@
     const upd = it.filter(isUpd).slice(0, 4);
     const aniTop = (FEED.ranks.anime_season || []).slice(0, 3);
     const orc = (FEED.ranks.manga_oricon || []).slice(0, 3);
-    const goods = it.filter((x) => x.goods && x.shop && x.image).slice(0, 4);
+    const goods = it.filter((x) => x.goods && (x.shop || !it.some((y) => y.shop)) && x.image).slice(0, 4);
     const upAt = FEED.updated_at ? new Date(FEED.updated_at) : null;
     return `<div class="hero2 rise"><div class="h-date"><small>TODAY</small><b>${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}</b><em>${wd}</em>${upAt ? `<span class="h-upd">${String(upAt.getHours()).padStart(2, "0")}:${String(upAt.getMinutes()).padStart(2, "0")} 수집</span>` : ""}</div>
         <div class="h-stats"><button data-goch="game"><b>${fresh.length}</b><small>새 소식</small></button><button id="bellBtn2"><b>${hot.length}</b><small>중요</small></button><button data-goch="update"><b>${it.filter(isUpd).length}</b><small>업데이트</small></button></div>
@@ -385,7 +385,8 @@
   const G_SEG = [["all", "전체"], ["res", "예약 중"], ["kr", "국내 판매"], ["game", "게임"], ["fig", "피규어"], ["kuji", "제일복권"], ["collab", "콜라보"]];
   PAGES.goods = () => {
     // products only (shop listings with price / status); goods news stays in the news feed
-    const all = FEED.items.filter((x) => x.goods && x.shop);
+    const hasShop = FEED.items.some((x) => x.shop);
+    const all = FEED.items.filter((x) => x.goods && (x.shop || !hasShop));
     let arr = all;
     if (ST.goodsMk === "game") arr = arr.filter((x) => x.game && !ANIME_IPS.has(x.game));
     else if (ST.goodsMk === "res") arr = arr.filter((x) => (x.status || "").includes("예약"));
