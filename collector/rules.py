@@ -374,15 +374,28 @@ def _restore(s: str) -> str:
 
 
 def _gtx(lines: list[str], sl: str) -> list[str] | None:
+    """Free Google endpoint; falls back to the second public endpoint when the first is rate limited."""
     try:
         r = requests.post("https://translate.googleapis.com/translate_a/single",
                           params={"client": "gtx", "sl": sl, "tl": "ko", "dt": "t"},
                           data={"q": "\n".join(lines)}, timeout=20)
         r.raise_for_status()
         out = "".join(x[0] for x in r.json()[0] if x and x[0]).split("\n")
+        if len(out) == len(lines):
+            return out
     except Exception:
-        return None
-    return out if len(out) == len(lines) else None
+        pass
+    try:
+        r = requests.post("https://clients5.google.com/translate_a/t", params={"client": "dict-chrome-ex", "sl": sl, "tl": "ko"},
+                          data=[("q", ln) for ln in lines], timeout=25)
+        r.raise_for_status()
+        js = r.json()
+        out = [(x[0] if isinstance(x, list) else x) for x in js]
+        if len(out) == len(lines) and all(isinstance(o, str) for o in out):
+            return out
+    except Exception:
+        pass
+    return None
 
 
 _CLAUDE_STATE = {"ok": None, "fails": 0}
@@ -517,7 +530,12 @@ def _fix_residual(cache: dict, keys: list):
     frags = sorted({m.group(0) for k in bad for m in RESID.finditer(cache.get(k, "")) if len(m.group(0)) >= 2 and not re.search(r"\d", m.group(0))})
     if not frags:
         return
-    out = _gtx([_apply_glossary(f) for f in frags], "auto") or []
-    done = {f: _restore(o).strip() for f, o in zip(frags, out) if o and not RESID.search(_restore(o))}
+    done: dict = {}
+    for lg in ("ja", "auto", "zh-CN"):  # names the first pass keeps in kanji: try other source languages until no CJK is left
+        todo_f = [f for f in frags if f not in done]
+        if not todo_f:
+            break
+        out = _gtx([_apply_glossary(f) for f in todo_f], lg) or []
+        done.update({f: _restore(o).strip() for f, o in zip(todo_f, out) if o and not RESID.search(_restore(o))})
     for k in bad:
         cache[k] = re.sub(r"\s{2,}", " ", RESID.sub(lambda m: done.get(m.group(0), m.group(0)), cache[k])).strip()

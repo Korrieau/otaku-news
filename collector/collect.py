@@ -203,7 +203,8 @@ def fetch_taptap() -> list[dict]:
 
 
 TAPTAP_EVENT_KO = {"首发": "출시", "上线": "출시", "测试": "테스트", "删档测试": "테스트", "不删档测试": "테스트", "预约": "사전예약", "开启预约": "사전예약",
-                   "版本更新": "업데이트", "新版本更新": "업데이트", "更新": "업데이트", "公测": "정식 오픈", "内测": "테스트", "付费测试": "테스트"}
+                   "版本更新": "업데이트", "新版本更新": "업데이트", "更新": "업데이트", "公测": "정식 오픈", "内测": "테스트", "付费测试": "테스트",
+                   "预下载": "사전 다운로드", "开放下载": "다운로드 오픈", "首曝": "최초 공개", "定档": "출시일 확정", "直播": "생방송", "前瞻": "사전 방송"}
 
 
 def fetch_taptap_calendar(days: int = 30) -> list[dict]:
@@ -438,9 +439,11 @@ def apply_translation(items: list[dict], cache: dict):
         texts = [x["title_orig"] for x in group] + [x.get("summary_orig", "") for x in group]
         rules.translate(texts, sl, cache)
         for x in group:
-            x["title"] = cache.get(x["title_orig"], x["title_orig"])
+            prev_t, prev_s = x.get("title", ""), x.get("summary", "")
+            had_ko = rules.HANGUL.search(prev_t or "") and prev_t != x["title_orig"]
+            x["title"] = cache.get(x["title_orig"]) or (prev_t if had_ko else x["title_orig"])
             if x.get("summary_orig"):
-                x["summary"] = cache.get(x["summary_orig"], x["summary_orig"])
+                x["summary"] = cache.get(x["summary_orig"]) or (prev_s if prev_s and rules.HANGUL.search(prev_s) else x["summary_orig"])
             x["tr_pending"] = x["title_orig"] not in cache
 
 
