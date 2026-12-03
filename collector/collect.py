@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).parent))
 from sources import FAMITSU, FEEDS, GNEWS, TAPTAP_LISTS, TAPTAP_TAGS, YOUTUBE  # noqa: E402
 import rules  # noqa: E402
-from games import GAMES  # noqa: E402
+from games import EXCL_RX, GAMES  # noqa: E402
 import anime  # noqa: E402
 import rankings  # noqa: E402
 
@@ -928,6 +928,22 @@ def resolve_gnews(it: dict):
         pass
 
 
+def page_image(url: str) -> str:
+    """Best picture for an article page: og:image (not a logo/favicon), else a YouTube embed's thumbnail."""
+    try:
+        r = HTTP.get(url, timeout=12)
+        if not r.ok:
+            return ""
+        h = r.text[:400000]
+    except Exception:  # noqa: BLE001
+        return ""
+    im = og_image_from(r.url, h)
+    if im and not re.search(r"favicon|appicon|logo|noimage|no_image|/ogp\.(jpg|png)|default[-_]?(og|share)|_tap_appicon", im, re.I):
+        return im
+    m = re.search(r"youtube(?:-nocookie)?\.com/embed/([\w-]{11})", h)
+    return f"https://i.ytimg.com/vi/{m.group(1)}/hqdefault.jpg" if m else ""
+
+
 def og_meta(url: str) -> tuple[str, str]:
     try:
         r = HTTP.get(url, timeout=10)
@@ -1306,7 +1322,7 @@ def fetch_upcoming(state: dict) -> list[dict]:
             names[en] = ko if ko and ko != en else en
     out = []
     for r_ in rows:
-        if len(r_["en"]) < 4 or re.search(r"King'?s ?Raid|STAR LEAP|Haikyu", r_["en"], re.I):
+        if len(r_["en"]) < 4 or re.search(EXCL_RX + '|Haikyu', r_["en"] + (r_.get("ko") or ""), re.I):
             continue
         ko = rules.guess_game(r_["en"]) or r_.get("ko") or names.get(r_["en"]) or r_["en"]
         if not r_.get("indie"):  # Steam titles stay a list only (plain words like "Pink Light" would mis-tag news)
@@ -1589,6 +1605,16 @@ def main():
             if "upd" not in x:
                 x["upd"] = not x.get("goods") and bool(re.search(rules.UPD_RE, (x.get("title_orig") or "") + " " + x["title"], re.I)) and bool(rules.mentions_game((x.get("title_orig") or "") + " " + x["title"]))
             x["sv"] = 4
+    # backfill missing pictures (feeds without images, PV posts with only a YouTube embed); capped per run
+    noimg = [x for x in items.values() if not x.get("image") and not x.get("shop") and x.get("src") not in ("TapTap", "bilibili")
+             and "news.google.com" not in x["url"] and (x.get("img_try") or 0) < 2][:80]
+    if noimg:
+        with ThreadPoolExecutor(8) as ex:
+            for x, im in zip(noimg, ex.map(lambda y: page_image(y["url"]), noimg)):
+                x["img_try"] = (x.get("img_try") or 0) + 1
+                if im:
+                    x["image"] = im
+        log("image backfill", sum(1 for x in noimg if x.get("image")), "/", len(noimg))
     # backfill empty summaries of stored items from the article description (capped per run)
     blank = [x for x in items.values() if not x.get("summary") and x.get("src") not in ("TapTap", "bilibili")
              and "news.google.com" not in x["url"] and not x.get("og_tried")][:150]
@@ -1758,7 +1784,7 @@ def main():
         if x.get("src") in GENERAL_SHOPS | {"아미아미"} and x.get("cat") == "gds" and not _major_ip(x):
             items.pop(k)
             continue
-        if x.get("cat") != "ani" and re.search(r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐!! ?(ALL|FLY)|Haikyuu!! ?(ALL|FLY)", (x.get("game") or "") + " " + x["title"], re.I):
+        if re.search(EXCL_RX, (x.get("game") or "") + " " + x["title"] + " " + (x.get("title_orig") or "") + " " + (x.get("src") or ""), re.I) and not (x.get("cat") == "ani" and "하이큐" in x["title"] and not re.search("ALL|FLY", x["title"])):
             items.pop(k)  # games the user dropped
             continue
         if x.get("src") in SHOP_SRC and x.get("cat") == "gds":
@@ -1779,7 +1805,10 @@ def main():
             g_ = rules.guess_game(x.get("title_orig") or x["title"]) or rules.guess_game(x["title"])
             if g_ and g_ != x.get("game"):
                 x["game"] = g_
-        for a_, b_ in (("음양师", "음양사"), ("사ザ비", "사자비"), ("도카~ン", "도카~앙"), ("库洛游戏", "쿠로게임즈"), ("MIRESI", "미래시")):
+        if "collabo-cafe.com/zh-han" in x.get("url", ""):  # Google News hands out the Chinese AMP copy (no picture)
+            x["url"] = re.sub(r"/zh-han[st]/", "/", x["url"]).replace("?amp=1", "")
+            x.pop("img_try", None)
+        for a_, b_ in (("음양师", "음양사"), ("사ザ비", "사자비"), ("도카~ン", "도카~앙"), ("库洛游戏", "쿠로게임즈"), ("MIRESI", "미래시"), ("플류", "후류")):
             x["title"] = x["title"].replace(a_, b_)
             if x.get("summary"):
                 x["summary"] = x["summary"].replace(a_, b_)
@@ -1852,7 +1881,7 @@ def main():
     zh_titles = [g["title"] for g in tap]
     names = dict(zip(zh_titles, rules.translate(zh_titles, "zh-CN", tcache)))
     charts = []
-    for g in sorted([g for g in tap if "reserve" in g["ranks"]], key=lambda g: g["ranks"]["reserve"])[:15]:
+    for g in sorted([g for g in tap if "reserve" in g["ranks"] and not re.search(EXCL_RX, g["title"] + names.get(g["title"], ""))], key=lambda g: g["ranks"]["reserve"])[:15]:
         charts.append({"title": g["title"], "title_ko": names.get(g["title"], ""), "rank": g["ranks"]["reserve"],
                        "reserve": g["reserve"], "icon": g["icon"], "banner": g["banner"], "url": g["url"], "tags": g["tags"]})
 
@@ -1936,12 +1965,30 @@ def main():
         if not u or not (GENERIC_IMG.search(u) or (img_n[u] >= 3 and not x.get("shop"))):
             continue
         x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not GENERIC_IMG.search(i) and img_n.get(i, 0) < 3 and art_n[i] < 3), "")
+    # official notices (Naver Lounge etc.) start with the same header banner ("공지사항.gif", "<game>.png", "_800x236")
+    # under a new URL each time: spot it by file name repeated within the same source and take the post's own picture
+    from urllib.parse import unquote as _uq
+    fname = lambda u: _uq(u.split("?")[0].rsplit("/", 1)[-1]).lower()
+    by_src: dict = collections.defaultdict(collections.Counter)
+    for x in items_list:
+        if x.get("official") and not x.get("shop"):
+            for i in set([x.get("image") or ""] + art_imgs.get(x["id"], [])):
+                if i:
+                    by_src[x["src"]][fname(i)] += 1
+    BANNER_RX = re.compile(r"_\d{3,4}x\d{2,3}\.|^(공지|공지사항|이벤트|업데이트|점검|notice|event|banner|header|title)[\w-]{0,6}\.(gif|png|jpe?g)$", re.I)
+    for x in items_list:
+        if not x.get("official") or x.get("shop") or not x.get("image") or "taptap" in (x.get("domain") or ""):
+            continue
+        cnt = by_src[x["src"]]
+        is_ban = lambda i: (cnt[fname(i)] >= 2 and not re.search(r"\d{4}x\d{3,4}", fname(i))) or bool(BANNER_RX.search(fname(i)))
+        if is_ban(x["image"]):
+            x["image"] = next((i for i in art_imgs.get(x["id"], []) if i and not is_ban(i) and not GENERIC_IMG.search(i)), "")
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", [])}
     save_json(DATA / "feed.json", out)
     # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load
-    DROP = {"summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
+    DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
     lite = dict(out, items=[{k: v for k, v in x.items() if k not in DROP and v not in (None, "", False, [], {})} for x in items_list])
     (DATA / "app.json").write_text(json.dumps(lite, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("discovered games", discover_games(items_list, state))

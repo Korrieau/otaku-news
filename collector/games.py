@@ -238,4 +238,7 @@ CN_SKIP = {"我在地府打麻将", "想成为Galgame领域大神！！！", "�
 
 # Games the user does not want tracked (also blocks auto-discovery and the upcoming list)
 EXCLUDED = {"킹스레이드 리버스", "KING's RAID RE:VERSE", "King's Raid RE:VERSE", "킹스 레이드 리버스",
-            "환상수호전 스타 리프", "Suikoden STAR LEAP", "하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers", "하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH"}
+            "환상수호전 스타 리프", "Suikoden STAR LEAP", "하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers", "하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH",
+            "농구소녀: 비약의 정점", "篮球少女：飞跃巅峰", "진혼가 왕의 귀환", "镇魂街王者归来"}
+# titles to drop everywhere (user asked to stop tracking these; SAMANSA is a short-film app, not subculture)
+EXCL_RX = r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐!! ?(ALL|FLY)|Haikyuu!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ"

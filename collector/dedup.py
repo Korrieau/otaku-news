@@ -53,6 +53,12 @@ def cluster(items: list[dict]) -> list[dict]:
     tags = [_tags(x) for x in arr]
     ts = [_ts(x) for x in arr]
     par = list(range(len(arr)))
+    # rare words (a new character, a sub-title, a rival game) shared by two titles usually mean the same story
+    words = [{w for w in _norm(x.get("title", "")).split() if len(w) >= 3 and w not in STOP and not w.isdigit()} for x in arr]
+    df: dict = {}
+    for ws in words:
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
 
     def root(k):
         while par[k] != k:
@@ -74,7 +80,10 @@ def cluster(items: list[dict]) -> list[dict]:
             if "TapTap" in (a.get("src"), b.get("src")) and not same_event:
                 continue
             sim = len(grams[i] & grams[j]) / max(1, min(len(grams[i]), len(grams[j])))
-            if same_event or sim >= (0.45 if same_game else 0.72):
+            gname = _norm(a.get("game") or "").replace(" ", "")
+            rare = {w for w in words[i] & words[j] if df.get(w, 0) <= 5 and w not in gname}
+            same_story = bool(rare) and ts[j] - ts[i] <= 2 * 86400 and sim >= 0.22 and (same_game or not (a.get("game") or b.get("game")))
+            if same_event or same_story or sim >= (0.45 if same_game else 0.72):
                 par[root(j)] = root(i)
     groups: dict = {}
     for k in range(len(arr)):
