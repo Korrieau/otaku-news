@@ -241,8 +241,8 @@ EXCLUDED = {"킹스레이드 리버스", "KING's RAID RE:VERSE", "King's Raid RE
             "환상수호전 스타 리프", "Suikoden STAR LEAP", "하이큐!! ALL 챌린저스", "Haikyuu!! ALL Challengers", "하이큐!! FLY HIGH", "ハイキュー!! FLY HIGH",
             "농구소녀: 비약의 정점", "篮球少女：飞跃巅峰", "진혼가 왕의 귀환", "镇魂街王者归来",
             "가디언 테일즈", "블루 프로토콜: 스타 레조넌스", "인피니티 니키", "뉴럴 클라우드",
-            "에버소울", "어비스디아", "테일즈 오브", "옥토패스 트래블러", "몬스터 헌터 나우", "신월동행"}
+            "에버소울", "어비스디아", "테일즈 오브", "옥토패스 트래블러", "몬스터 헌터 나우", "신월동행", "아우터플레인"}
 # titles to drop everywhere (user asked to stop tracking these; SAMANSA is a short-film app, not subculture)
-EXCL_RX = r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐!! ?(ALL|FLY)|Haikyuu!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ|가디언 ?테일즈|가테\b|ガーディアンテイルズ|坎公骑冠剑|Guardian Tales|스타 ?레조넌스|Star Resonance|星痕共鸣|スターレゾナンス|인피니티 ?니키|Infinity Nikki|无限暖暖|インフィニティニキ|뉴럴 ?클라우드|Neural Cloud|云图计划|ニューラルクラウド|에버소울|EVERSOUL|エバーソウル|어비스디아|ABYSSDIA|テイルズ オブ|Tales of (Crown|the Rays|Arise)|테일즈 ?오브|옥토패스|OCTOPATH|オクトパス|몬스터 ?헌터 ?나우|Monster Hunter Now|モンハンNow|モンスターハンターNow|신월동행|新月同行"
+EXCL_RX = r"킹스 ?레이드|King'?s ?Raid|스타 ?리프|STAR LEAP|하이큐!! ?(ALL|FLY)|Haikyuu!! ?(ALL|FLY)|농구 ?소녀|篮球少女|진혼가|镇魂街|SAMANSA|사만사|サマンサ|가디언 ?테일즈|가테\b|ガーディアンテイルズ|坎公骑冠剑|Guardian Tales|스타 ?레조넌스|Star Resonance|星痕共鸣|スターレゾナンス|인피니티 ?니키|Infinity Nikki|无限暖暖|インフィニティニキ|뉴럴 ?클라우드|Neural Cloud|云图计划|ニューラルクラウド|에버소울|EVERSOUL|エバーソウル|어비스디아|ABYSSDIA|テイルズ オブ|Tales of (Crown|the Rays|Arise)|테일즈 ?오브|옥토패스|OCTOPATH|オクトパス|몬스터 ?헌터 ?나우|Monster Hunter Now|モンハンNow|モンスターハンターNow|신월동행|新月同行|아우터 ?플레인|OUTERPLANE|アウタープレーン"
 # game-only exclusions (their anime/manga news stays)
 EXCL_GAME_RX = r"원펀맨|ワンパンマン|One ?Punch|죠죠|ジョジョ|JoJo"

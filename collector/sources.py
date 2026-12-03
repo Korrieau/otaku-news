@@ -116,7 +116,6 @@ YOUTUBE = [
     {"name": "림버스 컴퍼니", "id": "UCpqyr6h4RCXCEswHlkSjykA"},
     {"name": "브라운더스트2", "id": "UCmnj4VhKgycXSq3-GrQhhgQ"},
     {"name": "에픽세븐", "id": "UC4dV8Fy1GiqjxU4OQ6ZoKWw"},
-    {"name": "아우터플레인", "id": "UCj3n-ek2lSiQygcnV37GVTg"},
     {"name": "카운터사이드", "id": "UCvNBKDs5bGeftQOiQEadCqA"},
     {"name": "카오스 제로 나이트메어", "id": "UCniAsoSWiHsfeCJNJPZ0Jzg"},
     {"name": "로스트 소드", "id": "UCvb8orEp01kckmXnWLWMHSQ"},
@@ -148,8 +147,6 @@ YOUTUBE = [
     {"name": "몬길: STAR DIVE", "id": "UCrn3H0BHw8GfkS1rSxB6VxA"},
     {"name": "몬길: STAR DIVE (글로벌)", "id": "UCsnkSQS7hdq8YNw1JFtpB6Q"},
     {"name": "미래시: 보이지 않는 미래", "id": "UCmtdlGhnYxhlWha33eU77vA"},
-    {"name": "어비스디아 (링게임즈)", "id": "UCm-8Qc4YStTVfHhz_oLjEQA"},
-    {"name": "어비스디아 (일본)", "id": "UCrw9x4ZeauCA6dyl2Sk1K1g"},
     {"name": "펄인블루 (일본)", "id": "UCb6mJcC7xh5ovM9Hjri_MWA"},
     {"name": "일곱 개의 대죄: 오리진", "id": "UCWVxnmAekZ2xQeO8jaE3F6A"},
     {"name": "망각전야 (Morimens)", "id": "UCmypF8gN8kHYBcbziVEQRcg"},
@@ -219,8 +216,8 @@ UPDATE_GAMES = [
     ("헤븐 번즈 레드", "ヘブバン"), ("벽람항로", "アズールレーン"), ("리버스 1999", "リバース1999"), ("소녀전선2", None),
     ("듀엣 나이트 어비스", None), ("이환", "異環"), ("아주르 프로밀리아", "アズールプロミリア"), ("홀로라이브 드림즈", "ホロライブドリームス"),
     ("그랑블루 판타지", "グラブル"), ("프린세스 커넥트", "プリコネ"), ("무기미도", None), ("스텔라 소라", "ステラソラ"),
-    ("몬길 STAR DIVE", None), ("세븐나이츠 리버스", None), ("로스트 소드", None), ("아우터플레인", None),
-    ("카제나", None), ("페르소나5 X", None), ("소녀전선 블루코버넌트", None), ("스트리노바", None), ("에버소울", None),
+    ("몬길 STAR DIVE", None), ("세븐나이츠 리버스", None), ("로스트 소드", None),
+    ("카제나", None), ("페르소나5 X", None), ("소녀전선 블루코버넌트", None), ("스트리노바", None),
 ]
 GNEWS += [(f"{ko} 업데이트", "ko", "upd") for ko, ja in UPDATE_GAMES] + [(f"{ja} アップデート", "ja", "upd") for ko, ja in UPDATE_GAMES if ja]
 
