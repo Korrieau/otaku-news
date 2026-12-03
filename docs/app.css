@@ -883,3 +883,13 @@ body.shell{position:fixed;inset:0;height:auto;overflow:hidden}
 .gcard .g-price b{font:800 15px/1.1 var(--f-body);color:var(--ink)}
 .gcard .g-price small{font-size:11px;color:var(--muted)}
 .gcard .g-date{font:700 11.5px/1.2 var(--f-body);color:#D9467A}
+
+/* solid top/bottom bars (no see-through blur) */
+:root{--bar:#ffffff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bar:#121848}}
+:root[data-theme="dark"]{--bar:#121848}
+body::before,.hdr,.chanbar,.dock,.tabs{background:var(--bar)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* iOS standalone: fill the area under the dock */
+html.sa,html.sa body.shell{height:calc(100% + var(--gap,0px))}
+html.sa .dock{bottom:calc(-1 * var(--gap,0px))}
+html.sa .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px) - var(--gap,0px))}

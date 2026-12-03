@@ -792,7 +792,19 @@
 
   // ---------- iOS standalone height fix (viewport shorter than the screen -> black strip at the bottom) ----------
   // standalone layout: the shell is pinned to the screen (no document scroll, no height math)
-  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) document.documentElement.classList.add("sa");
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) {
+    const H = document.documentElement;
+    H.classList.add("sa");
+    // iOS standalone: the layout viewport can end short of the screen bottom (by the status-bar height) -> stretch to the real screen
+    const fit = () => {
+      const scr = innerWidth < innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+      const gap = scr - innerHeight;
+      H.style.setProperty("--gap", (gap > 0 && gap < 140 ? gap : 0) + "px");
+    };
+    fit();
+    addEventListener("resize", fit);
+    addEventListener("orientationchange", () => setTimeout(fit, 300));
+  }
 
   // ---------- boot ----------
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
