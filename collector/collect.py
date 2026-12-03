@@ -1364,13 +1364,20 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
-        if x.get("cat") == "iss" and not re.search(rules.ISSUE_RE, x["title"] + " " + (x.get("title_orig") or ""), re.I):
+        if x.get("src") == "그리프라인 공식샵" and "엔드필드" in x["title"]:
+            x["game"] = "명일방주: 엔드필드"
+        if x.get("cat") == "iss" and not re.search(rules.ISSUE_RE, x["title"], re.I):
             x["cat"] = "upd" if x.get("game") else "new"
         for f_ in ("summary", "text"):  # older new-game items: Chinese TapTap tags -> Korean
             if x.get(f_) and "태그:" in x[f_]:
                 x[f_] = re.sub(r"태그: ([^\n·]*)", lambda m: "태그: " + rules.tag_ko([t.strip() for t in re.split(r",\s*", m[1])]), x[f_])
                 x[f_] = re.sub(r"\s*·\s*태그: *$", "", x[f_]).strip()
-        x["title"] = x["title"].replace("음양师", "음양사")
+        for a_, b_ in (("음양师", "음양사"), ("사ザ비", "사자비"), ("도카~ン", "도카~앙"), ("库洛游戏", "쿠로게임즈")):
+            x["title"] = x["title"].replace(a_, b_)
+            if x.get("summary"):
+                x["summary"] = x["summary"].replace(a_, b_)
+        if x.get("summary"):
+            x["summary"] = re.sub(r"[\u4e00-\u9fff]{2,6}", lambda m: rules.TAG_KO.get(m[0], m[0]), x["summary"])
         for f_ in ("title", "summary"):
             if x.get(f_):
                 x[f_] = re.sub(r"\s*丨\s*", " | ", x[f_])
