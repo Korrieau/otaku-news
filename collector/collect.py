@@ -1552,8 +1552,8 @@ def main():
         state["cn_new"] = [{"ko": r[0], "zh": r[1][0], "app_id": r[2]} for r in new_rows]
         log("taptap new games", len(news_g), "tracked", len(new_rows))
         cn_list = new_rows + cn_list
-        tto = official.taptap_official(cn_list, xua, state.setdefault("tt_groups", {}), per_game=3, max_games=140)
-        log("official taptap", len(tto), "games", len(cn_list))
+        tto = official.taptap_official(cn_list, xua, state.setdefault("tt_groups", {}), per_game=5, max_games=140)
+        log("official taptap", len(tto), "games", len(cn_list), "| api", official.TT_STATS)
         offs += tto
         raw.extend(offs)
         log("official", len(offs))

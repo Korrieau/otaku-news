@@ -462,11 +462,36 @@ TT_STRONG = re.compile(r"测试招募|测试资格|实机|定档|公测|首曝|�
 TT_SKIP = re.compile(r"反馈|集中贴|创作者激励|生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
 
 
+_TT_S = requests.Session()
+_TT_S.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+                      "Referer": "https://www.taptap.cn/"})
+TT_STATS = {"calls": 0, "retries": 0, "fails": 0, "last": 0.0}
+
+
 def _tt_get(path: str, xua: str, **params):
+    """TapTap web API, paced and retried: it refuses bursts from data-center IPs, and one refused call used to drop
+    a game's notices for the whole run."""
+    import time as _t
     params["X-UA"] = xua
-    r = requests.get(f"{TT}/{path}", params=params, timeout=12, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-                                                                        "Referer": "https://www.taptap.cn/"})
-    return r.json().get("data") or {}
+    for attempt in range(4):
+        gap = _t.time() - TT_STATS["last"]
+        if gap < 0.4:
+            _t.sleep(0.4 - gap)
+        TT_STATS["last"] = _t.time()
+        TT_STATS["calls"] += 1
+        try:
+            r = _TT_S.get(f"{TT}/{path}", params=params, timeout=15)
+            if r.status_code == 200:
+                j = r.json()
+                if j.get("success", True) is not False:
+                    return j.get("data") or {}
+        except Exception:  # noqa: BLE001
+            pass
+        if attempt < 3:
+            TT_STATS["retries"] += 1
+            _t.sleep((1.5, 4, 9)[attempt])
+    TT_STATS["fails"] += 1
+    raise RuntimeError("taptap " + path)
 
 
 TT_APP = {"붕괴3rd": 10056}  # TapTap apps a name search gets wrong (崩壊3rd -> the JP-name app)
@@ -509,7 +534,7 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
                     g = _tt_get("group/v1/detail", xua, app_id=app["id"]).get("group") or {}
                     c.update({"app": app["id"], "group": g.get("id")})
             except Exception:  # noqa: BLE001
-                pass
+                continue  # TapTap refused: look up again next run (a cached miss would hide the game for 14 days)
             cache[zh] = c
         if not c.get("group"):
             continue
