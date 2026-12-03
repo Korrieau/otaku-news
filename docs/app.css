@@ -912,3 +912,13 @@ html.sa body::before{height:calc(env(safe-area-inset-top,0px) + 12px)!important}
 .up-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up-t small{font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .up-row em{flex:none;font:700 12px var(--f-disp);font-style:normal;color:var(--accent)}
+
+/* news box: title on its own top line, then image left + details right */
+.nc2{grid-template-columns:96px minmax(0,1fr);row-gap:9px}
+.nc2>h3{grid-column:1/-1;padding-left:2px}
+.nc2-th{width:96px;height:72px}
+.nc2 p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.u-row{grid-template-columns:92px minmax(0,1fr);row-gap:8px}
+.u-row>.u-tt{grid-column:1/-1;padding-right:18px}
+.u-row .u-tt .u-off{margin-right:6px;vertical-align:1px}
+.u-row small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
