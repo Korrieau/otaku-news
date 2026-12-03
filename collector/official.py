@@ -249,9 +249,54 @@ def bangdream_jp(n: int = 8) -> list[dict]:
     return out
 
 
+def umamusume_jp(n: int = 10) -> list[dict]:
+    rows = requests.get("https://umamusume.jp/api/ajax/pr_info_index", params={"format": "json", "announce_label": 0, "device": "",
+                        "per_page": n, "page": 1}, headers=UA, timeout=15).json().get("information_list") or []
+    out = []
+    for r in rows:
+        title = clean_title(r.get("title", ""))
+        if not title or JP_SKIP.search(title):
+            continue
+        aid = r["announce_id"]
+        try:
+            d = requests.get("https://umamusume.jp/api/ajax/pr_info_detail", params={"format": "json", "announce_id": aid},
+                             headers=UA, timeout=15).json().get("detail") or {}
+        except Exception:  # noqa: BLE001
+            d = {}
+        paras, imgs = _body(d.get("message", ""))
+        pub = datetime.strptime(r["post_at"], "%Y-%m-%d %H:%M:%S").replace(tzinfo=KST_TZ).astimezone(timezone.utc)
+        out.append(_jp_item("우마무스메", f"https://umamusume.jp/news/detail/?id={aid}", title, paras, imgs, pub, r.get("image") or ""))
+    return out
+
+
+def pjsekai_jp(n: int = 8) -> list[dict]:
+    base = "https://pjsekai.sega.jp/master-data"
+    rows = requests.get(f"{base}/json/news/index.json", headers=UA, timeout=15).json()["news"]
+    rows = sorted(rows, key=lambda r: -r["publishedAt"])[: n * 2]
+    out = []
+    for r in rows:
+        title = clean_title(r.get("title", ""))
+        if not title or JP_SKIP.search(title) or r.get("category") in ("announce", "campaign") or "採用作品" in title:
+            continue
+        try:
+            body = requests.get(f"{base}/json/news/{r['hash']}.json", headers=UA, timeout=15).json().get("body", "")
+        except Exception:  # noqa: BLE001
+            body = ""
+        imgs = [f"{base}/image/news/{m}" for m in re.findall(r"!\[[^\]]*\]\(([^)\s]+)\)", body) if not m.startswith("http")][:6]
+        text = re.sub(r"!\[[^\]]*\]\([^)]*\)|\[([^\]]*)\]\([^)]*\)", r"\1", body)
+        paras = [re.sub(r"^[#>*\-\s]+|\*\*", "", ln).strip() for ln in text.split("\n")]
+        paras = [p_ for p_ in paras if len(p_) >= 6][:30]
+        pub = datetime.fromtimestamp(r["publishedAt"] / 1000, tz=timezone.utc)
+        thumb = f"{base}/image/news/{r['thumbImage']}" if r.get("thumbImage") else ""
+        out.append(_jp_item("프로젝트 세카이", f"https://pjsekai.sega.jp/news/archive/index.html?hash={r['hash']}", title, paras, imgs, pub, thumb))
+        if len(out) >= n:
+            break
+    return out
+
+
 def jp_official() -> list[dict]:
     out = []
-    for fn in (bluearchive_jp, fgo_jp, bangdream_jp):
+    for fn in (bluearchive_jp, fgo_jp, bangdream_jp, umamusume_jp, pjsekai_jp):
         try:
             out += fn()
         except Exception as ex:  # noqa: BLE001
@@ -288,8 +333,15 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
     """games: [(korean name, [chinese names])]. cache: name -> {"group": id, "app": id, "t": ts} (also caches misses)."""
     import time as _t
     out, now = [], int(_t.time())
-    for ko, names in games[:max_games]:
+    for row in games[:max_games]:
+        ko, names = row[0], row[1]
         zh, c = names[0], None
+        if len(row) > 2 and row[2] and not (cache.get(names[0]) or {}).get("group"):
+            try:
+                g = _tt_get("group/v1/detail", xua, app_id=row[2]).get("group") or {}
+                cache[names[0]] = {"t": now, "app": row[2], "group": g.get("id")}
+            except Exception:  # noqa: BLE001
+                pass
         for nm in names:  # first alias that resolves to a TapTap group
             c = cache.get(nm)
             zh = nm
@@ -333,4 +385,30 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
             n += 1
             if n >= per_game:
                 break
+    return out
+
+
+def taptap_new_games(xua: str, pages: int = 25) -> list[dict]:
+    """Chinese anime-style games that are in development / pre-registration or launched within a year, from TapTap's 二次元 tag."""
+    import time as _t
+    now, out, seen = _t.time(), [], set()
+    for tag in ("二次元", "美少女"):
+        for pg in range(pages):
+            try:
+                lst = _tt_get("app-tag/v1/by-tag", xua, tag=tag, sort="hits", limit=10, **{"from": pg * 10}).get("list") or []
+            except Exception:  # noqa: BLE001
+                break
+            if not lst:
+                break
+            for a in lst:
+                if a.get("id") in seen or "应用" in (a.get("title_labels") or []):
+                    continue
+                seen.add(a.get("id"))
+                st = a.get("stat") or {}
+                rel = int(a.get("released_time") or 0)
+                fresh = rel == 0 or rel > now or now - rel < 365 * 86400
+                big = (st.get("reserve_count") or 0) >= 80000 or (rel and (st.get("fans_count") or 0) >= 150000)
+                if fresh and big:
+                    out.append({"title": (a.get("title") or "").strip(), "app_id": a["id"], "released": rel,
+                                "reserve": st.get("reserve_count") or 0, "icon": (a.get("icon") or {}).get("url", "")})
     return out

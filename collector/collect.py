@@ -620,7 +620,32 @@ def main():
             if zhs and g[0] not in skip_cn and g[0] not in rules.ANIME_NAMES:
                 seen_cn.add(g[0])
                 cn_list.append((g[0], sorted(zhs, key=lambda a: -len(a))))
-        tto = official.taptap_official(cn_list, urllib.parse.unquote(TAPTAP_XUA), state.setdefault("tt_groups", {}), per_game=3, max_games=70)
+        # new / in-development Chinese anime-style games found on TapTap (auto-tracked)
+        xua = urllib.parse.unquote(TAPTAP_XUA)
+        try:
+            news_g = official.taptap_new_games(xua)
+        except Exception as ex:  # noqa: BLE001
+            news_g = []
+            log("taptap new games fail", type(ex).__name__)
+        alias_ko = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
+        names_ko = state.setdefault("cn_new_ko", {})
+        todo_tr = [g["title"] for g in news_g if g["title"].replace(" ", "") not in alias_ko and g["title"] not in names_ko]
+        if todo_tr:
+            for zh_, ko_ in zip(todo_tr, rules.translate(todo_tr, "zh-CN", {})):
+                if ko_ and ko_ != zh_:
+                    names_ko[zh_] = ko_.strip()
+        listed = {r[0] for r in cn_list}
+        new_rows = []
+        for g in news_g:
+            ko_ = alias_ko.get(g["title"].replace(" ", "")) or names_ko.get(g["title"])
+            if not ko_ or ko_ in skip_cn or ko_ in listed:
+                continue
+            listed.add(ko_)
+            new_rows.append((ko_, [g["title"]], g["app_id"]))
+        state["cn_new"] = [{"ko": r[0], "zh": r[1][0], "app_id": r[2]} for r in new_rows]
+        log("taptap new games", len(news_g), "tracked", len(new_rows))
+        cn_list = new_rows + cn_list
+        tto = official.taptap_official(cn_list, xua, state.setdefault("tt_groups", {}), per_game=3, max_games=140)
         log("official taptap", len(tto), "games", len(cn_list))
         offs += tto
         raw.extend(offs)

@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  models: read
   pages: write
   id-token: write
 concurrency:
@@ -30,8 +29,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          LLM_BUDGET: "90"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          LLM_BUDGET: "200"
       - name: Commit data
         run: |
           git config user.name "otaku-news-bot"
