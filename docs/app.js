@@ -26,9 +26,11 @@
   const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
   const catOf = (x) => (x.official || (x.upd === true && (x.cat === "upd" || !CAT[x.cat])) ? "up2" : CAT[x.cat] ? x.cat : "upd");
   const CHANNELS = [
-    ["home", "홈"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["anime", "애니"], ["manga", "만화"],
-    ["event", "행사"], ["goods", "굿즈"], ["collab", "콜라보"], ["video", "영상"], ["vtuber", "버튜버"],
+    ["home", "오늘"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["shop", "굿즈·콜라보"],
+    ["event", "행사"], ["animanga", "애니·만화"], ["media", "영상"],
   ];
+  // old channel keys now live inside a merged tab: [tab, sub-view]
+  const SUBCH = { goods: ["shop", "goods"], collab: ["shop", "collab"], anime: ["animanga", "anime"], manga: ["animanga", "manga"], video: ["media", "video"], vtuber: ["media", "vtuber"] };
   const ANIME_SRC = new Set(["アニメ!アニメ!", "Crunchyroll", "Anime Corner"]);
   const RX = {
     vt: /VTuber|Vtuber|Vチューバー|バーチャル|ホロライブ|にじさんじ|hololive|nijisanji|버튜버|홀로라이브|니지산지|스텔라이브|이세계아이돌|VSPO|ぶいすぽ/i,
@@ -37,7 +39,7 @@
   };
 
   let FEED = { items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} };
-  const ST = { gameRg: "all", gameName: "", newSeg: "plan", aniSeg: "rank", gameView: "news", updView: "game", updGame: "", wday: null, mangaSeg: "rank", goodsMk: "all", colRg: "all", vidCat: "all" };
+  const ST = { gameRg: "all", gameName: "", newSeg: "plan", aniSeg: "rank", gameView: "news", updView: "game", updGame: "", wday: null, mangaSeg: "rank", goodsMk: "all", colRg: "all", vidCat: "all", shop: "goods", animanga: "anime", media: "video" };
 
   // ---------- personal state (this phone only) ----------
   const jget = (k, d) => { try { return JSON.parse(store.get(k) || "") || d; } catch (e) { return d; } };
@@ -172,46 +174,66 @@
     return `<div class="stories">${games.map((g) => `<button class="story${g.unread ? " unread" : ""}" data-game="${esc(g.name)}"><span class="ring"><span class="av has-img">${img(g.image, 60)}<span class="mono">${esc(g.name[0])}</span></span></span>${g.unread ? `<i>${g.unread > 9 ? "9+" : g.unread}</i>` : ""}<small>${esc(g.name)}</small></button>`).join("")}
       <button class="story add" data-goch-game><span class="ring"><span class="av">＋</span></span><small>게임 추가</small></button></div>`;
   }
+  // home = everything that came in today, sorted into sections so the day can be read top to bottom
   PAGES.home = () => {
-    const it = FEED.items, d = kstNow();
-    const wd = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"][d.getUTCDay()];
-    const since = Date.now() - 48 * 3600e3, today = kstDate();
-    const fresh = it.filter(isNew), hot = it.filter((x) => x.importance >= 3 && new Date(x.published) > Date.now() - 24 * 3600e3);
-    // banner: real news only, one per game, importance first
+    const it = FEED.items, d = kstNow(), today = kstDate(), tmr = kstDate(new Date(Date.now() + 864e5));
+    const wd = ["일", "월", "화", "수", "목", "금", "토"][d.getUTCDay()];
+    const mid = new Date(today + "T00:00:00+09:00").getTime();
+    let since = mid, label = "오늘";
+    const pool = (t) => it.filter((x) => new Date(x.published).getTime() >= t && !RANKSRC.has(x.src));
+    let day = pool(since);
+    if (day.length < 15) { since = Date.now() - 24 * 3600e3; day = pool(since); label = "최근 24시간"; }
+    const used = new Set(), take = (arr, n) => { const out = arr.filter((x) => !used.has(x.id)).slice(0, n); out.forEach((x) => used.add(x.id)); return out; };
+    const byImp = (a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1);
+    const isAniM = (x) => !isGame(x) && !x.goods && !x.collab && (x.cat === "ani" || ANIME_SRC.has(x.src) || RX.anime.test(x.title) || RX.manga.test(x.title));
+    // 1) headline picks: important first, one per game
     const seenG = new Set();
-    let picks = it.filter((x) => !RANKSRC.has(x.src) && x.image && new Date(x.published) > since && !x.goods)
-      .sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1))
-      .filter((x) => { const k = x.game || x.id; if (seenG.has(k)) return false; seenG.add(k); return true; }).slice(0, 6);
-    if (picks.length < 3) picks = it.filter((x) => x.image && !RANKSRC.has(x.src)).slice(0, 6);
-    const ban = picks.map((x, i) => { const c = catOf(x); return `<button class="bslide${i ? "" : " on"}" data-id="${esc(x.id)}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 360)}<span class="bshade"></span>${ribbon(c)}<span class="btxt"><span class="meta">${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</span><h3>${esc(x.title)}</h3></span></button>`; }).join("");
-    // key 3: important, recent, distinct games, not already in banner top
-    const used = new Set(picks.slice(0, 1).map((x) => x.id)), kg = new Set();
-    const key3 = it.filter((x) => !RANKSRC.has(x.src) && !used.has(x.id) && new Date(x.published) > since)
-      .sort((a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1))
-      .filter((x) => { const k = x.game || x.id; if (kg.has(k)) return false; kg.add(k); return true; }).slice(0, 3);
+    const picks = day.filter((x) => x.image && !x.goods && !isAniM(x)).sort(byImp)
+      .filter((x) => { const k = x.game || x.id; if (seenG.has(k)) return false; seenG.add(k); return true; }).slice(0, 5);
+    picks.forEach((x) => used.add(x.id));
+    const ban = picks.map((x, i) => { const c = catOf(x); return `<button class="bslide${i ? "" : " on"}" data-id="${esc(x.id)}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 360)}<span class="bshade"></span>${ribbon(c)}<span class="btxt"><span class="meta">${esc(x.game || RGN[x.region] || "")} · ${esc(x.src)} · ${ago(x.published)}</span><h3>${esc(cleanTitle(x))}</h3></span></button>`; }).join("");
+    const hot = take(day.filter((x) => x.importance >= 3 && !isAniM(x)).sort(byImp), 5);
+    // 2) schedule: today and tomorrow, then the next few days
+    const sched = it.filter((x) => x.event_date && x.event_date >= today && !x.goods).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const soon = sched.filter((x) => x.event_date <= tmr), later = sched.filter((x) => x.event_date > tmr).slice(0, 8);
+    // 3) the rest of the day, by kind
+    const updAll = day.filter(isUpd).filter((x) => !used.has(x.id));
+    const updG = {}; updAll.forEach((x) => { (updG[x.game] = updG[x.game] || []).push(x); });
+    const updGames = Object.entries(updG).sort((a, b) => b[1].length - a[1].length);
+    updAll.forEach((x) => used.add(x.id));
+    const newg = take(day.filter((x) => x.cat === "new" && isGame(x)), 6);
+    const iss = take(day.filter((x) => x.cat === "iss"), 4);
+    const evc = take(day.filter((x) => (x.collab || x.cat === "evt" || x.cat === "off") && !x.goods), 6);
+    const gds = day.filter((x) => x.goods && x.image && !used.has(x.id)).slice(0, 6);
+    const other = take(day.filter((x) => isGame(x)).sort(byImp), 10);
+    const am = take(day.filter(isAniM), 4);
+    const otherN = day.filter((x) => isGame(x) && !used.has(x.id)).length;
     // my games
     const idx = gameIndex(), fol = idx.filter((g) => ME.follow.has(g.name));
     const storyGames = (fol.length ? fol : idx.slice(0, 8)).map((g) => ({ ...g, unread: gameItems(g.name).filter(isNew).length }));
-    const myFeed = fol.length ? it.filter((x) => ME.follow.has(x.game) && !x.goods).slice(0, 6) : [];
-    const up = it.filter((x) => x.event_date && x.event_date >= today && !x.goods && !x.collab).sort((a, b) => a.event_date.localeCompare(b.event_date)).slice(0, 8);
-    const upd = it.filter(isUpd).slice(0, 4);
-    const aniTop = (FEED.ranks.anime_season || []).slice(0, 3);
-    const orc = (FEED.ranks.manga_oricon || []).slice(0, 3);
-    const goods = it.filter((x) => x.goods && (x.shop || !it.some((y) => y.shop)) && x.image).slice(0, 4);
+    const myFeed = fol.length ? day.filter((x) => ME.follow.has(x.game) && !x.goods).slice(0, 6) : [];
     const upAt = FEED.updated_at ? new Date(FEED.updated_at) : null;
-    return `<div class="hero2 rise"><div class="h-date"><small>TODAY</small><b>${String(d.getUTCMonth() + 1).padStart(2, "0")}.${String(d.getUTCDate()).padStart(2, "0")}</b><em>${wd}</em>${upAt ? `<span class="h-upd">${String(upAt.getHours()).padStart(2, "0")}:${String(upAt.getMinutes()).padStart(2, "0")} 수집</span>` : ""}</div>
-        <div class="h-stats"><button data-goch="game"><b>${fresh.length}</b><small>새 소식</small></button><button id="bellBtn2"><b>${hot.length}</b><small>중요</small></button><button data-goch="update"><b>${it.filter(isUpd).length}</b><small>업데이트</small></button></div>
-        ${fresh.length ? `<button class="h-read" id="readAll">새 소식 모두 읽음</button>` : ""}</div>
+    const H = (t, n, go, more = "더 보기") => `<div class="sub-h"><b>${t}</b>${n ? `<small>${n}건</small>` : ""}${go ? `<button data-goch="${go}">${more} →</button>` : ""}</div>`;
+    const dcard = (x) => { const k = kindOf(x), diff = Math.round((new Date(x.event_date + "T00:00:00+09:00") - new Date(today + "T00:00:00+09:00")) / 864e5); return `<button class="dcard" data-id="${esc(x.id)}"><span class="dc-d"><b>${+x.event_date.slice(5, 7)}.${+x.event_date.slice(8, 10)}</b><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-" + diff}</em></span><span class="ev2-k ${k[1]}">${k[0]}</span><b class="dc-g">${esc(x.game || cleanTitle(x))}</b></button>`; };
+    const chip = (n, l, attr) => `<button ${attr}><b>${n}</b><small>${l}</small></button>`;
+    const gdsN = day.filter((x) => x.goods).length;
+    return `<div class="today rise"><div class="td-top"><b>${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${wd})</b><small>${label} 소식 ${day.length}건${upAt ? ` · ${String(upAt.getHours()).padStart(2, "0")}:${String(upAt.getMinutes()).padStart(2, "0")} 수집` : ""}</small></div>
+        <div class="td-chips">${chip(day.filter((x) => x.importance >= 3).length, "중요", 'id="bellBtn2"')}${chip(updAll.length + picks.filter(isUpd).length, "업데이트", 'data-goch="update"')}${chip(soon.length, "오늘·내일 일정", 'data-sheet="calendar"')}${chip(gdsN, "굿즈", 'data-goch="goods"')}</div>
+        ${it.some(isNew) ? `<button class="h-read" id="readAll">새 소식 모두 읽음</button>` : ""}</div>
+      ${ban ? `<div class="banner rise" id="banner"><div class="bslides" id="pickList">${ban}</div><div class="bdots" id="bdots">${picks.map((_, i) => `<button class="${i ? "" : " on"}" data-b="${i}" aria-label="${i + 1}번"></button>`).join("")}</div></div>` : ""}
       <div class="sub-h"><b>${fol.length ? "내 게임" : "많이 언급된 게임"}</b><small>${fol.length ? "새 글 수 표시" : "게임 화면에서 ★ 누르면 여기 고정"}</small></div>
       ${storyRow(storyGames)}
-      ${ban ? `<div class="banner rise" id="banner"><div class="bslides" id="pickList">${ban}</div><div class="bdots" id="bdots">${picks.map((_, i) => `<button class="${i ? "" : "on"}" data-b="${i}" aria-label="${i + 1}번"></button>`).join("")}</div></div>` : ""}
-      ${key3.length ? `<div class="sub-h"><b>지금 볼 소식 3</b></div><div class="key3">${key3.map((x, i) => `<button class="k3" data-id="${esc(x.id)}"><em>${i + 1}</em><span><b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<i>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</i></span></button>`).join("")}</div>` : ""}
-      ${myFeed.length ? `<div class="sub-h"><b>내 게임 소식</b></div><div class="u-list">${myFeed.map(updRow).join("")}</div>` : ""}
-      ${up.length ? `<div class="sub-h"><b>다가오는 일정</b><button data-goch="new">전체 →</button></div><div class="dcards">${up.map((x) => { const k = kindOf(x), diff = Math.round((new Date(x.event_date + "T00:00:00+09:00") - new Date(today + "T00:00:00+09:00")) / 864e5); return `<button class="dcard" data-id="${esc(x.id)}"><span class="dc-d"><b>${+x.event_date.slice(5, 7)}.${+x.event_date.slice(8, 10)}</b><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-" + diff}</em></span><span class="ev2-k ${k[1]}">${k[0]}</span><b class="dc-g">${esc(x.game || x.title)}</b></button>`; }).join("")}</div>` : ""}
-      ${upd.length ? `<div class="sub-h"><b>게임 업데이트</b><button data-goch="update">업데이트 →</button></div><div class="u-list">${upd.map(updRow).join("")}</div>` : ""}
-      ${aniTop.length ? `<div class="sub-h"><b>이번 분기 애니 TOP 3</b><button data-goch="anime">애니 →</button></div><div class="rank">${aniTop.map((a, i) => `<button class="rk-row" data-info="anime:${i}"><span class="no">${a.rank}</span><span class="cv has-img">${img(a.image, 60)}</span><span><b>${esc(nm(a))}</b><small>${esc(a.studio)}</small></span></button>`).join("")}</div>` : ""}
-      ${orc.length ? `<div class="sub-h"><b>만화 판매 TOP 3</b><button data-goch="manga">만화 →</button></div><div class="rank">${orc.map(oriconRow).join("")}</div>` : ""}
-      ${goods.length ? `<div class="sub-h"><b>새 굿즈</b><button data-goch="goods">굿즈 →</button></div><div class="ggrid">${goods.map(gcard).join("")}</div>` : ""}`;
+      ${myFeed.length ? H("내 게임 소식", myFeed.length) + `<div class="u-list">${myFeed.map(updRow).join("")}</div>` : ""}
+      ${hot.length ? H("중요 소식", hot.length) + `<div class="nlist">${hot.map(card).join("")}</div>` : ""}
+      ${soon.length || later.length ? H("일정", soon.length ? `오늘·내일 ${soon.length}` : "", "new", "전체 일정") + `<div class="dcards">${soon.concat(later).slice(0, 10).map(dcard).join("")}</div>` : ""}
+      ${updGames.length ? H("업데이트 · 공식 공지", updAll.length, "update") + updGames.slice(0, 6).map(([g, a]) => `<div class="td-g"><button class="td-gh" data-game="${esc(g)}"><b>${esc(g)}</b><small>${a.length}건</small></button><div class="u-list">${a.slice(0, 2).map(updRow).join("")}</div></div>`).join("") + (updGames.length > 6 ? `<button class="td-more" data-goch="update">다른 게임 ${updGames.length - 6}개 업데이트 보기 →</button>` : "") : ""}
+      ${newg.length ? H("신작 소식", newg.length, "new") + `<div class="nlist">${newg.map(card).join("")}</div>` : ""}
+      ${iss.length ? H("이슈", iss.length) + `<div class="nlist">${iss.map(card).join("")}</div>` : ""}
+      ${evc.length ? H("콜라보 · 행사", evc.length, "collab") + `<div class="nlist">${evc.map(card).join("")}</div>` : ""}
+      ${gds.length ? H("새 굿즈", gdsN, "goods") + `<div class="ggrid">${gds.map(gcard).join("")}</div>` : ""}
+      ${other.length ? H("그 밖의 게임 소식", otherN + other.length, "game") + `<div class="nlist">${other.map(card).join("")}</div>` : ""}
+      ${am.length ? H("애니 · 만화", "", "anime") + `<div class="nlist">${am.map(card).join("")}</div>` : ""}
+      ${!day.length ? `<div class="empty">${label} 들어온 소식이 아직 없습니다</div>` : ""}`;
   };
 
   let ANIME_IPS = new Set();
@@ -504,6 +526,9 @@
     $("#menuCollect").onclick = collect;
   }
   let curIdx = 0;
+  PAGES.shop = () => seg("shop", [["goods", "굿즈"], ["collab", "콜라보"]], ST.shop) + PAGES[ST.shop]();
+  PAGES.animanga = () => seg("animanga", [["anime", "애니"], ["manga", "만화"]], ST.animanga) + PAGES[ST.animanga]();
+  PAGES.media = () => seg("media", [["video", "영상"], ["vtuber", "버튜버"]], ST.media) + PAGES[ST.media]();
   function renderPage(k) { const el = $("#pg-" + k); if (el) el.innerHTML = PAGES[k](); if (k === "home") startBanner(); }
   function renderAll() { CHANNELS.forEach(([k]) => renderPage(k)); renderIssue(); renderCal(); updateMeta(); }
   function setActive(i) {
@@ -515,6 +540,7 @@
     $$(".dk").forEach((d) => d.classList.toggle("on", (d.dataset.sheet === "home" && i === 0) || (d.dataset.goch && d.dataset.goch === CHANNELS[i][0])));
   }
   function goCh(key, smooth = true) {
+    if (SUBCH[key]) { const [tab, sub] = SUBCH[key]; if (ST[tab] !== sub) { ST[tab] = sub; renderPage(tab); } key = tab; }
     const i = Math.max(0, CHANNELS.findIndex(([k]) => k === key));
     pager.scrollTo({ left: i * pager.clientWidth, behavior: smooth ? "smooth" : "auto" });
     setActive(i);
