@@ -100,7 +100,8 @@
 
   // ---------- cards ----------
   let GAME_IMG = {};
-  const thumbOf = (x) => x.image || GAME_IMG[x.game] || "";
+  let IMG_N = {};  // images reused by many posts are banners, not content
+  const thumbOf = (x) => (x.image && !(IMG_N[x.image] >= 3 && !x.shop) ? x.image : "") || GAME_IMG[x.game] || x.image || "";
   function card(x, i = 0) {
     const c = catOf(x), im = thumbOf(x), more = (x.also || []).length, sum = x.summary || "";
     const label = x.game && !/^\[/.test(x.game) ? x.game : CAT[c][0];
@@ -144,7 +145,7 @@
   }
   function mini(x) {
     const c = catOf(x);
-    return `<button class="mini" data-id="${esc(x.id)}"><span class="cv${x.image ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 80)}</span>
+    return `<button class="mini" data-id="${esc(x.id)}"><span class="cv${thumbOf(x) ? " has-img" : ""}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(thumbOf(x), 80)}</span>
       <span><b>${esc(x.title)}</b><small>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</small></span></button>`;
   }
   function vcard(v, i) {
@@ -229,7 +230,7 @@
   const GUIDE_T = /予想|予測|まとめ|攻略|いつ[開実始]|されるか|される[？?]|육성 요소|우선도|공략|예상/;
   const isUpd = (x) => x.official || (isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && x.upd === true);
   function updRow(x) {
-    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><span class="u-th has-img">${img(x.image, 90)}</span><span class="u-tx">${x.official ? '<i class="u-off">공식 공지</i>' : ""}<b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
+    return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><span class="u-th has-img">${img(thumbOf(x), 90)}</span><span class="u-tx">${x.official ? '<i class="u-off">공식 공지</i>' : ""}<b>${esc(x.title)}</b>${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }
   PAGES.update = () => {
     const all = FEED.items.filter(isUpd);
@@ -245,7 +246,7 @@
       return head + chips("updGame", [["", "전체"], ...games.map(([g, a]) => [g, `${g} ${a.length}`])], ST.updGame) + `<div class="u-list">${arr.slice(0, 80).map(updRow).join("")}</div>`;
     }
     return head + games.map(([g, a]) => {
-      const cover = (a.find((x) => x.image) || {}).image;
+      const cover = GAME_IMG[g] || (a.find((x) => x.image) || {}).image;
       return `<section class="u-game"><button class="u-gh" data-game="${esc(g)}"><span class="u-gi has-img">${img(cover, 60)}</span><b>${esc(g)}</b><small>${a.length}건 · ${ago(a[0].published)}</small><span class="u-more">전체 →</span></button>
         <div class="u-list">${a.slice(0, 3).map(updRow).join("")}</div></section>`;
     }).join("");
@@ -258,7 +259,7 @@
       if (!x.game || ANIME_IPS.has(x.game) || /^\[/.test(x.game)) continue;
       const g = (m[x.game] = m[x.game] || { name: x.game, n: 0, upd: 0, hot: 0, image: "", latest: "", t: "" });
       g.n++; if (isUpd(x)) g.upd++; if (x.importance >= 3) g.hot++;
-      if (!g.image && x.image && !x.goods && !/매출|순위|랭킹|차트|통계|공지|점검|セルラン|ランキング|売上|排行|流水|ranking|chart/i.test(x.title)) g.image = x.image;
+      if (!g.image && x.image && !x.goods && !(IMG_N[x.image] >= 3) && !/매출|순위|랭킹|차트|통계|공지|점검|セルラン|ランキング|売上|排行|流水|ranking|chart/i.test(x.title)) g.image = x.image;
       if (x.published > g.t && !x.goods) { g.t = x.published; g.latest = x.title; }
     }
     // official PV thumbnail first (clean key art), then a news image
@@ -280,7 +281,7 @@
     const ev = arr.filter((x) => x.event_date && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
     const vids = gameVideos(name).slice(0, 4);
     const gc = arr.filter((x) => x.goods || x.collab);
-    const cover = (arr.find((x) => x.image && !x.goods) || {}).image;
+    const cover = GAME_IMG[name] || (arr.find((x) => x.image && !x.goods) || {}).image;
     $("#gameTitle").textContent = name; CUR_GAME = name; paintFollow();
     $("#gameBody").innerHTML = `${cover ? `<div class="g-cover has-img">${img(cover, 200)}<span class="g-name">${esc(name)}</span></div>` : ""}
       ${ev.length ? `<div class="sub-h"><b>다가오는 일정</b></div><div class="ev2-wrap">${ev.map((x) => dayHead(x.event_date, today) + `<div class="ev2-list">${tlRow(x)}</div>`).join("")}</div>` : ""}
@@ -712,14 +713,29 @@
     openSheet("hot");
   };
 
+  function ingest(j) {
+    FEED = Object.assign({ items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} }, j);
+    FEED.items.forEach((x) => { x.title = ko(x.title) || x.title; if (x.game) x.game = ko(x.game) || x.game; if (x.summary) x.summary = ko(x.summary); });
+    (FEED.videos || []).forEach((v) => { v.title = ko(v.title) || v.title; });
+    IMG_N = {}; FEED.items.forEach((x) => { if (x.image) IMG_N[x.image] = (IMG_N[x.image] || 0) + 1; });
+    ANIME_IPS = new Set(FEED.anime_ips || []); gameIndex();
+  }
+  let warm = false;
   async function load() {
+    // instant start: show the last saved copy right away, then replace it with fresh data
+    if (!warm && "caches" in window) {
+      warm = true;
+      try {
+        const hit = await caches.match(new URL("data/app.json", location.href).pathname);
+        if (hit && !FEED.items.length) { ingest(await hit.json()); renderAll(); }
+      } catch (e) { /* no cache yet */ }
+    }
     try {
-      const r = await fetch("data/feed.json?ts=" + Date.now(), { cache: "no-store" });
+      // compact app.json first (much smaller); full feed.json as a fallback
+      let r = await fetch("data/app.json?ts=" + Date.now(), { cache: "no-store" }).catch(() => null);
+      if (!r || !r.ok) r = await fetch("data/feed.json?ts=" + Date.now(), { cache: "no-store" });
       if (!r.ok) throw new Error(r.status);
-      FEED = Object.assign({ items: [], videos: [], charts: [], briefing: [], anime: [], ranks: {} }, await r.json());
-      FEED.items.forEach((x) => { x.title = ko(x.title) || x.title; if (x.game) x.game = ko(x.game) || x.game; if (x.summary) x.summary = ko(x.summary); });
-      (FEED.videos || []).forEach((v) => { v.title = ko(v.title) || v.title; });
-      ANIME_IPS = new Set(FEED.anime_ips || []); gameIndex();
+      ingest(await r.json());
     } catch (e) { /* offline */ }
     renderAll();
     return FEED;

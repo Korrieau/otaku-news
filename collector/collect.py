@@ -1235,7 +1235,8 @@ def discover_games(items: list, state: dict) -> int:
     n = 0
     for x in items:
         t, o = x.get("title") or "", x.get("title_orig") or ""
-        if x.get("cat") != "new" or not DISC_NEW.search(t) or DISC_NOT.search(t) or x.get("goods") or x.get("src") in DISC_SKIP_SRC:
+        if x.get("cat") not in ("new", "upd") or x.get("game") or not (DISC_NEW.search(t) or re.search(r"발매|출시|체험판|배포 시작|정식 서비스", t)) \
+                or DISC_NOT.search(t) or x.get("goods") or x.get("src") in DISC_SKIP_SRC:
             continue
         # title brackets only: 『』《》 (JP/CN convention); Korean press quotes '' only next to "신작" / "게임"
         q = QUOTE_T if not (x.get("region") == "KR" and re.search(r"신작|게임|RPG", t)) else QUOTE
@@ -1922,7 +1923,10 @@ def main():
     for x in items_list:
         if not x.get("shop") and x.get("art"):
             try:
-                art_imgs[x["id"]] = load_json(DATA / "a" / f"{x['id']}.json", {}).get("imgs") or []
+                a_ = load_json(DATA / "a" / f"{x['id']}.json", {})
+                art_imgs[x["id"]] = a_.get("imgs") or []
+                if not x.get("summary") and a_.get("paras"):  # no feed summary -> first lines of the article body
+                    x["summary"] = rules.summarize(" ".join(a_["paras"][:3]), x["title"], 150)
             except Exception:  # noqa: BLE001
                 pass
     art_n = collections.Counter(i for v in art_imgs.values() for i in set(v))
@@ -1935,6 +1939,10 @@ def main():
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
            "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", [])}
     save_json(DATA / "feed.json", out)
+    # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load
+    DROP = {"summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
+    lite = dict(out, items=[{k: v for k, v in x.items() if k not in DROP and v not in (None, "", False, [], {})} for x in items_list])
+    (DATA / "app.json").write_text(json.dumps(lite, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("discovered games", discover_games(items_list, state))
 
     # prune state

@@ -9,6 +9,8 @@ FEEDS = [
     {"name": "루리웹", "url": "https://bbs.ruliweb.com/news/board/1004/rss", "region": "KR", "domain": "ruliweb.com"},  # mobile news
     {"name": "루리웹", "url": "https://bbs.ruliweb.com/news/board/1001/rss", "region": "KR", "domain": "ruliweb.com"},  # console news
     {"name": "게임메카", "url": "https://www.gamemeca.com/rss.php", "region": "KR", "domain": "gamemeca.com"},
+    {"name": "게임플", "url": "https://www.gameple.co.kr/rss/allArticle.xml", "region": "KR", "domain": "gameple.co.kr"},
+    {"name": "게임톡", "url": "https://www.gametoc.co.kr/rss/allArticle.xml", "region": "KR", "domain": "gametoc.co.kr"},
     # Japan
     {"name": "4Gamer", "url": "https://www.4gamer.net/rss/smartphone/smartphone_index.xml", "region": "JP", "domain": "4gamer.net"},
     {"name": "4Gamer", "url": "https://www.4gamer.net/rss/index.xml", "region": "JP", "domain": "4gamer.net"},

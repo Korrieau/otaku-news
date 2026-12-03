@@ -72,7 +72,7 @@ TRUSTED = (
     "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "shop.hololivepro.com", "nijisanji-store.com", "yostar.store", "alter-web.jp", "1kuji.com", "aniplexplus.com", "kotobukiya.co.jp", "kotobukiya.co.jp",
     "amiami.jp", "amiami.com", "miyoushe.com", "shop.yostar.co.jp", "bushiroad-store.com", "kurobbs.com", "store.gryphline.com", "skland.com", "artplex.co.kr", "movic.jp", "goodsmile.com", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
-    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
+    "inven.co.kr", "gamemeca.com", "gameple.co.kr", "gametoc.co.kr", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp", "umamusume.jp", "pjsekai.sega.jp", "nppa.gov.cn", "gcores.com", "yystv.cn",
     # CN / TW
     "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
     "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
@@ -656,6 +656,15 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
                 LLM["off"] = True
                 return None
             return _llm_tr(lines)  # retry the same batch on the next model
+        if r.status_code in (500, 502, 503, 504):  # overloaded: back off, then try the next model
+            LLM["busy"] = LLM.get("busy", 0) + 1
+            print("llm busy:", LLM_MODELS[LLM["mi"]], r.status_code)
+            if LLM["busy"] % 2 == 1:
+                _tm.sleep(8)
+            elif LLM["mi"] + 1 < len(LLM_MODELS):
+                LLM["mi"] += 1
+            if LLM["busy"] <= 6:
+                return _llm_tr(lines)
         r.raise_for_status()
         try:
             text = r.json()["choices"][0]["message"]["content"].strip()
