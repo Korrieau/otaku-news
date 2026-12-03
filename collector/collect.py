@@ -1854,7 +1854,7 @@ def main():
             import official as _of
             g, sname = x.get("game", ""), x.get("src", "")
             cn, jp = sname.endswith("공식(중국)"), sname.endswith("공식(일본)")
-            if (g in _of.LEAD_JP and not jp) or (g in _of.LEAD_CN and not cn) or (g in _of.KR_SAME and cn):
+            if (g in _of.LEAD_JP and g in _of.JP_FETCH and not jp) or (g in _of.LEAD_CN and not cn) or (g in _of.KR_SAME and cn):
                 items.pop(k)
                 continue
         # mixed general feeds: re-check that a stored item is really subculture with the current rules

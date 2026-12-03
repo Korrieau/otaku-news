@@ -92,26 +92,33 @@ def hoyo(n: int = 12) -> list[dict]:
 # ---------------------------------------------------------------- Naver Game Lounge (KR official boards)
 # Region policy: a game that launches worldwide at the same time -> Korean notices only.
 # A game whose main server runs ahead of the KR/global one ("미래시") -> only the leading server's notices.
-LOUNGES = [
+LOUNGES = [  # official Naver Lounges whose notice boards are readable without login (scanned 2026-12)
     ("승리의 여신: 니케", "NIKKE"), ("트릭컬 리바이브", "Trickcal"), ("명조", "WutheringWaves"), ("브라운더스트2", "BrownDust2"),
-    ("아우터플레인", "Outerplane"), ("스텔라 소라", "StellaSora"), ("듀엣 나이트 어비스", "Duet_Night_Abyss"), ("아난타", "Ananta"),
-    ("카운터사이드", "CounterSide"), ("스노우브레이크", "Snowbreak_Containment_Zone"), ("스트리노바", "Strinova"),
-    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"),
-    ("림버스 컴퍼니", "Limbus_Company"), ("가디언 테일즈", "Guardian_Tales"), ("블루 프로토콜: 스타 레조넌스", "BlueProtocol"),
-    ("스워드 오브 콘발라리아", "Sword_of_Convallaria"), ("에버소울", "Eversoul"), ("가디스 오더", "Goddess_Order"),
-    ("이터널 리턴", "Eternal_Return"), ("모리멘스", "Morimens"), ("에테리아: 리스타트", "Etheria_Restart"),
-    ("카오스 제로 나이트메어", "Chaos_Zero_Nightmare"), ("실버 앤 블러드", "Silver_and_Blood"), ("인피니티 니키", "InfinityNikki"),
+    ("아우터플레인", "Outerplane"), ("스텔라 소라", "StellaSora"), ("아난타", "Ananta"),
+    ("카운터사이드", "COUNTERSIDE"), ("스노우브레이크", "Snowbreak_Containment_Zone"), ("스트리노바", "Strinova"),
+    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"), ("이터널 리턴", "Eternal_Return"),
+    ("에버소울", "LUNAR_EverSoul"), ("어비스디아", "ABYSSDIA"), ("섀도우버스", "Shadowverse_Worlds_Beyond"),
+    ("헤븐 번즈 레드", "HeavenBurnsRed"), ("앙상블 스타즈", "Ensemble_Stars"), ("원펀맨", "opmkr"), ("테일즈 오브", "Tales_of_Crown"),
+    ("옥토패스 트래블러", "OctopathTraveler_CotC"), ("러브 앤 딥스페이스", "lovedeepspace"), ("엑스아스트리스", "Ex_Astris"),
+    ("약사의 혼잣말", "The_Apothecary_Diaries_Palace_Chronicles"), ("몬스터 헌터 나우", "Monster_Hunter_Now"),
+    ("세븐나이츠 리버스", "sena_rebirth"), ("그랑사가", "GranSagaIdle_KNIGHTSxKNIGHTS"), ("주술회전 팬텀 퍼레이드", "jjkphanparakr"),
+    ("아이돌리 프라이드", "IDOLY_PRIDE"), ("죠죠의 기묘한 모험", "JoJos_Bizarre_Adventure_Golden_Spirit"), ("건담", "SD_Gundam_G_Generation_ETERNAL"),
+    ("신월동행", "FellowMoon"), ("체이싱 칼레이도라이더", "Chasing_KaleidoRIDER"),
 ]
+# Members-only lounges (notice boards need login, not readable): 듀엣 나이트 어비스, 실버 앤 블러드, 소녀전선 시리즈,
+# 뉴럴 클라우드, 에테르 게이저, 실버 팰리스, 랑그릿사, 붕괴: 넥서스 아니마. Fan-run lounges (no notices): 림버스, 가디언 테일즈 등.
+STOVE = [("에픽세븐", [995, 997, 1000])]  # Smilegate STOVE boards: notice / update / event
 # Main server ahead of KR: China (TapTap official posts) / Japan (JP official sites).
 LEAD_CN = {"명일방주", "페르소나5: 더 팬텀 X", "에테르 게이저", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "애쉬 에코즈",
            "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "음양사", "미기", "붕괴3rd", "레조넌스 솔스티스"}
+JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이"}  # games with a JP-site fetcher below
 LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이", "그랑블루 판타지", "프린세스 커넥트",
            "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
 # Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
 KR_SAME = {"에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
            "스워드 오브 콘발라리아", "카오스 제로 나이트메어", "실버 앤 블러드", "백야극광"}
 LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송")
-LBOARD_NO = re.compile(r"결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
+LBOARD_NO = re.compile(r"라운지|결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
 LAPI = "https://comm-api.game.naver.com/nng_main/v1"
 KST_TZ = timezone(timedelta(hours=9))
 
@@ -146,14 +153,20 @@ def _se_text(contents: str) -> tuple[list[str], list[str]]:
 
 
 def lounge(per_board: int = 5) -> list[dict]:
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex:
+        return [x for r in ex.map(lambda gl: _lounge_one(gl[0], gl[1], per_board), LOUNGES) for x in r]
+
+
+def _lounge_one(game: str, lid: str, per_board: int) -> list[dict]:
     out = []
-    for game, lid in LOUNGES:
+    for _ in (0,):
         try:
             bv = requests.get(f"{LAPI}/lounge/{lid}/board", timeout=12).json()["content"]["boardViews"]
             boards = [v["board"] for v in bv if v.get("board") and LBOARD_OK.search(v["board"]["boardName"]) and not LBOARD_NO.search(v["board"]["boardName"])][:4]
         except Exception as ex:  # noqa: BLE001
             print("lounge fail", lid, type(ex).__name__)
-            continue
+            return out
         for b in boards:
             try:
                 feeds = requests.get(f"{LAPI}/community/lounge/{lid}/feed", params={"boardId": b["boardId"], "limit": per_board, "offset": 0, "order": "NEW"},
@@ -176,6 +189,34 @@ def lounge(per_board: int = 5) -> list[dict]:
                             "image": f.get("repImageUrl") or (imgs[0] if imgs else ""), "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"),
                             "src": f"{game} 공식", "domain": "game.naver.com", "region": "KR", "kind": "news", "_ko": True,
                             "_off": game, "_body": {"paras": paras, "imgs": imgs}})
+    return out
+
+
+def stove(per_board: int = 5) -> list[dict]:
+    out = []
+    H = {"User-Agent": "Mozilla/5.0", "Origin": "https://page.onstove.com"}
+    for game, boards in STOVE:
+        for seq in boards:
+            try:
+                lst = requests.get(f"https://api.onstove.com/cwms/v3.0/article_group/BOARD/{seq}/article/list",
+                                   params={"interaction_type_code": "NONE", "page": 1, "size": per_board}, headers=H, timeout=12).json()["value"]["list"]
+            except Exception as ex:  # noqa: BLE001
+                print("stove fail", game, seq, type(ex).__name__)
+                continue
+            for a in lst:
+                if (a.get("user_info") or {}).get("manager_yn") != "Y":
+                    continue
+                title = clean_title(a.get("title") or "")
+                if not title or DROP.search(title) or re.search(r"결과|당첨|확인된 문제|설문|제재", title):
+                    continue
+                pub = datetime.fromtimestamp(a["create_datetime"] / 1000, timezone.utc)
+                img = a.get("media_thumbnail_url") or ""
+                img = ("https:" + img) if img.startswith("//") else img
+                url = f"https://page.onstove.com/epicseven/kr/view/{a['article_id']}"
+                out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
+                            "title": title if game in title else f"[{game}] {title}", "text": "", "image": img,
+                            "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"), "src": f"{game} 공식", "domain": "onstove.com",
+                            "region": "KR", "kind": "news", "_ko": True, "_off": game})
     return out
 
 
@@ -306,7 +347,7 @@ def jp_official() -> list[dict]:
 
 def all_official() -> list[dict]:
     out = []
-    for fn in (hoyo, lounge, jp_official):
+    for fn in (hoyo, lounge, stove, jp_official):
         try:
             r = fn()
             print("official", fn.__name__, len(r))
