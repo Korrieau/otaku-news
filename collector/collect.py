@@ -497,6 +497,14 @@ def fetch_youtube() -> list[dict]:
         for v, k in zip(todo, ko):
             if k and k != v["title"]:
                 v["title_orig"], v["title"] = v["title"], k
+    # titles that still hold Japanese / Chinese after translation: translate the original again without the cache
+    resid = [v for v in vids if rules.RESID.search(v["title"])]
+    if resid:
+        ko = rules.translate([v.get("title_orig") or v["title"] for v in resid], "ja", {})
+        for v, k in zip(resid, ko):
+            if k and not rules.RESID.search(k):
+                v.setdefault("title_orig", v["title"])
+                v["title"] = k
     log("youtube ok", len(vids))
     return vids
 
@@ -1129,7 +1137,8 @@ def main():
     # LLM pass: re-translate stored titles/summaries with the quality translator (budget-limited, newest first)
     if rules.llm_ready():
         trc = state.setdefault("tr", {})
-        lq = sorted([x for x in items.values() if x.get("tv") != 5 and x.get("lang", "ko") != "ko" and x.get("title_orig")],
+        lq = sorted([x for x in items.values() if (x.get("tv") != 5 or rules.RESID.search(x["title"] + " " + (x.get("summary") or "")))
+                     and x.get("lang", "ko") != "ko" and x.get("title_orig")],
                     key=lambda x: x["published"], reverse=True)[:400]
         by_l: dict = {}
         for x in lq:
@@ -1234,6 +1243,10 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        for f_ in ("title", "summary"):
+            if x.get(f_):
+                x[f_] = re.sub(r"\s*丨\s*", " | ", x[f_])
+                x[f_] = re.sub(r"【\s*】|「\s*」|\(\s*\)", "", x[f_]).strip()
         # no original-language text in titles: drop "(原文)" tails of ranking / calendar items
         if x.get("src") in ("TapTap", "bilibili"):
             x["importance"] = min(x.get("importance", 1), 2)

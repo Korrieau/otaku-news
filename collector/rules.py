@@ -207,7 +207,7 @@ def importance(title: str, cat: str, official: bool = False, n_src: int = 1, gam
 ISSUE_RE = (r"논란|분쟁|갈등|소송|고소|고발|법적 대응|가처분|사과문|공식 사과|해명|환불|보상 요구|불매|보이콧|트럭 시위|트럭|항의|규탄|성명|"
             r"서비스 종료|섭종|운영 중단|운영 종료|판호|제재|징계|정지 처분|해고|구조조정|권고사직|임금 체불|노조|파업|표절|도용|저작권 침해|"
             r"AI 사용|AI 일러스트|확률 조작|확률 논란|핵 |불법 프로그램|롤백|먹튀|폐업|인수|매각|철수|"
-            r"炎上|騒動|謝罪|お詫び|返金|訴訟|提訴|サービス終了|配信終了|運営終了|不正|規約違反|盗作|"
+            r"炎上|騒動|謝罪|返金|訴訟|提訴|サービス終了|配信終了|運営終了|不正|規約違反|盗作|"
             r"争议|道歉|维权|退款|起诉|诉讼|纠纷|停服|停运|裁员|欠薪|抄袭|"
             r"controvers|apolog|refund|lawsuit|sued|layoff|backlash|boycott|end of service|shutting down|plagiar|dispute")
 CAT_RULES = [
