@@ -307,7 +307,7 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -505,6 +505,44 @@ def fetch_kurobbs(days: int = 30) -> list[dict]:
                     "image": img_, "published": iso(dt), "src": "쿠로 공식 굿즈", "domain": "kurobbs.com", "region": "CN",
                     "kind": "news", "_ami": "", "_ip": game[0]})
     log("kurobbs", len(out))
+    return out
+
+
+# Hypergryph official account on Skland (Arknights / Endfield maker): goods posts only
+def _skland_get(path: str, token: str, **q) -> dict:
+    import hashlib as _hl, hmac as _hm, json as _js, time as _t
+    query = urllib.parse.urlencode(q)
+    ts = str(int(_t.time()) - 2)
+    hdr = _js.dumps({"platform": "3", "timestamp": ts, "dId": "", "vName": "1.0.0"}, separators=(",", ":"))
+    sig = _hl.md5(_hm.new(token.encode(), (path + query + ts + hdr).encode(), _hl.sha256).hexdigest().encode()).hexdigest()
+    h = {**SHOP_UA, "Referer": "https://www.skland.com/", "platform": "3", "timestamp": ts, "dId": "", "vName": "1.0.0", "sign": sig}
+    return HTTP.get("https://zonai.skland.com" + path + ("?" + query if query else ""), headers=h, timeout=20).json()
+
+
+def fetch_skland(days: int = 30) -> list[dict]:
+    out = []
+    try:
+        tok = _skland_get("/web/v1/auth/refresh", "")["data"]["token"]
+        rows = []
+        for uid in ("7235315190344", "7779816949641", "3737967211133"):  # 鹰角网络, 明日方舟, 明日方舟：终末地
+            rows += _skland_get("/web/v2/user/items", tok, pageSize=10, userId=uid, sortType=2).get("data", {}).get("list", [])
+    except Exception as ex:  # noqa: BLE001
+        log("skland fail", type(ex).__name__)
+        return out
+    for r in rows:
+        it = r.get("item") or {}
+        title = " ".join((it.get("title") or "").split())
+        dt = datetime.fromtimestamp(int(it.get("publishedAtTs") or 0), timezone.utc)
+        if NOW - dt > timedelta(days=days) or not re.search(r"周边|手办|粘土人|盲盒|徽章|立牌|毛绒|抱枕|一番赏|联名|预售|设定集|黑胶", title) \
+                or re.search(r"装饰物品|家具|皮肤|时装|招聘", title):
+            continue
+        ip = "명일방주: 엔드필드" if it.get("gameId") == 3 or "终末地" in title else "명일방주"
+        url = f"https://www.skland.com/article?id={it['id']}"
+        img_ = next((i.get("url") for i in (it.get("imageList") or []) if i.get("url")), "")
+        out.append({"id": hid(url), "url": url, "title": title, "text": (it.get("caption") and str(it["caption"])[:300]) or "",
+                    "image": img_, "published": iso(dt), "src": "하이퍼그리프 공식 굿즈", "domain": "skland.com", "region": "CN",
+                    "kind": "news", "_ami": "", "_ip": ip})
+    log("skland", len(out))
     return out
 
 
@@ -1036,6 +1074,7 @@ def main():
     raw.extend(fetch_miyoushe())
     raw.extend(fetch_yostar_jp())
     raw.extend(fetch_kurobbs())
+    raw.extend(fetch_skland())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))

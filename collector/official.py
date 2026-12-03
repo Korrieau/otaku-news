@@ -319,6 +319,8 @@ def all_official() -> list[dict]:
 # ---------------------------------------------------------------- TapTap official posts (CN servers of every tracked game)
 TT = "https://www.taptap.cn/webapiv2"
 TT_KEEP = re.compile(r"版本|前瞻|特别节目|上线|更新|新角色|角色|联动|周年|公测|测试|开服|活动|卡池|跃迁|祈愿|新章|剧情|PV|预告|直播|皮肤|时装|发布|定档|预约|预下载|开启|登场|实装|赛季")
+# physical goods posts on a game's official TapTap channel (not in-game cosmetics)
+TT_GOODS = re.compile(r"周边|手办|粘土人|盲盒|徽章|立牌|毛绒|抱枕|谷子|一番赏|实物展示|吧唧|色纸|亚克力|挂件|商品|快闪店|主题店|设定集|黑胶|原声碟")
 TT_SKIP = re.compile(r"生日快乐|生日会|有奖|话题活动|抽奖|获奖名单|中奖|招募|问卷|壁纸|表情包|同人|二创|征集|签到|每日|攻略|晚安|早安")
 
 
@@ -366,7 +368,7 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
         if now - c.get("last", now) > 14 * 86400 and now - c.get("chk", 0) < 86400:
             continue
         try:
-            lst = _tt_get("feed/v7/by-group", xua, group_id=c["group"], type="official", limit=per_game + 4).get("list") or []
+            lst = _tt_get("feed/v7/by-group", xua, group_id=c["group"], type="official", limit=10).get("list") or []
         except Exception:  # noqa: BLE001
             continue
         c["chk"] = now
@@ -376,7 +378,10 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
             m = it.get("moment") or {}
             tp = m.get("topic") or {}
             title = (tp.get("title") or "").strip()
-            if not title or TT_SKIP.search(title) or not TT_KEEP.search(title):
+            if not title or TT_SKIP.search(title):
+                continue
+            goods = bool(TT_GOODS.search(title)) and not re.search(r"装饰物品|家具|换装|皮肤|时装", title)
+            if not goods and (not TT_KEEP.search(title) or n >= per_game):
                 continue
             body = (tp.get("summary") or "").strip()
             imgs = [(i.get("original_url") or i.get("url")) for i in (tp.get("images") or tp.get("footer_images") or []) if isinstance(i, dict)][:6]
@@ -387,9 +392,11 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
                         "image": imgs[0] if imgs else "", "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"),
                         "src": f"{ko} 공식(중국)", "domain": "taptap.cn", "region": "CN", "kind": "news",
                         "_off": ko, "_body": {"paras": paras, "imgs": imgs}})
-            n += 1
-            if n >= per_game:
-                break
+            if goods:  # goods go to the goods tab, not the notice list
+                out[-1].update({"src": "TapTap 공식 굿즈", "_off": None, "_ami": "", "_ip": ko})
+                out[-1].pop("_off")
+            if not goods:
+                n += 1
     return out
 
 
