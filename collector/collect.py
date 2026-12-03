@@ -332,7 +332,9 @@ def fetch_goodsmile() -> list[dict]:
     return out
 
 
-SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈", "아트플렉스"}
+# multi-title shops: keep only goods of games / major IPs the app tracks (official game shops keep everything)
+GENERAL_SHOPS = {"아미아미", "무빅", "아트플렉스", "굿스마일", "부시로드 공식샵", "알터", "제일복권", "애니플렉스+", "코토부키야"}
+SHOP_SRC = {"굿스마일", "알터", "제일복권", "애니플렉스+", "코토부키야", "아미아미", "홀로라이브 공식샵", "니지산지 공식샵", "요스타 공식샵", "호요버스 공식 굿즈", "요스타 공식샵(일본)", "부시로드 공식샵", "쿠로 공식 굿즈", "그리프라인 공식샵", "하이퍼그리프 공식 굿즈", "TapTap 공식 굿즈", "아트플렉스", "무빅"}
 SHOP_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
 
 
@@ -646,6 +648,52 @@ def fetch_artplex(pages: int = 3) -> list[dict]:
     return out
 
 
+# Movic (Japanese official anime / game goods maker + shop): new arrivals with yen prices, one card per product line
+def fetch_movic() -> list[dict]:
+    from bs4 import BeautifulSoup
+    out, series = [], {}
+    try:
+        r = HTTP.get("https://www.movic.jp/shop/e/enew/", headers=SHOP_UA, timeout=25)
+        soup = BeautifulSoup(r.text, "lxml")
+    except Exception as ex:  # noqa: BLE001
+        log("movic fail", type(ex).__name__)
+        return out
+    seen = set()
+    for a in soup.find_all("a", href=re.compile(r"/shop/g/g[\d-]+/")):
+        href = a["href"]
+        if href in seen:
+            continue
+        seen.add(href)
+        box = a.find_parent(lambda t: t.name in ("li", "div") and "円" in t.get_text())
+        if not box:
+            continue
+        txt = " ".join(box.get_text(" ", strip=True).split())
+        m = re.match(r"(.+?)\s+(在庫\S*|予約\S*|受注\S*|取り寄せ\S*|残りわずか\S*|完売\S*)?\s*[◎○△×]?\s*([\d,]+)円", txt)
+        if not m or re.search(rules.GOODS_NONSUB, m[1], re.I):
+            continue
+        name, stock, price = m[1].strip(), m[2] or "", _num(m[3])
+        line = name.split("／")[0].strip()
+        if line in series:
+            sr = series[line]
+            sr["_more"] = sr.get("_more", 1) + 1
+            if price != sr["price"]:
+                sr["price_from"], sr["price"] = True, min(sr["price"], price)
+            continue
+        im = box.find("img")
+        src_ = (im.get("data-src") or im.get("src") or "") if im else ""
+        url = urljoin("https://www.movic.jp", href)
+        out.append({"id": hid(url), "url": url, "title": name, "_line": line, "text": f"무빅 · {price:,}엔", "image": urljoin("https://www.movic.jp", src_.replace("/goods/S/", "/goods/L/")) if src_ else "",
+                    "published": iso(NOW), "src": "무빅", "domain": "movic.jp", "region": "JP", "kind": "news", "_ami": "",
+                    "price": price, "cur": "JPY", "status": "예약 중" if re.search(r"予約|受注", stock) else "품절" if "完売" in stock else "판매 중"})
+        series[line] = out[-1]
+    for it in out:
+        ln = it.pop("_line")
+        if it.get("_more"):
+            it["title"] = f"{ln} ({it.pop('_more')}종)"
+    log("movic", len(out))
+    return out
+
+
 def fetch_shopify(days: int = 21) -> list[dict]:
     out = []
     for name, dom, ip in SHOPIFY:
@@ -932,10 +980,18 @@ def apply_translation(items: list[dict], cache: dict):
             x["tr_pending"] = x["title_orig"] not in cache
 
 
+def _major_ip(it: dict) -> str:
+    names = {g[0] for g in GAMES}
+    ip = it.get("_ip") if it.get("_ip") in names else ""
+    return ip or rules.guess_game(it.get("title_orig") or it["title"])
+
+
 def rule_pass(new: list[dict], state: dict) -> list[dict]:
     """No-API mode: keyword filter + rules + free machine translation (title and short summary)."""
     kept = []
     for it in new:
+        if it.get("_ami") is not None and it.get("src") in GENERAL_SHOPS and not _major_ip(it):
+            continue
         if it.get("_ami") is not None:
             g_ = it.get("_ip") or rules.guess_game(it["title"])
             if not g_ and it.get("src") not in SHOP_SRC and not re.search(rules.GOODS_SUB + r"|ねんどろいど|フィギュア|スケール|figma|Figure|Nendoroid|Acrylic|Plush|Prize|Scale|Ichiban Kuji|Character|Anime|Game", it["title"], re.I):
@@ -1192,6 +1248,7 @@ def main():
     raw.extend(fetch_kurobbs())
     raw.extend(fetch_skland())
     raw.extend(fetch_artplex())
+    raw.extend(fetch_movic())
     videos = fetch_youtube()
     calendar = fetch_taptap_calendar()
     cn_games = set(state.get("cn_games", []))
@@ -1521,6 +1578,9 @@ def main():
         if (x["src"] not in feed_names and not rules.trusted_domain(x.get("domain", ""))) or any(b in low for b in rules.BLACK) \
                 or re.search(rules.KIDS_RE, (x.get("title_orig") or "") + " " + x["title"], re.I) \
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
+            items.pop(k)
+            continue
+        if x.get("src") in GENERAL_SHOPS and x.get("cat") == "gds" and not (x.get("game") in {g[0] for g in GAMES} or _major_ip(x)):
             items.pop(k)
             continue
         if x.get("src") in SHOP_SRC and x.get("cat") == "gds":
