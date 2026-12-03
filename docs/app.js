@@ -192,21 +192,24 @@
       .filter((x) => { const k = x.game || x.id; if (seenG.has(k)) return false; seenG.add(k); return true; }).slice(0, 5);
     picks.forEach((x) => used.add(x.id));
     const ban = picks.map((x, i) => { const c = catOf(x); return `<button class="bslide${i ? "" : " on"}" data-id="${esc(x.id)}" style="background:${GR[c]}"><span class="mono">${mono(x)}</span>${img(x.image, 360)}<span class="bshade"></span>${ribbon(c)}<span class="btxt"><span class="meta">${esc(x.game || RGN[x.region] || "")} · ${esc(x.src)} · ${ago(x.published)}</span><h3>${esc(cleanTitle(x))}</h3></span></button>`; }).join("");
-    const hot = take(day.filter((x) => x.importance >= 3 && !isAniM(x)).sort(byImp), 5);
+    const hot = take(day.filter((x) => x.importance >= 3 && !isAniM(x)).sort(byImp), 4);
     // 2) schedule: today and tomorrow, then the next few days
-    const sched = it.filter((x) => x.event_date && x.event_date >= today && !x.goods).sort((a, b) => a.event_date.localeCompare(b.event_date));
+    const sk = new Set();  // one entry per game + date + kind (several outlets report the same date)
+    const sched = it.filter((x) => x.event_date && x.event_date >= today && !x.goods && x.game && !/^\[/.test(x.game) && isGame(x)).sort((a, b) => a.event_date.localeCompare(b.event_date) || (b.importance || 0) - (a.importance || 0))
+      .filter((x) => { const k = x.game + x.event_date; if (sk.has(k)) return false; sk.add(k); return true; });
     const soon = sched.filter((x) => x.event_date <= tmr), later = sched.filter((x) => x.event_date > tmr).slice(0, 8);
     // 3) the rest of the day, by kind
     const updAll = day.filter(isUpd).filter((x) => !used.has(x.id));
     const updG = {}; updAll.forEach((x) => { (updG[x.game] = updG[x.game] || []).push(x); });
     const updGames = Object.entries(updG).sort((a, b) => b[1].length - a[1].length);
     updAll.forEach((x) => used.add(x.id));
-    const newg = take(day.filter((x) => x.cat === "new" && isGame(x)), 6);
-    const iss = take(day.filter((x) => x.cat === "iss"), 4);
-    const evc = take(day.filter((x) => (x.collab || x.cat === "evt" || x.cat === "off") && !x.goods), 6);
-    const gds = day.filter((x) => x.goods && x.image && !used.has(x.id)).slice(0, 6);
-    const other = take(day.filter((x) => isGame(x)).sort(byImp), 10);
-    const am = take(day.filter(isAniM), 4);
+    const newg = take(day.filter((x) => x.cat === "new" && isGame(x)), 4);
+    const iss = take(day.filter((x) => x.cat === "iss"), 3);
+    const evc = take(day.filter((x) => (x.collab || x.cat === "evt" || x.cat === "off") && !x.goods), 4);
+    const offG = (x) => x.goods && x.src !== "아미아미";  // AmiAmi lists hundreds of items a day: count shop and news goods only
+    const gds = day.filter((x) => offG(x) && x.image && !used.has(x.id)).slice(0, 4);
+    const other = take(day.filter((x) => isGame(x)).sort(byImp), 6);
+    const am = take(day.filter(isAniM), 3);
     const otherN = day.filter((x) => isGame(x) && !used.has(x.id)).length;
     // my games
     const idx = gameIndex(), fol = idx.filter((g) => ME.follow.has(g.name));
@@ -216,7 +219,7 @@
     const H = (t, n, go, more = "더 보기") => `<div class="sub-h"><b>${t}</b>${n ? `<small>${n}건</small>` : ""}${go ? `<button data-goch="${go}">${more} →</button>` : ""}</div>`;
     const dcard = (x) => { const k = kindOf(x), diff = Math.round((new Date(x.event_date + "T00:00:00+09:00") - new Date(today + "T00:00:00+09:00")) / 864e5); return `<button class="dcard" data-id="${esc(x.id)}"><span class="dc-d"><b>${+x.event_date.slice(5, 7)}.${+x.event_date.slice(8, 10)}</b><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-" + diff}</em></span><span class="ev2-k ${k[1]}">${k[0]}</span><b class="dc-g">${esc(x.game || cleanTitle(x))}</b></button>`; };
     const chip = (n, l, attr) => `<button ${attr}><b>${n}</b><small>${l}</small></button>`;
-    const gdsN = day.filter((x) => x.goods).length;
+    const gdsN = day.filter(offG).length;
     return `<div class="today rise"><div class="td-top"><b>${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일 (${wd})</b><small>${label} 소식 ${day.length}건${upAt ? ` · ${String(upAt.getHours()).padStart(2, "0")}:${String(upAt.getMinutes()).padStart(2, "0")} 수집` : ""}</small></div>
         <div class="td-chips">${chip(day.filter((x) => x.importance >= 3).length, "중요", 'id="bellBtn2"')}${chip(updAll.length + picks.filter(isUpd).length, "업데이트", 'data-goch="update"')}${chip(soon.length, "오늘·내일 일정", 'data-sheet="calendar"')}${chip(gdsN, "굿즈", 'data-goch="goods"')}</div>
         ${it.some(isNew) ? `<button class="h-read" id="readAll">새 소식 모두 읽음</button>` : ""}</div>
@@ -225,8 +228,8 @@
       ${storyRow(storyGames)}
       ${myFeed.length ? H("내 게임 소식", myFeed.length) + `<div class="u-list">${myFeed.map(updRow).join("")}</div>` : ""}
       ${hot.length ? H("중요 소식", hot.length) + `<div class="nlist">${hot.map(card).join("")}</div>` : ""}
-      ${soon.length || later.length ? H("일정", soon.length ? `오늘·내일 ${soon.length}` : "", "new", "전체 일정") + `<div class="dcards">${soon.concat(later).slice(0, 10).map(dcard).join("")}</div>` : ""}
-      ${updGames.length ? H("업데이트 · 공식 공지", updAll.length, "update") + updGames.slice(0, 6).map(([g, a]) => `<div class="td-g"><button class="td-gh" data-game="${esc(g)}"><b>${esc(g)}</b><small>${a.length}건</small></button><div class="u-list">${a.slice(0, 2).map(updRow).join("")}</div></div>`).join("") + (updGames.length > 6 ? `<button class="td-more" data-goch="update">다른 게임 ${updGames.length - 6}개 업데이트 보기 →</button>` : "") : ""}
+      ${soon.length || later.length ? H("일정", soon.length ? `오늘·내일 ${soon.length}` : "", "new", "전체 일정") + `<div class="dcards">${soon.concat(later).slice(0, 12).map(dcard).join("")}</div>` : ""}
+      ${updGames.length ? H("업데이트 · 공식 공지", updAll.length, "update") + updGames.slice(0, 5).map(([g, a]) => `<div class="td-g"><button class="td-gh" data-game="${esc(g)}"><b>${esc(g)}</b><small>${a.length}건</small></button><div class="u-list">${a.slice(0, 2).map(updRow).join("")}</div></div>`).join("") + (updGames.length > 5 ? `<button class="td-more" data-goch="update">다른 게임 ${updGames.length - 5}개 업데이트 보기 →</button>` : "") : ""}
       ${newg.length ? H("신작 소식", newg.length, "new") + `<div class="nlist">${newg.map(card).join("")}</div>` : ""}
       ${iss.length ? H("이슈", iss.length) + `<div class="nlist">${iss.map(card).join("")}</div>` : ""}
       ${evc.length ? H("콜라보 · 행사", evc.length, "collab") + `<div class="nlist">${evc.map(card).join("")}</div>` : ""}

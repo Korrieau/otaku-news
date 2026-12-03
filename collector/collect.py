@@ -853,7 +853,7 @@ def fetch_youtube() -> list[dict]:
                     continue
                 chn = rules.guess_game(g_) or g_
             out.append({"id": vid, "title": title, "ch": chn, "cat": ch.get("cat", "game"), "published": iso(pub),
-                        "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"})
+                        "thumb": f"https://i.ytimg.com/vi/{vid}/hq720.jpg", "thumb_fb": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg", **({"via": ch["name"]} if ch.get("agg") else {})})
             if len(out) >= (8 if ch.get("agg") else 2):
                 break
         return out
@@ -862,7 +862,8 @@ def fetch_youtube() -> list[dict]:
         for r in ex.map(one, YOUTUBE):
             vids.extend(r)
     vids.sort(key=lambda v: v["published"], reverse=True)
-    vids = vids[:120]
+    vids = ([v for v in vids if v.get("via")][:10] + [v for v in vids if not v.get("via")])[:130]  # keep aggregator picks (new-game PVs) past the cap
+    vids.sort(key=lambda v: v["published"], reverse=True)
     # Korean titles in the app (original kept for the player page)
     todo = [v for v in vids if not rules.HANGUL.search(v["title"])]
     if todo:
