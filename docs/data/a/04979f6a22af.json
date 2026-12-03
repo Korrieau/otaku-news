@@ -1,0 +1,44 @@
+{
+ "paras": [
+  "안녕하세요, 교주님들!",
+  "귀염뽀짝! 볼따구 라이프! 트릭컬 리바이브입니다.",
+  "신규 사도 [아이리스]와 함께",
+  "엘다인 사도 [리뉴아] 픽업 기간이 시작됩니다.",
+  "픽업 사도 모집 기간 중에는 픽업 대상인",
+  "[리뉴아]의 출현 확률이 상향됩니다.",
+  "이벤트에 대한 자세한 내용은 아래에서 확인해 주세요.",
+  "※ 모든 이미지는 테스트 환경에서 촬영되었습니다.",
+  "※ 일부 모션 등이 실제 모습과 상이할 수 있습니다.",
+  "◈ 엘다인 사도 \"리뉴아\" 픽업 모집 ◈",
+  "1. 이벤트 기간",
+  "- 11/26(목) 정기점검 이후 ~ 12/03(목) 10:59",
+  "2. 이벤트 내용",
+  "- 픽업 사도 기간 중 픽업 사도 모집 시 엘다인 사도 중 [리뉴아]만 등장합니다.",
+  "- 신앙심 300개를 소모하여 [리뉴아]로 교환할 수 있습니다.",
+  "- [리뉴아] 픽업 확률은 0.6%입니다.",
+  "3. 이벤트 참여 방법",
+  "- 로비 화면 ▶ 모집 ▶ 픽업 사도 모집",
+  "◆ 스킬 변경 사항 ◆",
+  "- 강화 공격 발동 조건 및 효과가 변경됩니다.",
+  "기존 : 네 번째 공격마다 마도 공학 레이저를 발사해 적들에게 범위 물리 피해를 입힌다. 일정 시간 동안 물리 공격력이 증가한다.",
+  "변경 : 일정 시간마다 마도 공학 레이저를 발사해 적들에게 범위 물리 피해를 입히고 시간 정지를 건다.",
+  "시간 정지 : 대상의 움직임이 멈춘다.",
+  "[고학년 스킬]",
+  "- 물리 공격력 증가 효과가 추가됩니다.",
+  "기존 : 아군의 모든 행동 속도를 점차 가속하고 받는 피해량을 감소시킨다.",
+  "변경 : 아군의 모든 행동 속도를 점차 가속하며 물리 공격력을 증가시키고 받는 피해량을 감소시킨다.",
+  "◆ 어사이드 변경 사항 ◆",
+  "- [★2 시공간, 저 너머로!] 대상 변경 및 효과가 추가됩니다."
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjExMjRfMTMg/MDAxNzk1NTA0MjI5NDAw.rEyl26_HcZuLW-ICW1ico0-XQgSfZ5y5GH4Ic_pYjcgg.0iiKXONAczmJwCPUw3ki3vk6OvHjTV2PuprKvVmc4X8g.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjRfMTA2/MDAxNzk1NTA0MjM1Mzc1.AIZ7sdvdiTTWCmJ9Mmd4OsaXntJ2jsTg3i8CZR-Jpbkg.aXpkoyxM51w7LRaGOfrkeIt3XwzA5eeS_SiYEV6ILtIg.PNG/1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjRfMTU3/MDAxNzk1NTA0MjA4MTY3.Q-0DDMcZCX3LEW_Jnnu2RULEAm5bXryV0FgYaqRIADkg.Qn4xwNk7_L9d6_S9uDmRcenwg1CrMs7ESU5Z8rqy0V0g.PNG/3_3.png?type=w1678"
+ ],
+ "points": [
+  "신규 사도 [아이리스]와 함께",
+  "엘다인 사도 [리뉴아] 픽업 기간이 시작됩니다",
+  "픽업 사도 모집 기간 중에는 픽업 대상인"
+ ],
+ "orig_lang": "ko"
+}
