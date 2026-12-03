@@ -166,6 +166,8 @@ GAMES += [
     ["단간론파", "ダンガンロンパ", "Danganronpa"], ["슈타인즈 게이트", "シュタインズ・ゲート", "STEINS;GATE"],
     ["아틀리에 시리즈", "アトリエ", "Atelier"], ["페르소나", "ペルソナ", "Persona"], ["궤적 시리즈", "軌跡シリーズ", "Trails"],
     ["블루 프로토콜", "ブループロトコル", "Blue Protocol"], ["테일즈 오브", "テイルズ オブ", "Tales of"],
+    ["이터널 리턴", "エターナルリターン", "永恒轮回", "Eternal Return"], ["모리멘스", "忘却前夜：Morimens", "Morimens"],
+    ["에테리아: 리스타트", "Etheria: Restart", "解限机"], ["실버 앤 블러드", "Silver and Blood", "白银之城"],
 ]
 GAMES += ANIME_IPS
 

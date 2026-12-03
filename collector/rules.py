@@ -58,7 +58,7 @@ TRUSTED = (
     "oricon.co.jp", "gamebiz.jp", "mogura.vr.com", "moguravr.com", "appbank.net", "goodsmile.com", "kotobukiya.co.jp",
     "amiami.jp", "furyu.jp", "bandai.co.jp", "1kuji.com", "akiba-souken.com", "animageplus.jp", "spice.eplus.jp", "webnewtype.com", "cinematoday.jp",
     # KR
-    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com",
+    "inven.co.kr", "gamemeca.com", "thisisgame.com", "ruliweb.com", "hoyoverse.com", "game.naver.com", "forum.nexon.com", "bluearchive.jp", "news.fate-go.jp", "bang-dream.bushimo.jp",
     # CN / TW
     "17173.com", "gamelook.com.cn", "youxituoluo.com", "chuapp.com", "gcores.com", "taptap.cn", "biligame.com", "bilibili.com", "news.gamersky.com",
     "gnn.gamer.com.tw", "4gamers.com.tw", "toy-people.com", "qooapp.com",
@@ -416,8 +416,18 @@ def _restore(s: str) -> str:
     return re.sub(r"\s{2,}", " ", s).replace(" 」", "」").replace("「 ", "「").replace("『 ", "『").replace(" 』", "』").replace("《 ", "《").replace(" 》", "》").strip()
 
 
+import time as _time
+TR_DEADLINE = [_time.time() + 22 * 60]  # collect.py resets this; past it, translation calls fail fast (run must finish in time)
+
+
+def tr_time_left() -> bool:
+    return _time.time() < TR_DEADLINE[0]
+
+
 def _gtx(lines: list[str], sl: str) -> list[str] | None:
     """Free Google endpoint; falls back to the second public endpoint when the first is rate limited."""
+    if not tr_time_left():
+        return None
     try:
         r = requests.post("https://translate.googleapis.com/translate_a/single",
                           params={"client": "gtx", "sl": sl, "tl": "ko", "dt": "t"},
@@ -514,7 +524,7 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
     """Translate one batch with GitHub Models. None on failure (caller falls back to Google)."""
     import json as _json
     import os
-    if not llm_ready():
+    if not llm_ready() or not tr_time_left():
         return None
     gl = {k: v for k, v in GLOSSARY.items() if len(k) >= 2 and any(k in ln for ln in lines)}
     terms = "\n".join(f"{k}={v}" for k, v in list(gl.items())[:60])
@@ -537,8 +547,15 @@ def _llm_tr(lines: list[str]) -> list[str] | None:
                 return None
             return _llm_tr(lines)  # retry the same batch on the next model
         r.raise_for_status()
-        text = r.json()["choices"][0]["message"]["content"].strip()
+        try:
+            text = r.json()["choices"][0]["message"]["content"].strip()
+        except Exception:  # noqa: BLE001
+            print("llm bad body", r.status_code, r.headers.get("content-type"), r.text[:200].replace("\n", " "))
+            raise
         text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+        if "[" not in text:
+            print("llm no list:", LLM_MODELS[LLM["mi"]], text[:200].replace("\n", " "))
+            raise ValueError("no list")
         out = _json.loads(text[text.find("["): text.rfind("]") + 1])
         if isinstance(out, list) and len(out) == len(lines) and all(isinstance(x, str) for x in out):
             LLM["ok"] += 1
@@ -598,7 +615,7 @@ def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False) ->
             for t in chunk:
                 cache[t] = t
             continue
-        if k and not use_claude:
+        if k and not use_claude and tr_time_left():
             time.sleep(1.0)
         src = [_apply_glossary(t.replace("\n", " ")) for t in chunk]
         out = _claude_tr(src) if use_claude else None
@@ -619,7 +636,7 @@ def translate(texts: list[str], sl: str, cache: dict, llm_only: bool = False) ->
         chunk = rest
         src = [_apply_glossary(t.replace("\n", " ")) for t in chunk]
         out = _gtx(src, lg)
-        if out is None:
+        if out is None and tr_time_left():
             time.sleep(4)
             out = _gtx(src, lg)
         if out is None:

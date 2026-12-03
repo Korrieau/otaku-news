@@ -610,11 +610,15 @@ def main():
     try:
         import official
         offs = official.all_official()
-        covered = {g for g, *_ in official.HOYO_GAMES} | {g for g, _ in official.LOUNGES} | {g for g, *_ in official.NEXON}
-        cn_list = []
+        covered = {g for g, *_ in official.HOYO_GAMES} | {g for g, _ in official.LOUNGES}
+        skip_cn = covered | official.LEAD_JP | official.KR_SAME
+        cn_list, seen_cn = [], set()
         for g in GAMES:
             zhs = [a for a in g[1:] if re.search(r"[\u4e00-\u9fff]", a) and not re.search(r"[\u3040-\u30ff]", a) and len(a) >= 2]
-            if zhs and g[0] not in covered and g[0] not in rules.ANIME_NAMES:
+            if g[0] in seen_cn:
+                continue
+            if zhs and g[0] not in skip_cn and g[0] not in rules.ANIME_NAMES:
+                seen_cn.add(g[0])
                 cn_list.append((g[0], sorted(zhs, key=lambda a: -len(a))))
         tto = official.taptap_official(cn_list, urllib.parse.unquote(TAPTAP_XUA), state.setdefault("tt_groups", {}), per_game=3, max_games=70)
         log("official taptap", len(tto), "games", len(cn_list))
@@ -931,6 +935,14 @@ def main():
                 or x.get("domain", "").endswith(rules.GUIDE_DOMAINS):
             items.pop(k)
             continue
+        # official notices: keep only the server the region policy picks
+        if x.get("official"):
+            import official as _of
+            g, sname = x.get("game", ""), x.get("src", "")
+            cn, jp = sname.endswith("공식(중국)"), sname.endswith("공식(일본)")
+            if (g in _of.LEAD_JP and not jp) or (g in _of.LEAD_CN and not cn) or (g in _of.KR_SAME and cn):
+                items.pop(k)
+                continue
         # mixed general feeds: re-check that a stored item is really subculture with the current rules
         if x["src"] in MIXED_SRC and not x.get("official") and not rules.is_sub({"title": (x.get("title_orig") or x["title"]), "src": x["src"], "text": ""}) \
                 and not rules.is_sub({"title": x["title"], "src": x["src"], "text": ""}):

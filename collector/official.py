@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -89,12 +90,26 @@ def hoyo(n: int = 12) -> list[dict]:
 
 
 # ---------------------------------------------------------------- Naver Game Lounge (KR official boards)
+# Region policy: a game that launches worldwide at the same time -> Korean notices only.
+# A game whose main server runs ahead of the KR/global one ("미래시") -> only the leading server's notices.
 LOUNGES = [
     ("승리의 여신: 니케", "NIKKE"), ("트릭컬 리바이브", "Trickcal"), ("명조", "WutheringWaves"), ("브라운더스트2", "BrownDust2"),
     ("아우터플레인", "Outerplane"), ("스텔라 소라", "StellaSora"), ("듀엣 나이트 어비스", "Duet_Night_Abyss"), ("아난타", "Ananta"),
-    ("페르소나5: 더 팬텀 X", "P5X"), ("카운터사이드", "CounterSide"), ("스노우브레이크", "Snowbreak_Containment_Zone"), ("스트리노바", "Strinova"),
-    ("명일방주: 엔드필드", "Arknights_Endfield"), ("헤븐 번즈 레드", "HeavenBurnsRed"), ("에테르 게이저", "Aethergazer"), ("이환", "NTE"),
+    ("카운터사이드", "CounterSide"), ("스노우브레이크", "Snowbreak_Containment_Zone"), ("스트리노바", "Strinova"),
+    ("명일방주: 엔드필드", "Arknights_Endfield"), ("이환", "NTE"),
+    ("림버스 컴퍼니", "Limbus_Company"), ("가디언 테일즈", "Guardian_Tales"), ("블루 프로토콜: 스타 레조넌스", "BlueProtocol"),
+    ("스워드 오브 콘발라리아", "Sword_of_Convallaria"), ("에버소울", "Eversoul"), ("가디스 오더", "Goddess_Order"),
+    ("이터널 리턴", "Eternal_Return"), ("모리멘스", "Morimens"), ("에테리아: 리스타트", "Etheria_Restart"),
+    ("카오스 제로 나이트메어", "Chaos_Zero_Nightmare"), ("실버 앤 블러드", "Silver_and_Blood"), ("인피니티 니키", "InfinityNikki"),
 ]
+# Main server ahead of KR: China (TapTap official posts) / Japan (JP official sites).
+LEAD_CN = {"명일방주", "페르소나5: 더 팬텀 X", "에테르 게이저", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "애쉬 에코즈",
+           "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "음양사", "미기", "붕괴3rd", "레조넌스 솔스티스"}
+LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "프로젝트 세카이", "그랑블루 판타지", "프린세스 커넥트",
+           "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
+# Served in Korea at the same time as elsewhere (or KR-made): never take their CN notices.
+KR_SAME = {"에픽세븐", "작혼", "러브 앤 딥스페이스", "인피니티 니키", "림버스 컴퍼니", "가디언 테일즈", "블루 프로토콜: 스타 레조넌스",
+           "스워드 오브 콘발라리아", "카오스 제로 나이트메어", "실버 앤 블러드", "백야극광"}
 LBOARD_OK = re.compile(r"공지|업데이트|점검|패치|개발자|인게임|이벤트 공지|인게임 이벤트|진행 이벤트|주요정보|GM|개발 비하인드|통신|공식 방송")
 LBOARD_NO = re.compile(r"결과|당첨|이슈|제재|쿠폰|찾기|건의|자유|공략|TIP|질문|뉴스|버그|FAQ|갤러리|가입|상점|SHOP|리뷰|오리지널|커뮤니티 이벤트")
 LAPI = "https://comm-api.game.naver.com/nng_main/v1"
@@ -164,41 +179,89 @@ def lounge(per_board: int = 5) -> list[dict]:
     return out
 
 
-# ---------------------------------------------------------------- Nexon forum (Blue Archive KR)
-NEXON = [("블루 아카이브", "bluearchive", [1076])]
+# ---------------------------------------------------------------- JP official sites (JP server ahead)
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"}
+JP_SKIP = re.compile(r"不具合|アンケート|引き継ぎ|お詫び|補填|ガイドライン|規約|当選|プレゼント企画|フォロー|リツイート|配信者|障害")
 
 
-def nexon(n: int = 6) -> list[dict]:
+def _jp_item(game: str, url: str, title: str, paras: list, imgs: list, pub: datetime, image: str = "") -> dict:
+    return {"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url, "title": f"[{game}] {title}", "text": " ".join(paras[:6]),
+            "image": image or (imgs[0] if imgs else ""), "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "src": f"{game} 공식(일본)", "domain": urllib.parse.urlparse(url).netloc, "region": "JP", "kind": "news",
+            "_off": game, "_body": {"paras": paras, "imgs": imgs}}
+
+
+def bluearchive_jp(n: int = 8) -> list[dict]:
+    rows = requests.get("https://api-web.bluearchive.jp/api/news/list", params={"pageIndex": 1, "pageNum": n, "kind": 0},
+                        headers=UA, timeout=15).json()["data"]["rows"]
     out = []
-    for game, alias, boards in NEXON:
-        for bid in boards:
-            try:
-                ths = requests.get(f"https://forum.nexon.com/api/v1/board/{bid}/threads", params={"alias": alias, "pageNo": 1, "paginationType": "PAGING", "pageSize": n,
-                                   "blockSize": 5, "hideType": "WEB", "searchKeywordType": "THREAD_TITLE_AND_CONTENT"}, timeout=12).json()["threads"]
-            except Exception as ex:  # noqa: BLE001
-                print("nexon fail", alias, type(ex).__name__)
-                continue
-            for t in ths:
-                title = clean_title(t.get("title", ""))
-                if not title or DROP.search(title) or re.search(r"결과|당첨|제재|확인된 (문제|이슈)", title):
-                    continue
-                try:
-                    body = requests.get(f"https://forum.nexon.com/api/v1/thread/{t['threadId']}", params={"alias": alias}, timeout=12).json().get("content", "")
-                except Exception:  # noqa: BLE001
-                    body = ""
-                paras, imgs = _body(body)
-                url = f"https://forum.nexon.com/{alias}/board_view?board={bid}&thread={t['threadId']}"
-                pub = datetime.fromtimestamp(int(t.get("createDate") or 0), tz=timezone.utc)
-                out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url, "title": f"[{game}] {title}", "text": " ".join(paras[:6]),
-                            "image": t.get("thumbnailImageUrl") or (imgs[0] if imgs else ""), "published": pub.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                            "src": f"{game} 공식", "domain": "forum.nexon.com", "region": "KR", "kind": "news", "_ko": True,
-                            "_off": game, "_body": {"paras": paras, "imgs": imgs}})
+    for r in rows:
+        title = clean_title(r.get("summary") or r.get("title") or "")
+        if not title or JP_SKIP.search(title):
+            continue
+        paras, imgs = _body(r.get("content", ""))
+        pub = datetime.fromtimestamp(int(r.get("publishTime") or 0) / 1000, tz=timezone.utc)
+        out.append(_jp_item("블루 아카이브", f"https://bluearchive.jp/news/newsJump/{r['id']}", title, paras[1:], imgs, pub))
+    return out
+
+
+def fgo_jp(n: int = 6) -> list[dict]:
+    from bs4 import BeautifulSoup
+    html = requests.get("https://news.fate-go.jp/", headers=UA, timeout=15).text
+    links = list(dict.fromkeys(re.findall(r'href="(/20\d{2}/\d{2}/[^"/]+/)"', html)))[:n]
+    out = []
+    for path in links:
+        url = "https://news.fate-go.jp" + path
+        try:
+            r = requests.get(url, headers=UA, timeout=15)
+            r.encoding = "utf-8"
+            soup = BeautifulSoup(r.text, "lxml")
+        except Exception:  # noqa: BLE001
+            continue
+        title = clean_title((soup.title.get_text() if soup.title else "").split("|")[0].strip())
+        if not title or JP_SKIP.search(title):
+            continue
+        d = soup.select_one(".date")
+        m = re.search(r"(\d{4})\.(\d{1,2})\.(\d{1,2})", d.get_text() if d else "")
+        pub = datetime(int(m[1]), int(m[2]), int(m[3]), 3, tzinfo=timezone.utc) if m else datetime.now(timezone.utc)
+        art = soup.select_one("article") or soup.select_one(".article") or soup.body
+        paras, imgs = _body(str(art))
+        imgs = [urllib.parse.urljoin(url, i) for i in imgs if "/wp-content/uploads/" in i]
+        if not imgs:
+            imgs = [urllib.parse.urljoin(url, i) for i in re.findall(r'<img[^>]+src="([^"]*/wp-content/uploads/[^"]+)"', r.text)][:6]
+        out.append(_jp_item("페이트 그랜드 오더", url, title, paras, imgs, pub))
+    return out
+
+
+def bangdream_jp(n: int = 8) -> list[dict]:
+    import feedparser
+    f = feedparser.parse(requests.get("https://bang-dream.bushimo.jp/feed/", headers=UA, timeout=15).content)
+    out = []
+    for e in f.entries[:n]:
+        title = clean_title(e.get("title", ""))
+        if not title or JP_SKIP.search(title):
+            continue
+        html = (e.get("content") or [{}])[0].get("value") or e.get("summary", "")
+        paras, imgs = _body(html)
+        t = e.get("published_parsed")
+        pub = datetime(*t[:6], tzinfo=timezone.utc) if t else datetime.now(timezone.utc)
+        out.append(_jp_item("뱅드림", e.link, title, paras, imgs, pub))
+    return out
+
+
+def jp_official() -> list[dict]:
+    out = []
+    for fn in (bluearchive_jp, fgo_jp, bangdream_jp):
+        try:
+            out += fn()
+        except Exception as ex:  # noqa: BLE001
+            print("official fail", fn.__name__, type(ex).__name__, ex)
     return out
 
 
 def all_official() -> list[dict]:
     out = []
-    for fn in (hoyo, lounge, nexon):
+    for fn in (hoyo, lounge, jp_official):
         try:
             r = fn()
             print("official", fn.__name__, len(r))
