@@ -24,7 +24,7 @@
     ani: "linear-gradient(135deg,#8C6CFF,#C7B6FF)", off: "linear-gradient(135deg,#E2453C,#FF9A7A)", evt: "linear-gradient(135deg,#FFA31A,#FFD34D)", gds: "linear-gradient(135deg,#1FB5A0,#7BE2C8)",
   };
   const RGN = { KR: "한국", CN: "중국", JP: "일본", TW: "대만", US: "미국", GL: "글로벌" };
-  const catOf = (x) => (x.official || (x.upd === true && (x.cat === "upd" || !CAT[x.cat])) ? "up2" : CAT[x.cat] ? x.cat : "upd");
+  const catOf = (x) => (x.cat === "gds" || x.goods || /굿즈|피규어|グッズ|フィギュア|周边|手办/.test((x.title_orig || "") + x.title)) ? "gds" : (x.official || (x.upd === true && (x.cat === "upd" || !CAT[x.cat])) ? "up2" : CAT[x.cat] ? x.cat : "upd");
   const CHANNELS = [
     ["home", "오늘"], ["game", "게임"], ["update", "업데이트"], ["new", "신작"], ["shop", "굿즈·콜라보"],
     ["event", "행사"], ["animanga", "애니·만화"], ["media", "영상"],
@@ -245,7 +245,19 @@
   };
 
   let ANIME_IPS = new Set();
-  const isGame = (x) => !x.goods && !(/^루리웹/.test(x.src) && !x.game && !/^\s*\[/.test(x.title)) && !ANIME_SRC.has(x.src) && x.src !== "MoguLive" && x.src !== "TapTap" && x.src !== "bilibili" && !(x.cat === "ani" && !x.game) && !ANIME_IPS.has(x.game);
+  const GAME_EV = /ゲーム|게임|游戏|手游|RPG|アプリ|スマホ|모바일|Steam|스팀|사전 ?등록|事前登録|配信開始|ガチャ|가챠|픽업|업데이트|アップデート|版本|公测|CBT|베타|game/i;
+  const NONGAME_EV = /アニメ(?!調|風)|애니메이션(?! ?[풍조])|anime|劇場版|극장판|映画|영화|ドラマ|드라마|방영|放送|連載|연재|漫画|マンガ|만화|コミックス|코믹스|単行本|단행본|VTuber|버튜버|ホロライブ|にじさんじ|홀로라이브|니지산지|コラボカフェ|콜라보 ?카페|ポップアップ|팝업|POP ?UP|番剧|动画/i;
+  const GOODS_T = /굿즈|피규어|グッズ|フィギュア|周边|手办|아크릴 ?스탠드|넨도로이드|ねんどろいど/;
+  const MANGA_EV = /新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|コミカライズ/;
+  const VT_NAMES = new Set(["홀로라이브", "니지산지", "홀로라이브 드림즈"]);
+  const nonGame = (x) => {
+    if (x.official) return false;
+    const t = (x.title_orig || "") + x.title;
+    const g = x.game && !ANIME_IPS.has(x.game) && !VT_NAMES.has(x.game) && !/^\[/.test(x.game) && !(x.game.length <= 2 && NONGAME_EV.test(t));
+    if (g) return false;
+    return MANGA_EV.test(t) || (!GAME_EV.test(t) && NONGAME_EV.test(t));
+  };
+  const isGame = (x) => !x.goods && !nonGame(x) && !(/^루리웹/.test(x.src) && !x.game && !/^\s*\[/.test(x.title)) && !ANIME_SRC.has(x.src) && x.src !== "MoguLive" && x.src !== "TapTap" && x.src !== "bilibili" && !(x.cat === "ani" && !x.game) && !ANIME_IPS.has(x.game);
   PAGES.game = () => {
     let arr = FEED.items.filter(isGame);
     const counts = {};
@@ -268,7 +280,7 @@
   const UPD_RX = /アップデート|大型更新|版本更新|新版本|前瞻|[Vv]er\.?\s?\d|バージョン\s?\d|업데이트|패치 ?노트|신규 캐릭터|新キャラ|実装|픽업|ピックアップ|생방송|生放送|特别节目|新章|周年|주년|새 시즌|update|卡池/i;
   const GUIDE_DOM = /(^|\.)(appmedia\.jp|game8\.jp|gamewith\.jp|altema\.jp|kamigame\.jp|gamerch\.com|wikiwiki\.jp)$/;
   const GUIDE_T = /予想|予測|まとめ|攻略|いつ[開実始]|されるか|される[？?]|육성 요소|우선도|공략|예상/;
-  const isUpd = (x) => x.official || (isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && x.upd === true);
+  const isUpd = (x) => x.cat !== "gds" && !x.goods && !GOODS_T.test((x.title_orig || "") + x.title) && (x.official || (isGame(x) && !GUIDE_DOM.test(x.domain || "") && !GUIDE_T.test((x.title_orig || "") + x.title) && x.game && !/^\[/.test(x.game) && x.upd === true));
   function updRow(x) {
     return `<button class="u-row${ME.read.has(x.id) ? " read" : ""}${isNew(x) ? " fresh" : ""}" data-id="${esc(x.id)}"><b class="u-tt">${x.official ? '<i class="u-off">공식</i>' : ""}${esc(cleanTitle(x))}</b><span class="u-l"><span class="u-th has-img">${img(thumbOf(x), 110)}${x.game && !/^\[/.test(x.game) ? `<span class="u-gn">${esc(x.game)}</span>` : ""}</span></span><span class="u-tx">${x.summary ? `<small>${esc(x.summary)}</small>` : ""}<em>${esc(RGN[x.region] || x.region)} · ${esc(x.src)} · ${ago(x.published)}</em></span>${x.importance >= 3 ? '<span class="hot">!</span>' : ""}</button>`;
   }

@@ -1768,6 +1768,12 @@ def main():
     g_cutoff = iso(NOW - timedelta(days=30))  # goods stay a month: pre-orders run for weeks
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= (g_cutoff if x.get("cat") == "gds" else cutoff)}
     aged = [x for x in feed.get("items", []) if x["id"] not in items]  # leaving the live feed -> monthly archive
+    for x in items.values():  # content-type recheck of stored items (anime / manga / cafe news is not game news)
+        c2 = rules.fix_cat(x)
+        if c2 != x.get("cat"):
+            x["cat"] = c2
+            if c2 in ("ani", "evt"):
+                x["upd"] = False
     raw_img = {it["id"]: it["image"] for it in raw if it.get("image") and not BAD_OG.search(it["image"])}
     for x in items.values():
         if not x.get("image") and raw_img.get(x["id"]):  # picture lost earlier (logo swap, banner rule): take the feed's again

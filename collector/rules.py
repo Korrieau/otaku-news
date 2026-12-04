@@ -397,6 +397,35 @@ UPD_RE = (r"アップデート|大型更新|版本更新|新版本|版本前瞻|
           r"생방송|生放送|特别节目|新章|新シーズン|새 시즌|시즌 ?\d|周年|주년|周年|patch notes|version \d|\bupdate\b|新卡池|卡池|限定|신규 이벤트 스토리|メインストーリー|메인 스토리")
 
 
+# content type signals (shared idea with the app's game tab filter)
+GAME_EV = re.compile(r"ゲーム|게임|游戏|手游|遊戲|RPG|SLG|アプリ|スマホ|모바일|Steam|스팀|Switch|PS5|PS4|Xbox|PC版|사전 ?등록|사전예약|事前登録|配信開始|"
+                     r"ガチャ|가챠|뽑기|픽업|ピックアップ|업데이트|アップデート|版本|公测|测试|CBT|ベータ|베타|クエスト|퀘스트|e스포츠|eスポーツ|gacha|game", re.I)
+ANI_EV = re.compile(r"アニメ(?!調|風)|애니메이션(?! ?[풍조])|애니(?!메이션)|anime|劇場版|극장판|映画|영화|ドラマ|드라마|放送|방송 ?(시작|결정|개시|일)|방영|連載|연재|漫画|マンガ|만화|"
+                    r"コミックス|코믹스|単行本|단행본|小説|소설|ラノベ|라노벨|声優|성우|VTuber|버튜버|ホロライブ|にじさんじ|홀로라이브|니지산지|番剧|动画|动漫", re.I)
+MANGA_EV = re.compile(r"新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|만화 잡지|コミカライズ|코미컬라이즈", re.I)
+VT_NAMES = {"홀로라이브", "니지산지", "홀로라이브 드림즈"}
+CAFE_EV = re.compile(r"コラボカフェ|콜라보 ?카페|ポップアップ|팝업|POP ?UP|カフェ|카페|快闪|主题咖啡|コラボグッズ|콜라보 굿즈", re.I)
+
+
+def fix_cat(x: dict) -> str:
+    """Category with content checks: anime / manga / VTuber / cafe news without any game evidence is not game news."""
+    cat = x.get("cat") or "upd"
+    if x.get("official") or x.get("shop") or cat in ("iss", "gds"):
+        return cat
+    t = (x.get("title_orig") or "") + " " + (x.get("title") or "")
+    game = x.get("game") or ""
+    has_game = bool(game) and game not in ANIME_NAMES and game not in VT_NAMES and not game.startswith("[") \
+        and not (len(game) <= 2 and ANI_EV.search(t))  # short names (e.g. 미타) hit inside people's names
+    if cat in ("upd", "new", "off", "evt") and not has_game and MANGA_EV.search(t):
+        return "ani"
+    if cat in ("upd", "new", "off") and not has_game and not GAME_EV.search(t):
+        if CAFE_EV.search(t):
+            return "evt"
+        if ANI_EV.search(t):
+            return "ani"
+    return cat
+
+
 def classify(it: dict) -> dict:
     t = it["title"]
     full = t + " " + it.get("text", "")
@@ -422,6 +451,7 @@ def classify(it: dict) -> dict:
     tg = guess_game(t)
     imp = importance(t, cat, game=tg or "")
     upd = is_update(t, tg) and not goods and (it.get("gq") == "upd" or bool(re.search(UPD_RE, t, re.I)))
+    cat = fix_cat({"cat": cat, "title": t, "game": tg or "", "official": it.get("_off")})
     return {"cat": cat, "importance": imp, "cbt": cbt, "event_date": ev, "event_label": label, "goods": goods, "collab": collab, "upd": upd,
             "points": [], "game": tg or guess_game(full), "cbt_period": "", "cbt_platform": ""}
 
