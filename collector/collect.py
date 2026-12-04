@@ -1920,6 +1920,14 @@ def main():
     for x in items.values():
         t_ = x.get("title") or ""
         body_ = re.sub(r"^\s*\[[^\]]{0,40}\]\s*", "", t_)  # "[중국 사전예약 12.04] 我在异世界抽卡": the name part counts
+        if body_ != t_ and rules.HANGUL.search(t_) and not rules.HANGUL.search(body_) and rules.RESID.search(body_):
+            # Korean tag + foreign name: translate the name alone (the mixed text reads as Korean to the language check)
+            ko_ = rules.translate([body_], "ja" if re.search(r"[\u3040-\u30ff]", body_) else "zh-CN", trc0, use_llm=False)[0]
+            if ko_ and rules.HANGUL.search(ko_):
+                x["title"] = t_[: len(t_) - len(body_)] + ko_
+                if x.get("game") == body_:
+                    x["game"] = ko_
+            continue
         if not rules.HANGUL.search(body_) and rules.RESID.search(body_):
             x.setdefault("title_orig", t_)
             if x.get("lang", "ko") == "ko":
@@ -2274,7 +2282,7 @@ def main():
             alias.setdefault(ko_, []).append(cn_)
         names = {x["game"] for x in items_list if x.get("game") and not x["game"].startswith("[") and x["game"] not in rules.ANIME_NAMES
                  and x["game"] not in rules.VT_NAMES}
-        icons = {g: {"image": u} for g, u in _ofc.app_icons({g: alias.get(g, []) for g in names}, state.setdefault("icons", {})).items()}
+        icons = {g: {"image": u} for g, u in _ofc.app_icons({g: alias.get(g, []) for g in names}, state.setdefault("icons", {}), budget=50).items()}
         log("app icons", len(icons), "/", len(names))
     except Exception as ex:  # noqa: BLE001
         log("icons fail", type(ex).__name__, ex)
