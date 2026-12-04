@@ -68,7 +68,7 @@
   const px = (u, w) => /^https?:\/\//.test(u) && !/\.gif(\?|$)/i.test(u) && !/wsrv\.nl|ytimg\.com|githubusercontent/.test(u) ? `https://wsrv.nl/?url=${encodeURIComponent(u.replace(/^https?:\/\//, ""))}&w=${w}&output=webp&q=78&we` : u;
   // own thumbnails (docs/th, made by the collector) first: fast and never hotlink-blocked
   let TH = {};
-  const setTH = () => { TH = {}; FEED.items.concat(Object.values(FEED.covers || {})).forEach((x) => { if (x.th && x.image) TH[x.image] = "th/" + x.th + ".webp"; }); };
+  const setTH = () => { TH = {}; FEED.items.concat(Object.values(FEED.covers || {}), Object.values(FEED.icons || {})).forEach((x) => { if (x.th && x.image) TH[x.image] = "th/" + x.th + ".webp"; }); };
   const img = (src, min = 0, alt2 = "") => {
     if (!src) return "";
     const own = TH[src];
@@ -106,7 +106,7 @@
   const chips = (id, opts, cur) => `<div class="chips" data-chip="${id}">${opts.map(([k, l]) => `<button data-v="${esc(k)}" aria-pressed="${k === cur}">${esc(l)}</button>`).join("")}</div>`;
 
   // ---------- cards ----------
-  let GAME_IMG = {};
+  let GAME_IMG = {}, GAME_ICON = {};
   // drop a leading "[game]" tag from titles: the game name is shown next to the image instead
   const normT = (t) => String(t || "").replace(/[\s:·・!！\-]/g, "").toLowerCase();
   function cleanTitle(x) {
@@ -176,7 +176,7 @@
 
   const RANKSRC = new Set(["TapTap", "bilibili"]);
   function storyRow(games) {
-    return `<div class="stories">${games.map((g) => `<button class="story${g.unread ? " unread" : ""}" data-game="${esc(g.name)}"><span class="ring"><span class="av has-img">${img(g.image, 60)}<span class="mono">${esc(g.name[0])}</span></span></span>${g.unread ? `<i>${g.unread > 9 ? "9+" : g.unread}</i>` : ""}<small>${esc(g.name)}</small></button>`).join("")}
+    return `<div class="stories">${games.map((g) => `<button class="story${g.unread ? " unread" : ""}" data-game="${esc(g.name)}"><span class="ring"><span class="av has-img">${img(g.icon || g.image, 60)}<span class="mono">${esc(g.name[0])}</span></span></span>${g.unread ? `<i>${g.unread > 9 ? "9+" : g.unread}</i>` : ""}<small>${esc(g.name)}</small></button>`).join("")}
       <button class="story add" data-goch-game><span class="ring"><span class="av">＋</span></span><small>게임 추가</small></button></div>`;
   }
   // home = everything that came in today, sorted into sections so the day can be read top to bottom
@@ -248,13 +248,16 @@
   const GAME_EV = /ゲーム|게임|游戏|手游|RPG|アプリ|スマホ|모바일|Steam|스팀|사전 ?등록|事前登録|配信開始|ガチャ|가챠|픽업|업데이트|アップデート|版本|公测|CBT|베타|game/i;
   const NONGAME_EV = /アニメ(?!調|風)|애니메이션(?! ?[풍조])|anime|劇場版|극장판|映画|영화|ドラマ|드라마|방영|放送|連載|연재|漫画|マンガ|만화|コミックス|코믹스|単行本|단행본|VTuber|버튜버|ホロライブ|にじさんじ|홀로라이브|니지산지|コラボカフェ|콜라보 ?카페|ポップアップ|팝업|POP ?UP|番剧|动画/i;
   const GOODS_T = /굿즈|피규어|グッズ|フィギュア|周边|手办|아크릴 ?스탠드|넨도로이드|ねんどろいど/;
-  const MANGA_EV = /新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|コミカライズ/;
+  const MANGA_EV = /最新刊|最終巻|第\d+巻|최신권|최종권|제\d+권|新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|コミカライズ/;
   const VT_NAMES = new Set(["홀로라이브", "니지산지", "홀로라이브 드림즈"]);
+  const NONGAME_SRC = new Set(["PR TIMES", "コラボカフェ", "ナタリー", "アニメイトタイムズ", "アニメ!アニメ!", "アニメ！アニメ！", "Anime Corner", "Crunchyroll", "オリコンニュース", "エンタメ特化型情報メディア スパイス", "アニメージュプラス", "MoguLive", "フィギュア速報", "玩具人 TOY PEOPLE", "Hobby Watch", "電撃ホビー", "電撃ホビーウェブ"]);
   const nonGame = (x) => {
     if (x.official) return false;
     const t = (x.title_orig || "") + x.title;
     const g = x.game && !ANIME_IPS.has(x.game) && !VT_NAMES.has(x.game) && !/^\[/.test(x.game) && !(x.game.length <= 2 && NONGAME_EV.test(t));
-    if (g) return false;
+    // entertainment media about a real game: only real game news (patch, launch), not its collabs, cafes, stage shows or snacks
+    if (g) return NONGAME_SRC.has(x.src) && (MANGA_EV.test(t) || !GAME_EV.test(t) || /コラボ|콜라보|×|POP ?-?UP|팝업|ポップアップ|カフェ|카페|스탬프 랠리|スタンプラリー/i.test(t));
+    if (NONGAME_SRC.has(x.src)) return true;
     return MANGA_EV.test(t) || (!GAME_EV.test(t) && NONGAME_EV.test(t));
   };
   const isGame = (x) => !x.goods && !nonGame(x) && !(/^루리웹/.test(x.src) && !x.game && !/^\s*\[/.test(x.title)) && !ANIME_SRC.has(x.src) && x.src !== "MoguLive" && x.src !== "TapTap" && x.src !== "bilibili" && !(x.cat === "ani" && !x.game) && !ANIME_IPS.has(x.game);
@@ -298,12 +301,15 @@
       return head + chips("updGame", [["", "전체"], ...games.map(([g, a]) => [g, `${g} ${a.length}`])], ST.updGame) + `<div class="u-list">${arr.slice(0, 80 * PAGE_N).map(updRow).join("")}</div>`;
     }
     return head + games.map(([g, a]) => {
-      const cover = GAME_IMG[g] || (a.find((x) => x.image) || {}).image;
+      const cover = GAME_ICON[g] || (a.find((x) => x.image) || {}).image;
       return `<section class="u-game"><button class="u-gh" data-game="${esc(g)}"><span class="u-gi has-img">${img(cover, 60)}</span><b>${esc(g)}</b><small>${a.length}건 · ${ago(a[0].published)}</small><span class="u-more">전체 →</span></button>
         <div class="u-list">${a.slice(0, 3).map(updRow).join("")}</div></section>`;
     }).join("");
   };
-  const baseCh = (n) => String(n || "").replace(/\s*\(.*?\)\s*/g, "").trim();
+  // video channel short names -> the game they belong to (exact; "명일방주" channel is not Endfield)
+  const CH_GAME = { "니케": "승리의 여신: 니케", "FGO": "페이트 그랜드 오더", "레조넌스": "레조넌스 솔스티스", "소녀전선2": "소녀전선2: 망명", "엔드필드": "명일방주: 엔드필드",
+    "트릭컬": "트릭컬 리바이브", "퍼니싱": "퍼니싱: 그레이 레이븐", "프로세카": "프로젝트 세카이" };
+  const baseCh = (n) => { const b = String(n || "").replace(/\s*\(.*?\)\s*/g, "").trim(); return CH_GAME[b] || b; };
   function gameItems(name) { return FEED.items.filter((x) => x.game === name); }
   function gameIndex() {
     const m = {};
@@ -314,16 +320,19 @@
       if (!g.image && x.image && !x.goods && !(IMG_N[x.image] >= 3) && !/매출|순위|랭킹|차트|통계|공지|점검|セルラン|ランキング|売上|排行|流水|ranking|chart/i.test(x.title)) g.image = x.image;
       if (x.published > g.t && !x.goods) { g.t = x.published; g.latest = x.title; }
     }
-    // official PV thumbnail first (clean key art), then a news image
-    Object.values(m).forEach((g) => { const v = gameVideos(g.name)[0]; if (v && v[0].thumb) g.image = v[0].thumb; });
-    // games with no usable news picture: official lounge key art
-    Object.values(m).forEach((g) => { const c = (FEED.covers || {})[g.name]; if (!g.image && c) g.image = c.image; });
-    GAME_IMG = {}; Object.values(m).forEach((g) => { if (g.image) GAME_IMG[g.name] = g.image; });
+    // key art: official lounge / store art first, then the game's own PV (exact channel only: Endfield is not Arknights), then a news image
+    Object.values(m).forEach((g) => {
+      const c = (FEED.covers || {})[g.name];
+      const v = FEED.videos.find((v) => baseCh(v.ch) === baseCh(g.name) && v.thumb);
+      g.image = (c && c.image) || (v && v.thumb) || g.image;
+      g.icon = ((FEED.icons || {})[g.name] || {}).image || g.image;  // official App Store icon
+    });
+    GAME_IMG = {}; GAME_ICON = {}; Object.values(m).forEach((g) => { if (g.image) GAME_IMG[g.name] = g.image; if (g.icon) GAME_ICON[g.name] = g.icon; });
     return Object.values(m).sort((a, b) => (ME.follow.has(b.name) - ME.follow.has(a.name)) || b.upd * 2 + b.n - (a.upd * 2 + a.n));
   }
   function gameVideos(name) {
     const b = baseCh(name);
-    return FEED.videos.map((v, i) => [v, i]).filter(([v]) => { const c = baseCh(v.ch); return c && (c === b || b.startsWith(c) || c.startsWith(b)); });
+    return FEED.videos.map((v, i) => [v, i]).filter(([v]) => { const c = baseCh(v.ch); return c && c === b; });
   }
   let CUR_GAME = "";
   function paintFollow() { const b = $("#followBtn"); if (!b) return; const on = ME.follow.has(CUR_GAME); b.classList.toggle("on", on); b.innerHTML = on ? "★ 팔로잉" : "☆ 팔로우"; }
@@ -541,7 +550,7 @@
         ${tile('data-goch="update"', "i-refresh", "업데이트", upd)}${tile('data-goch="video"', "t-video", "영상")}${tile('id="readAll"', "i-check", "모두 읽음", unread)}${tile('data-sheet="prefs"', "t-gear", "설정·알림")}
       </div>
       <section class="my-sec"><div class="my-st"><b>내 게임</b><button data-goch-game>${fol.length ? "편집" : "추가"} →</button></div>
-        ${fol.length ? `<div class="my-games">${fol.map((g) => `<button data-game="${esc(g.name)}"><span class="has-img">${img(g.image, 60)}</span><small>${esc(g.name)}</small>${g.hot ? "<i></i>" : ""}</button>`).join("")}</div>` : `<p class="my-empty">게임 화면에서 ★ 팔로우하면 여기 모이고, 홈 상단에 먼저 보여요.</p>`}</section>
+        ${fol.length ? `<div class="my-games">${fol.map((g) => `<button data-game="${esc(g.name)}"><span class="has-img">${img(g.icon || g.image, 60)}</span><small>${esc(g.name)}</small>${g.hot ? "<i></i>" : ""}</button>`).join("")}</div>` : `<p class="my-empty">게임 화면에서 ★ 팔로우하면 여기 모이고, 홈 상단에 먼저 보여요.</p>`}</section>
       <section class="my-sec"><div class="my-st"><b>오늘 · 내일 일정</b><button data-sheet="calendar">전체 →</button></div>
         ${soon.length ? soon.map((e) => `<button class="my-ev" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><em>${e.date === today ? "오늘" : "내일"}</em><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><b>${esc(e.title)}</b></button>`).join("") : `<p class="my-empty">오늘·내일 잡힌 일정이 없어요.</p>`}</section>
       <section class="my-sec"><div class="my-st"><b>채널 바로가기</b></div><div class="my-ch">${CHANNELS.map(([k, l]) => `<button data-goch="${k}">${l}</button>`).join("")}</div></section>`;

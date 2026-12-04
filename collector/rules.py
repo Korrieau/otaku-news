@@ -297,19 +297,19 @@ def is_sub(it: dict) -> bool:
     if it.get("gq") == "upd":  # per-game update search: keep when the title names a known (non-anime) game
         return mentions_game(title) and not re.search(GOODS_RE + "|" + GUIDE_RE, title, re.I)
     if it.get("gn") and re.search(ANINEW_RE, title, re.I):
-        return True  # anime adaptation / new series / new manga
+        return mentions_game(title)  # anime adaptation / new series of a known work only
     if it.get("gn"):  # Google News goods/collab search: figure/prize words, or goods/collab about a known game
         if re.search(FIG_RE, title, re.I):
             return True
         if re.search(COLLAB_RE, title, re.I) and re.search(WORK_RE, title, re.I):
-            return True  # collab with an anime/game work (any IP)
+            return mentions_game(title)  # collab of a known game / anime work only
         return bool(re.search(GOODS_RE + "|" + COLLAB_RE, title, re.I)) and mentions_game(title)
     if it["src"] == "PR TIMES":  # all press releases: keep goods/collab/anime-game announcements about a known work
         tt = title + " " + it.get("text", "")[:200]
         return bool(re.search(GOODS_RE + "|" + COLLAB_RE + "|" + ANI_CORE + "|事前登録|リリース|配信開始|生放送", title, re.I)) and \
-            (mentions_game(tt) or bool(re.search(r"アニメ|ゲーム|VTuber|ホロライブ|にじさんじ|漫画|マンガ|ライトノベル", title)))
-    if it["src"] == "コラボカフェ":
-        return True
+            (mentions_game(tt) or bool(re.search(r"ゲーム|게임|VTuber|ホロライブ|にじさんじ", title)))
+    if it["src"] == "コラボカフェ":  # cafe / pop-up / book news: known works only (no Pingu, no manga volumes of unknown series)
+        return mentions_game(title)
     if it["src"] in GOODS_FEEDS:
         return bool(re.search(GOODS_RE, title, re.I)) or mentions_game(title)
     if it["src"] == "MoguLive":  # also covers VR/XR; keep only VTuber news
@@ -320,6 +320,8 @@ def is_sub(it: dict) -> bool:
         return bool(mentions_game(title) or re.search(ANI_CORE + "|" + VT_RE, title, re.I))
     if it["src"] in SUB_FEEDS or any(h in it.get("feed_url", "") for h in SUB_URL_HINTS):
         return True
+    if it["src"] in NONGAME_SRC:  # general entertainment media: a known work must be named
+        return mentions_game(title)
     return mentions_game(title + " " + it.get("text", "")[:300]) or bool(re.search(r"TVアニメ|アニメ[「『]|TV ?애니메이션|애니메이션 [「『\"]|劇場版|극장판|动画|anime series", title, re.I))
 
 
@@ -400,9 +402,12 @@ UPD_RE = (r"アップデート|大型更新|版本更新|新版本|版本前瞻|
 # content type signals (shared idea with the app's game tab filter)
 GAME_EV = re.compile(r"ゲーム|게임|游戏|手游|遊戲|RPG|SLG|アプリ|スマホ|모바일|Steam|스팀|Switch|PS5|PS4|Xbox|PC版|사전 ?등록|사전예약|事前登録|配信開始|"
                      r"ガチャ|가챠|뽑기|픽업|ピックアップ|업데이트|アップデート|版本|公测|测试|CBT|ベータ|베타|クエスト|퀘스트|e스포츠|eスポーツ|gacha|game", re.I)
-ANI_EV = re.compile(r"アニメ(?!調|風)|애니메이션(?! ?[풍조])|애니(?!메이션)|anime|劇場版|극장판|映画|영화|ドラマ|드라마|放送|방송 ?(시작|결정|개시|일)|방영|連載|연재|漫画|マンガ|만화|"
+ANI_EV = re.compile(r"Netflix|넷플릭스|全\d+話|전 ?\d+화|イメージソング|이미지 송|アニメ(?!調|風)|애니메이션(?! ?[풍조])|애니(?!메이션)|anime|劇場版|극장판|映画|영화|ドラマ|드라마|放送|방송 ?(시작|결정|개시|일)|방영|連載|연재|漫画|マンガ|만화|"
                     r"コミックス|코믹스|単行本|단행본|小説|소설|ラノベ|라노벨|声優|성우|VTuber|버튜버|ホロライブ|にじさんじ|홀로라이브|니지산지|番剧|动画|动漫", re.I)
-MANGA_EV = re.compile(r"新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|만화 잡지|コミカライズ|코미컬라이즈", re.I)
+NONGAME_SRC = {"PR TIMES", "コラボカフェ", "ナタリー", "アニメイトタイムズ", "アニメ!アニメ!", "アニメ！アニメ！", "Anime Corner", "Crunchyroll",
+               "オリコンニュース", "エンタメ特化型情報メディア スパイス", "アニメージュプラス", "MoguLive", "フィギュア速報", "玩具人 TOY PEOPLE",
+               "Hobby Watch", "電撃ホビー", "電撃ホビーウェブ"}
+MANGA_EV = re.compile(r"最新刊|最終巻|第\d+巻|최신권|최종권|제\d+권|\d+권 발매|新連載|連載開始|신연재|연재 시작|単行本|단행본|コミックス|코믹스|試し読み|マンガ誌|만화 잡지|コミカライズ|코미컬라이즈", re.I)
 VT_NAMES = {"홀로라이브", "니지산지", "홀로라이브 드림즈"}
 CAFE_EV = re.compile(r"コラボカフェ|콜라보 ?카페|ポップアップ|팝업|POP ?UP|カフェ|카페|快闪|主题咖啡|コラボグッズ|콜라보 굿즈", re.I)
 
@@ -414,6 +419,8 @@ def fix_cat(x: dict) -> str:
         return cat
     t = (x.get("title_orig") or "") + " " + (x.get("title") or "")
     game = x.get("game") or ""
+    if x.get("src") in NONGAME_SRC and cat in ("upd", "new", "off") and (not game or game in ANIME_NAMES or game in VT_NAMES):
+        return "evt" if CAFE_EV.search(t) else "ani"  # entertainment media without a real game is never game news
     has_game = bool(game) and game not in ANIME_NAMES and game not in VT_NAMES and not game.startswith("[") \
         and not (len(game) <= 2 and ANI_EV.search(t))  # short names (e.g. 미타) hit inside people's names
     if cat in ("upd", "new", "off", "evt") and not has_game and MANGA_EV.search(t):

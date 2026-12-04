@@ -2053,7 +2053,7 @@ def main():
                 items.pop(k)
                 continue
         # mixed general feeds: re-check that a stored item is really subculture with the current rules
-        if x["src"] in MIXED_SRC and not x.get("official") and not rules.is_sub({"title": (x.get("title_orig") or x["title"]), "src": x["src"], "text": ""}) \
+        if (x["src"] in MIXED_SRC or x["src"] in rules.NONGAME_SRC) and not x.get("official") and not rules.is_sub({"title": (x.get("title_orig") or x["title"]), "src": x["src"], "text": ""}) \
                 and not rules.is_sub({"title": x["title"], "src": x["src"], "text": ""}):
             items.pop(k)
     from dedup import cluster
@@ -2210,14 +2210,29 @@ def main():
         covers = {g: {"image": u, "url": ""} for g, u in cov.items() if u}
     except Exception as ex:  # noqa: BLE001
         log("covers fail", type(ex).__name__, ex)
+    icons = {}
+    try:  # official App Store icons of the games in the feed
+        import games as _gm
+        alias = {}
+        for row in _gm.GAMES + _gm.DEV_GAMES:
+            alias.setdefault(row[0], []).extend(row[1:])
+        for cn_, ko_ in _gm.CN_KO.items():
+            alias.setdefault(ko_, []).append(cn_)
+        names = {x["game"] for x in items_list if x.get("game") and not x["game"].startswith("[") and x["game"] not in rules.ANIME_NAMES
+                 and x["game"] not in rules.VT_NAMES}
+        icons = {g: {"image": u} for g, u in _ofc.app_icons({g: alias.get(g, []) for g in names}, state.setdefault("icons", {})).items()}
+        log("app icons", len(icons), "/", len(names))
+    except Exception as ex:  # noqa: BLE001
+        log("icons fail", type(ex).__name__, ex)
     try:
-        make_thumbs(items_list + list(covers.values()), state)
+        make_thumbs(items_list + list(covers.values()) + list(icons.values()), state)
     except Exception as ex:  # never let pictures break the run
         log("thumbs fail", type(ex).__name__, ex)
     covers = {g: {k: v for k, v in c.items() if k in ("image", "th")} for g, c in covers.items()}
+    icons = {g: {k: v for k, v in c.items() if k in ("image", "th")} for g, c in icons.items()}
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
-           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", []), "covers": covers,
+           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", []), "covers": covers, "icons": icons,
            "health": {"stale": state.get("stale", [])}}
     save_json(DATA / "feed.json", out)
     # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load

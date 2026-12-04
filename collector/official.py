@@ -681,3 +681,45 @@ def taptap_new_games(xua: str, pages: int = 25) -> list[dict]:
                     out.append({"title": (a.get("title") or "").strip(), "app_id": a["id"], "released": rel,
                                 "reserve": st.get("reserve_count") or 0, "icon": (a.get("icon") or {}).get("url", "")})
     return out
+
+
+def _nm(s: str) -> str:
+    return re.sub(r"[\s:：·・!！\-~〜'’\"()（）\[\]【】]", "", str(s or "")).lower()
+
+
+def app_icons(games: dict, cache: dict, budget: int = 30) -> dict:
+    """Official app icon per game from the App Store (KR, then JP, then CN store). games: {korean name: [aliases]}.
+    Hits are refreshed monthly, misses retried weekly; at most `budget` lookups per run."""
+    import time as _t
+    now, n = int(_t.time()), 0
+    order = sorted(games, key=lambda g: (cache.get(g) or [None, 0])[1])
+    for g in order:
+        c = cache.get(g)
+        if c and now - c[1] < (30 if c[0] else 7) * 86400:
+            continue
+        if n >= budget:
+            break
+        names = [g] + [a for a in games[g] if a]
+        keys = {_nm(a) for a in names if len(_nm(a)) >= 2}
+        jp = next((a for a in names[1:] if re.search(r"[぀-ヿ]", a)), "")
+        cn = next((a for a in names[1:] if re.search(r"[一-鿿]", a) and not re.search(r"[぀-ヿ]", a)), "")
+        url = ""
+        for country, term in (("kr", g), ("jp", jp), ("cn", cn)):
+            if not term or url:
+                continue
+            n += 1
+            try:
+                r = requests.get("https://itunes.apple.com/search", params={"term": term, "country": country, "entity": "software", "limit": 8}, timeout=10)
+                for a in r.json().get("results", []):
+                    if "Games" not in (a.get("genres") or []) and a.get("primaryGenreName") != "Games":
+                        continue
+                    tn = _nm(a.get("trackName"))
+                    # the store title must be the game itself (exact, or the game name plus a subtitle)
+                    if any(tn == k or (tn.startswith(k) and len(k) >= 3) for k in keys):
+                        url = a.get("artworkUrl512") or a.get("artworkUrl100") or ""
+                        break
+            except Exception:  # noqa: BLE001
+                pass
+            _t.sleep(2.5)  # store search allows ~20 calls a minute
+        cache[g] = [url, now]
+    return {g: v[0] for g, v in cache.items() if v[0] and g in games}
