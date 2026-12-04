@@ -1,7 +1,9 @@
 name: collect
 on:
   schedule:
-    - cron: "7 23,2,5,8,11,14 * * *"   # KST 08:07, 11:07, 14:07, 17:07, 20:07, 23:07
+    # GitHub drops many scheduled events, so it is asked twice an hour; the gate below runs a collection
+    # only when the last one is 2.5+ hours old (about every 3 hours). KST 02:00-06:59 is skipped.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
     inputs:
       backfill:
@@ -28,19 +30,34 @@ jobs:
           echo "DATA_N=$(git log -1 --format=%s FETCH_HEAD | sed -n 's/^data #\([0-9]*\).*/\1/p')" >> "$GITHUB_ENV"
           git restore --source=FETCH_HEAD -- docs/data docs/icons/src collector/state.json
           test -s docs/data/feed.json && test -s collector/state.json   # never run on an empty state (would wipe the archive)
+      - name: Gate
+        id: gate
+        run: |
+          age=$(( $(date +%s) - $(git log -1 --format=%ct FETCH_HEAD) ))
+          hour=$(TZ=Asia/Seoul date +%H)
+          go=1
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$age" -lt 9000 ] || { [ "$hour" -ge 2 ] && [ "$hour" -lt 7 ]; }; then go=0; fi
+          fi
+          echo "last data ${age}s ago, KST hour $hour, run=$go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
       # Thumbnails are derived data: kept in the Actions cache, rebuilt if the cache is lost
       - uses: actions/cache/restore@v4
+        if: steps.gate.outputs.go == '1'
         with:
           path: docs/th
           key: thumbs-${{ github.run_id }}
           restore-keys: thumbs-
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == '1'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: collector/requirements.txt
       - run: pip install -r collector/requirements.txt
+        if: steps.gate.outputs.go == '1'
       - name: Collect news
+        if: steps.gate.outputs.go == '1'
         run: python collector/collect.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -54,10 +71,12 @@ jobs:
           LLM_BUDGET: ${{ inputs.backfill && '400' || '200' }}
           BACKFILL: ${{ inputs.backfill && '1' || '0' }}
       - uses: actions/cache/save@v4
+        if: steps.gate.outputs.go == '1'
         with:
           path: docs/th
           key: thumbs-${{ github.run_id }}
       - name: Save data
+        if: steps.gate.outputs.go == '1'
         run: |
           git config user.name "otaku-news-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -72,6 +91,7 @@ jobs:
           else c=$(git commit-tree "$tree" -p "$DATA_SHA" -m "data #$n $stamp"); fi
           git push -q --force-with-lease=refs/heads/data:"$DATA_SHA" origin "$c:refs/heads/data"
       - name: Deploy
+        if: steps.gate.outputs.go == '1'
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
         env:
           GH_TOKEN: ${{ github.token }}
