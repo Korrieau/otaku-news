@@ -520,6 +520,8 @@ def _tt_get(path: str, xua: str, **params):
                 code = "200-fail"
         except Exception as ex:  # noqa: BLE001
             code = type(ex).__name__
+            if "r" in locals() and "sample" not in TT_STATS:
+                TT_STATS["sample"] = f"{path} {r.status_code} {r.headers.get('content-type')} {r.text[:200]!r}"
         TT_STATS["codes"][code] = TT_STATS["codes"].get(code, 0) + 1
         TT_STATS["gap"] = min(5.0, TT_STATS["gap"] * 1.6)
         if attempt < 3 and not late:

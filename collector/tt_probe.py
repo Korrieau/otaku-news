@@ -1,18 +1,18 @@
-"""Diagnostics: what TapTap answers to a burst of API calls from Actions."""
-import os, sys, time, urllib.parse
+"""Diagnostics: TapTap calls in the same order as a collect run."""
+import os, re, sys, json, urllib.parse
 sys.path.insert(0, os.path.dirname(__file__))
-import official
+import official, rules
 from collect import TAPTAP_XUA
+from games import GAMES
 xua = urllib.parse.unquote(TAPTAP_XUA)
-s = official._TT_S
-for i in range(70):
-    r = s.get(f"{official.TT}/feed/v7/by-group", params={"group_id": 71, "type": "official", "limit": 10, "X-UA": xua}, timeout=15)
-    ok = r.text.startswith("{")
-    if not ok or i % 10 == 0:
-        print(i, r.status_code, r.headers.get("content-type"), dict(list(r.cookies.items())[:3]), repr(r.text[:300]))
-    if not ok:
-        time.sleep(5)
-        r2 = s.get(f"{official.TT}/feed/v7/by-group", params={"group_id": 71, "type": "official", "limit": 10, "X-UA": xua}, timeout=15)
-        print("  after 5s", r2.status_code, repr(r2.text[:120]))
-        if i > 40: break
-    time.sleep(0.6)
+ng = official.taptap_new_games(xua)
+print("new games", len(ng), official.TT_STATS)
+covered = {g for g, *_ in official.HOYO_GAMES} | {g for g, _ in official.LOUNGES}
+skip = covered | official.LEAD_JP | official.KR_SAME
+rows, seen = [], set()
+for g in GAMES:
+    z = [a for a in g[1:] if re.search(r"[一-鿿]", a) and not re.search(r"[぀-ヿ]", a) and len(a) >= 2]
+    if z and g[0] not in skip and g[0] not in seen and g[0] not in rules.ANIME_NAMES:
+        seen.add(g[0]); rows.append((g[0], sorted(z, key=lambda a: -len(a))))
+r = official.taptap_official(rows, xua, {}, per_game=5, max_games=140)
+print("official", len(r), "games", len(rows), official.TT_STATS)
