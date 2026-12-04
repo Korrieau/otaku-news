@@ -1520,11 +1520,18 @@ def main():
                 cn_list.append((g[0], sorted(zhs, key=lambda a: -len(a))))
         # new / in-development Chinese anime-style games found on TapTap (auto-tracked)
         xua = urllib.parse.unquote(TAPTAP_XUA)
-        try:
-            news_g = official.taptap_new_games(xua)
-        except Exception as ex:  # noqa: BLE001
-            news_g = []
-            log("taptap new games fail", type(ex).__name__)
+        # the new-game scan costs ~50 TapTap calls; once a day is enough and leaves the firewall's allowance to notices
+        ngc = state.get("tt_new_cache") or {}
+        if ngc.get("t", "") > iso(NOW - timedelta(hours=20)) and ngc.get("list"):
+            news_g = ngc["list"]
+        else:
+            try:
+                news_g = official.taptap_new_games(xua)
+                if news_g:
+                    state["tt_new_cache"] = {"t": iso(NOW), "list": news_g}
+            except Exception as ex:  # noqa: BLE001
+                news_g = ngc.get("list") or []
+                log("taptap new games fail", type(ex).__name__)
         alias_ko = {a.replace(" ", ""): g[0] for g in GAMES for a in g[1:]}
         from games import CN_KO, CN_SKIP
         news_g = [g for g in news_g if g["title"] not in CN_SKIP and "测试版" not in g["title"]]
