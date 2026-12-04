@@ -210,7 +210,7 @@
     updAll.forEach((x) => used.add(x.id));
     const newg = take(day.filter((x) => x.cat === "new" && isGame(x)), 4);
     const iss = take(day.filter((x) => x.cat === "iss"), 3);
-    const evc = take(day.filter((x) => (x.collab || x.cat === "evt" || x.cat === "off") && !x.goods), 4);
+    const evc = take(day.filter((x) => (x.collab || x.cat === "evt" || (x.cat === "off" && evKey(x))) && !x.goods), 4);
     const offG = (x) => x.goods && x.src !== "아미아미";  // AmiAmi lists hundreds of items a day: count shop and news goods only
     const gds = day.filter((x) => offG(x) && x.image && !used.has(x.id)).slice(0, 4);
     const other = take(day.filter((x) => isGame(x)).sort(byImp), 6);
@@ -497,24 +497,44 @@
   };
 
   PAGES.collab = () => {
-    let arr = FEED.items.filter((x) => x.collab);
-    const cnt = (r) => FEED.items.filter((x) => x.collab && x.region === r).length;
+    const isCol = (x) => x.collab && x.cat !== "off" && !/対談|대담|インタビュー|인터뷰|interview|访谈|专访/i.test((x.title_orig || "") + x.title);
+    let arr = FEED.items.filter(isCol);
+    const cnt = (r) => FEED.items.filter((x) => isCol(x) && x.region === r).length;
     if (ST.colRg !== "all") arr = arr.filter((x) => x.region === ST.colRg);
     return `<div class="ph"><h2>COLLAB<small>콜라보 · 카페 · 팝업</small></h2><span class="count">${arr.length}건</span></div>
       ${chips("colRg", [["all", "전체"], ...["KR", "JP", "CN", "TW", "US"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.colRg)}${list(arr, card, 60)}`;
   };
 
+  // big shows: one entry per show (AGF, not every AGF booth)
+  const BIG_EV = [["AGF", /AGF|애니메이션 ?게임 ?페스티벌|Anime ?Game ?Festival/i], ["지스타", /지스타|G-?STAR/i], ["도쿄 게임쇼", /도쿄 ?게임 ?쇼|東京ゲームショウ|\bTGS\b|Tokyo ?Game ?Show/i],
+    ["코미케", /코미케|コミケ|コミックマーケット|Comiket|冬コミ|夏コミ|겨울 ?코미/i], ["서울코믹월드", /서울 ?코믹 ?월드|서코|코믹월드/], ["일러스타 페스", /일러스타 ?페스|일코/],
+    ["Anime Expo", /Anime ?Expo|애니메 ?엑스포|アニメエキスポ/i], ["Anime NYC", /Anime ?NYC/i], ["AnimeJapan", /AnimeJapan|애니메 ?재팬|アニメジャパン/i], ["점프 페스타", /Jump ?Festa|점프 ?페스타|ジャンプフェスタ/i],
+    ["BilibiliWorld", /Bilibili ?World|BW ?20\d\d|빌리빌리 ?월드|비리비리 ?월드/i], ["BML", /Bilibili ?Macro ?Link|\bBML\b/i], ["ChinaJoy", /ChinaJoy|차이나 ?조이/i], ["게임스컴", /게임스컴|gamescom/i],
+    ["원더 페스티벌", /ワンフェス|ワンダーフェスティバル|원더 ?페스|WonFes/i], ["니코니코 초회의", /ニコニコ超会議|超会議/], ["BitSummit", /BitSummit/i], ["플레이엑스포", /플레이엑스포|PlayX4/i], ["The Game Awards", /The Game Awards/i]];
+  const FAN_EV = /온리전|온리 ?이벤트|オンリー|only ?event|팬 ?페스|ファンフェス|팬 ?미팅|ファンミーティング|페스티벌|フェスティバル|嘉年华|カーニバル|carnival|오케스트라|オーケストラ|콘서트|コンサート|심포니|シンフォニー|交响|音乐会|라이브 ?투어|ライブツアー|오프라인 ?(행사|이벤트)|オフラインイベント|リアルイベント|感謝祭|감사제|\bFes\b|페스\b|展览|전시회/i;
+  const evKey = (x) => {
+    const t = (x.title_orig || "") + " " + x.title;
+    const b = BIG_EV.find(([, r]) => r.test(t));
+    if (b) return b[0];
+    if (x.game && !ANIME_IPS.has(x.game) && FAN_EV.test(t) && !/팝업|POP ?-?UP|ポップアップ|カフェ|카페/i.test(t)) return x.game + (/오케스트라|オーケストラ|콘서트|コンサート|심포니|シンフォニー|交响|音乐会/i.test(t) ? " 콘서트" : " 팬 행사");
+    return "";
+  };
   PAGES.event = () => {
     const today = kstNow().toISOString().slice(0, 10);
-    const all = FEED.items.filter((x) => x.cat === "off");
+    // group every offline-event post by show; the show's lead post stands for it (general coverage first, then official, then wider coverage)
+    const grp = {};
+    FEED.items.filter((x) => x.cat === "off").forEach((x) => { const k = evKey(x); if (k) (grp[k] = grp[k] || []).push(x); });
+    const lead = (a) => a.slice().sort((p, q) => (!!p.game - !!q.game) || ((q.official ? 1 : 0) - (p.official ? 1 : 0)) || ((q.also || []).length - (p.also || []).length) || (q.published > p.published ? 1 : -1))[0];
+    const all = Object.entries(grp).map(([k, a]) => { const l = lead(a); const d = a.map((x) => x.event_date).filter((v) => v && v >= today).sort()[0]; return Object.assign({}, l, { evName: k, evN: a.length, event_date: l.event_date || d }); })
+      .sort((a, b) => (b.published > a.published ? 1 : -1));
     const cnt = (r) => all.filter((x) => x.region === r).length;
     let arr = ST.evRg && ST.evRg !== "all" ? all.filter((x) => x.region === ST.evRg) : all;
     const up = arr.filter((x) => x.event_date && x.event_date >= today).sort((a, b) => a.event_date.localeCompare(b.event_date));
     const rest = arr.filter((x) => !up.includes(x));
-    return `<div class="ph"><h2>EVENT<small>오프라인 행사 · 게임쇼 · 팬행사 · 콘서트 · 팝업</small></h2><span class="count">${all.length}건</span></div>
+    return `<div class="ph"><h2>EVENT<small>게임쇼 · 코믹 행사 · 게임 팬행사 · 오케스트라</small></h2><span class="count">${all.length}건</span></div>
       ${chips("evRg", [["all", "전체"], ...["KR", "JP", "CN", "GL"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.evRg || "all")}
       ${up.length ? `<h3 class="sec-t">다가오는 행사</h3><div class="list">${up.slice(0, 20).map((x) => tlRow(x)).join("")}</div>` : ""}
-      <h3 class="sec-t">행사 소식</h3>${list(rest, card, 60)}`;
+      <h3 class="sec-t">행사 소식</h3>${list(rest, (x, i) => card(x, i).replace("</h3>", `</h3><span class="nc-also">${esc(x.evName)}${x.evN > 1 ? ` · 관련 ${x.evN}건` : ""}</span>`), 60)}`;
   };
 
   PAGES.video = () => {
@@ -776,13 +796,14 @@
     const out = [];
     for (const x of FEED.items) if (x.event_date && !x.goods) {
       const k = kindOf(x);
-      out.push({ date: x.event_date, kind: k[0], kc: k[1], title: x.game || cleanTitle(x), sub: x.game ? cleanTitle(x) : "", img: thumbOf(x), id: x.id, region: RGN[x.region] || x.region, src: x.src });
+      if (x.cat === "off" && !evKey(x)) continue;  // small events stay out of the schedule
+      out.push({ date: x.event_date, kind: k[0], kc: k[1], title: x.cat === "off" ? evKey(x) : x.game || cleanTitle(x), sub: x.game ? cleanTitle(x) : "", img: thumbOf(x), id: x.id, region: RGN[x.region] || x.region, src: x.src, dk: x.src === "TapTap" ? x.url : "" });
     }
     for (const a of FEED.anime || []) if (a.type === "anime" && a.date && a.date.length === 10)
       out.push({ date: a.date, kind: "애니 방영", kc: "k-ani", title: nm(a), sub: [a.kind, a.studio, a.time ? `${a.time} 방송` : ""].filter(Boolean).join(" · "), img: a.cover || a.image, info: "new:" + a.key, region: "일본", src: "애니" });
     // one card per (date, title)
     const seen = new Set();
-    return out.filter((e) => { const k = e.date + e.title; if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.date.localeCompare(b.date));
+    return out.filter((e) => { const k = e.date + (e.dk || e.title); if (seen.has(k)) return false; seen.add(k); return true; }).sort((a, b) => a.date.localeCompare(b.date));
   }
   // compact agenda: one header per day, one short row per game (kind tag · game · what · picture)
   function calList(evs, today) {

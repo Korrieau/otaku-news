@@ -1640,6 +1640,11 @@ def main():
 
     # TapTap calendar events (subculture games or games in the dictionary)
     cal_new = [e for e in calendar if e["title"] and (e["sub"] or rules.mentions_game(e["title"]))]
+    _pri = lambda e: 0 if "测" in (e["type"] or "") else 1 if ("上线" in (e["type"] or "") or "公测" in (e["type"] or "")) else 2  # noqa: E731
+    _one: dict = {}
+    for e in sorted(cal_new, key=_pri):  # a game with pre-registration + test on the same day is one schedule entry (test wins)
+        _one.setdefault((e["title"], e["date"]), e)
+    cal_new = list(_one.values())
     cal_names = cn_names([e["title"] for e in cal_new])
     for e, nk in zip(cal_new, cal_names):
         kind = ev_kind(e["type"])
@@ -1770,7 +1775,17 @@ def main():
     g_cutoff = iso(NOW - timedelta(days=30))  # goods stay a month: pre-orders run for weeks
     items = {x["id"]: x for x in feed.get("items", []) if x["published"] >= (g_cutoff if x.get("cat") == "gds" else cutoff)}
     aged = [x for x in feed.get("items", []) if x["id"] not in items]  # leaving the live feed -> monthly archive
+    _cal_seen: dict = {}
+    for k_, x in sorted(items.items(), key=lambda kv: (0 if "테스트" in kv[1]["title"] else 1, kv[1]["published"]), reverse=False):
+        if x.get("src") == "TapTap" and x["title"].startswith("[중국 ") and x.get("event_date"):
+            key_ = (x["url"], x["event_date"])
+            if key_ in _cal_seen:
+                items.pop(k_)
+                continue
+            _cal_seen[key_] = k_
     for x in items.values():  # content-type recheck of stored items (anime / manga / cafe news is not game news)
+        if x.get("collab") and not x.get("shop"):
+            x["collab"] = rules.is_collab((x.get("title_orig") or "") + " " + x["title"])
         c2 = rules.fix_cat(x)
         if c2 != x.get("cat"):
             x["cat"] = c2

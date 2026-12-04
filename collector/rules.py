@@ -412,13 +412,38 @@ VT_NAMES = {"홀로라이브", "니지산지", "홀로라이브 드림즈"}
 CAFE_EV = re.compile(r"コラボカフェ|콜라보 ?카페|ポップアップ|팝업|POP ?UP|カフェ|카페|快闪|主题咖啡|コラボグッズ|콜라보 굿즈", re.I)
 
 
+# Offline events worth listing: big game / subculture shows, plus a tracked game's own fan event / concert
+BIG_EVENT_RE = re.compile(r"AGF|애니메이션 ?게임 ?페스티벌|Anime ?Game ?Festival|지스타|G-?STAR|도쿄 ?게임 ?쇼|東京ゲームショウ|\bTGS\b|Tokyo ?Game ?Show|"
+                          r"코미케|コミケ|コミックマーケット|Comiket|冬コミ|夏コミ|겨울 ?코미|서울 ?코믹 ?월드|서코|코믹월드|일러스타 ?페스|일코|"
+                          r"Anime ?Expo|애니메 ?엑스포|アニメエキスポ|Anime ?NYC|AnimeJapan|애니메 ?재팬|アニメジャパン|Jump ?Festa|점프 ?페스타|ジャンプフェスタ|"
+                          r"Bilibili ?World|BW ?20\d\d|빌리빌리 ?월드|비리비리 ?월드|Bilibili ?Macro ?Link|\bBML\b|ChinaJoy|차이나 ?조이|게임스컴|gamescom|"
+                          r"ワンフェス|ワンダーフェスティバル|원더 ?페스|WonFes|ニコニコ超会議|超会議|BitSummit|플레이엑스포|PlayX4|The Game Awards", re.I)
+FAN_EVENT_RE = re.compile(r"온리전|온리 ?이벤트|オンリー|only ?event|팬 ?페스|ファンフェス|팬 ?미팅|ファンミーティング|페스티벌|フェスティバル|嘉年华|カーニバル|carnival|"
+                          r"오케스트라|オーケストラ|콘서트|コンサート|심포니|シンフォニー|交响|音乐会|라이브 ?투어|ライブツアー|오프라인 ?(행사|이벤트)|"
+                          r"オフラインイベント|リアルイベント|感謝祭|감사제|\bFes\b|페스\b|展览|전시회", re.I)
+TALK_RE = re.compile(r"対談|대담|インタビュー|인터뷰|interview|访谈|专访|座談会|좌담", re.I)
+COLLAB_WORD = re.compile(r"聯動|聯名|联名|collaboration|コラボ|タイアップ|콜라보|컬래버|협업|联动|collab|crossover|tie-in", re.I)
+
+
+def is_collab(t: str) -> bool:
+    """A real collaboration: an interview "A × B" or "game × AGF" booth news is not one."""
+    if not re.search(COLLAB_RE, t, re.I) or TALK_RE.search(t):
+        return False
+    return bool(COLLAB_WORD.search(t)) or not BIG_EVENT_RE.search(t)
+
+
 def fix_cat(x: dict) -> str:
     """Category with content checks: anime / manga / VTuber / cafe news without any game evidence is not game news."""
     cat = x.get("cat") or "upd"
-    if x.get("official") or x.get("shop") or cat in ("iss", "gds"):
-        return cat
     t = (x.get("title_orig") or "") + " " + (x.get("title") or "")
     game = x.get("game") or ""
+    if cat == "off" and x.get("official") and not BIG_EVENT_RE.search(t) and not (FAN_EVENT_RE.search(t) and not CAFE_EV.search(t)):
+        return "upd"  # an official in-game notice that merely mentions an event word
+    if x.get("official") or x.get("shop") or cat in ("iss", "gds"):
+        return cat
+    if cat == "off" and not BIG_EVENT_RE.search(t) and not (FAN_EVENT_RE.search(t) and not CAFE_EV.search(t) and game and game not in ANIME_NAMES and game not in VT_NAMES):
+        # small events (pop-up stores, cafes, anime screenings) are not 행사: collab / game news / anime instead
+        cat = "evt" if (CAFE_EV.search(t) or is_collab(t)) else "upd" if game and game not in ANIME_NAMES else "ani"
     if x.get("src") in NONGAME_SRC and cat in ("upd", "new", "off") and (not game or game in ANIME_NAMES or game in VT_NAMES):
         return "evt" if CAFE_EV.search(t) else "ani"  # entertainment media without a real game is never game news
     has_game = bool(game) and game not in ANIME_NAMES and game not in VT_NAMES and not game.startswith("[") \
@@ -437,7 +462,7 @@ def classify(it: dict) -> dict:
     t = it["title"]
     full = t + " " + it.get("text", "")
     goods = it["src"] in GOODS_FEEDS or bool(re.search(GOODS_RE, t, re.I)) or (it.get("gn") and bool(re.search(FIG_RE, t, re.I)))
-    collab = bool(re.search(COLLAB_RE, t, re.I))
+    collab = is_collab(t)
     cat = "upd"
     for c, rx in CAT_RULES:
         if re.search(rx, t, re.I):
