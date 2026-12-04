@@ -76,6 +76,8 @@ def cluster(items: list[dict]) -> list[dict]:
                 continue
             same_game = a.get("game") and a.get("game") == b.get("game")
             both_off = a.get("official") and b.get("official")
+            if (a.get("official") or b.get("official")) and not same_game:
+                continue  # an official notice only ever merges with news of its own game (else whole notices vanish into other games' clusters)
             same_event = not both_off and bool(same_game and ts[j] - ts[i] <= 2 * 86400 and tags[i] & tags[j])
             if "TapTap" in (a.get("src"), b.get("src")) and not same_event:
                 continue

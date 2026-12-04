@@ -102,7 +102,7 @@ LOUNGES = [  # official Naver Lounges whose notice boards are readable without l
     ("헤븐 번즈 레드", "HeavenBurnsRed"), ("앙상블 스타즈", "Ensemble_Stars"), 
     ("러브 앤 딥스페이스", "lovedeepspace"), ("엑스아스트리스", "Ex_Astris"),
     ("약사의 혼잣말", "The_Apothecary_Diaries_Palace_Chronicles"), 
-    ("세븐나이츠 리버스", "sena_rebirth"), ("그랑사가", "GranSagaIdle_KNIGHTSxKNIGHTS"), ("주술회전 팬텀 퍼레이드", "jjkphanparakr"),
+    ("세븐나이츠 리버스", "sena_rebirth"), ("주술회전 팬텀 퍼레이드", "jjkphanparakr"),
     ("아이돌리 프라이드", "IDOLY_PRIDE"), ("건담", "SD_Gundam_G_Generation_ETERNAL"),
     ("체이싱 칼레이도라이더", "Chasing_KaleidoRIDER"),
 ]
@@ -110,9 +110,12 @@ LOUNGES = [  # official Naver Lounges whose notice boards are readable without l
 # 뉴럴 클라우드, 에테르 게이저, 실버 팰리스, 랑그릿사, 붕괴: 넥서스 아니마. Fan-run lounges (no notices): 림버스, 가디언 테일즈 등.
 STOVE = [("에픽세븐", "epicseven", [995, 997, 1000]),  # Smilegate STOVE boards: notice / update / event
          ("카오스 제로 나이트메어", "chaoszeronightmare", [139250, 142486, 139252, 142395, 139251])]  # + dev notes, news
+# Games whose official notices are not tracked (user decision 2026-12): no TapTap / lounge / store fetch, stored notices dropped.
+OFF_SKIP = {"음양사", "종말의 잔불", "엘소드", "그랑사가", "성도천성", "야막지하", "영혼조석: 식월", "교향 시공", "모리멘스", "미기",
+            "오육칠: 암영교봉", "군성만카", "카오스 몽경"}
 # Main server ahead of KR: China (TapTap official posts) / Japan (JP official sites).
 LEAD_CN = {"명일방주", "페르소나5: 더 팬텀 X", "에테르 게이저", "퍼니싱: 그레이 레이븐", "벽람항로", "리버스: 1999", "애쉬 에코즈",
-           "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "음양사", "미기", "붕괴3rd", "레조넌스 솔스티스"}
+           "소녀전선", "소녀전선2: 망명", "뉴럴 클라우드", "무기미도", "붕괴3rd", "레조넌스 솔스티스"}
 JP_FETCH = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메"}  # games with a JP-site fetcher below
 LEAD_JP = {"블루 아카이브", "페이트 그랜드 오더", "뱅드림", "우마무스메", "그랑블루 판타지", "프린세스 커넥트",
            "앙상블 스타즈", "도검난무", "학원 아이돌마스터", "헤븐 번즈 레드", "타이마닌"}
@@ -269,7 +272,7 @@ def stove(per_board: int = 5) -> list[dict]:
     return out
 
 
-STEAM_EV = [("림버스 컴퍼니", 1973530), ("스트리노바", 1282270), ("작혼", 2739990), ("듀엣 나이트 어비스", 3950020), ("모리멘스", 3052450), ("아난타", 4814120)]  # games whose Korean notices live on their Steam event page
+STEAM_EV = [("림버스 컴퍼니", 1973530), ("스트리노바", 1282270), ("작혼", 2739990), ("듀엣 나이트 어비스", 3950020), ("아난타", 4814120)]  # games whose Korean notices live on their Steam event page
 
 
 def steam_events(n: int = 6) -> list[dict]:

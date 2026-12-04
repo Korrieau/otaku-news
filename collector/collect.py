@@ -1559,6 +1559,7 @@ def main():
         state["cn_new"] = [{"ko": r[0], "zh": r[1][0], "app_id": r[2]} for r in new_rows]
         log("taptap new games", len(news_g), "tracked", len(new_rows))
         cn_list = new_rows + cn_list
+        cn_list = [r for r in cn_list if r[0] not in official.OFF_SKIP]
         tto = official.taptap_official(cn_list, xua, state.setdefault("tt_groups", {}), per_game=5, max_games=140)
         log("official taptap", len(tto), "games", len(cn_list), "| api", official.TT_STATS)
         try:
@@ -1566,6 +1567,7 @@ def main():
         except Exception as ex:  # noqa: BLE001
             log("tt banners fail", type(ex).__name__)
         offs += tto
+        offs = [o_ for o_ in offs if o_.get("_off") not in official.OFF_SKIP and not any(o_.get("src", "").startswith(g_ + " 공식") for g_ in official.OFF_SKIP)]
         raw.extend(offs)
         log("official", len(offs))
         # China licence (版号) lists: tracked games + anime-style games found via TapTap tags
@@ -1881,7 +1883,18 @@ def main():
                     x["tv"] = 5
                     n_ok += 1
         log("llm retranslated", n_ok, "of", len(lq), "| requests", rules.LLM["used"], "ok", rules.LLM["ok"], "|", rules.llm_report())
-    pending = [x for x in items.values() if x.get("tr_pending")][:150]
+    # safety net: a title with Chinese / Japanese and no Korean is never shown untranslated (whatever lang the source claimed)
+    trc0 = state.setdefault("tr", {})
+    for x in items.values():
+        t_ = x.get("title") or ""
+        if not rules.HANGUL.search(t_) and rules.RESID.search(t_):
+            x.setdefault("title_orig", t_)
+            if x.get("lang", "ko") == "ko":
+                x["lang"] = "ja" if re.search(r"[぀-ヿ]", x["title_orig"]) else "zh-CN"
+            if trc0.get(x["title_orig"]) == x["title_orig"]:
+                trc0.pop(x["title_orig"])  # a cached "translation" that is the original text
+            x["tr_pending"] = True
+    pending = sorted([x for x in items.values() if x.get("tr_pending")], key=lambda x: (not x.get("official"), x["published"]))[:150]
     if pending:
         apply_translation(pending, state.setdefault("tr", {}))
         log("retranslated", sum(1 for x in pending if not x.get("tr_pending")), "of", len(pending))
@@ -2031,7 +2044,7 @@ def main():
                 items.pop(k)
                 continue
         # renamed / dropped auto-tracked Chinese games
-        if x.get("official") and x.get("game") in state.get("cn_ko_fix", {}):
+        if x.get("game") in state.get("cn_ko_fix", {}):
             nk = state["cn_ko_fix"][x["game"]]
             if not nk:
                 items.pop(k)
@@ -2049,7 +2062,8 @@ def main():
             import official as _of
             g, sname = x.get("game", ""), x.get("src", "")
             cn, jp = sname.endswith("공식(중국)"), sname.endswith("공식(일본)")
-            if (g in _of.LEAD_JP and g in _of.JP_FETCH and not jp) or (g in _of.LEAD_CN and not cn) or (g in _of.KR_SAME and cn):
+            if (g in _of.LEAD_JP and g in _of.JP_FETCH and not jp) or (g in _of.LEAD_CN and not cn) or (g in _of.KR_SAME and cn) \
+                    or g in _of.OFF_SKIP or any(sname.startswith(s_ + " 공식") for s_ in _of.OFF_SKIP):
                 items.pop(k)
                 continue
         # mixed general feeds: re-check that a stored item is really subculture with the current rules
