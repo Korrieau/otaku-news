@@ -575,7 +575,10 @@ def taptap_official(games: list, xua: str, cache: dict, per_game: int = 4, max_g
     """games: [(korean name, [chinese names])]. cache: name -> {"group": id, "app": id, "t": ts} (also caches misses)."""
     import time as _t
     out, now = [], int(_t.time())
-    for row in games[:max_games]:
+    # TapTap's firewall cuts some runs short: games checked longest ago go first, so every game gets its turn
+    last_chk = lambda row: max([(cache.get(nm) or {}).get("chk", 0) for nm in row[1]] or [0])
+    games = sorted(games[:max_games], key=last_chk)
+    for row in games:
         ko, names = row[0], row[1]
         if len(row) <= 2 and ko in TT_APP:
             row = (ko, names, TT_APP[ko])

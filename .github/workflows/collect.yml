@@ -95,3 +95,8 @@ jobs:
         run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Start the backup timer for the next run
+        if: always()
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/next.yml/dispatches" -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}
