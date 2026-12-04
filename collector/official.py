@@ -179,7 +179,7 @@ def steam_covers() -> dict:
     return {g: f"https://cdn.akamai.steamstatic.com/steam/apps/{app}/header.jpg" for g, app in STEAM_EV}
 
 
-def tt_banners(rows: list, cache: dict, xua: str, limit: int = 15) -> dict:
+def tt_banners(rows: list, cache: dict, xua: str, limit: int = 3) -> dict:
     """TapTap group banner per Chinese game (key art). Looked up a few per run, refreshed monthly."""
     import time as _t
     now, out, n = int(_t.time()), {}, 0
