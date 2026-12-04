@@ -8,3 +8,4 @@ googlenewsdecoder>=0.1.7
 beautifulsoup4
 lxml
 Pillow
+playwright

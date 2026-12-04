@@ -495,6 +495,38 @@ _TT_S.headers.update({"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) A
 TT_STATS = {"calls": 0, "retries": 0, "fails": 0, "last": 0.0, "gap": 0.6, "codes": {}}  # t0 set on first call
 
 
+def _tt_unblock(url: str) -> bool:
+    """TapTap's Aliyun firewall sometimes answers data-center IPs with a JavaScript check page instead of JSON.
+    A real browser passes it: open the URL once in headless Chrome and copy its cookies into our session."""
+    import time as _t
+    if _t.time() - TT_STATS.get("ub_t", 0) < 90 or TT_STATS.get("ub", 0) >= 6:
+        return False
+    TT_STATS["ub_t"] = _t.time()
+    TT_STATS["ub"] = TT_STATS.get("ub", 0) + 1
+    try:
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p:
+            try:
+                b = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
+            except Exception:  # noqa: BLE001
+                b = p.chromium.launch(args=["--no-sandbox"])
+            ctx = b.new_context(user_agent=_TT_S.headers["User-Agent"], locale="zh-CN")
+            pg = ctx.new_page()
+            pg.goto("https://www.taptap.cn/", wait_until="domcontentloaded", timeout=30000)
+            pg.goto(url, wait_until="networkidle", timeout=30000)
+            pg.wait_for_timeout(2500)
+            body = pg.inner_text("body")[:50]
+            for c in ctx.cookies():
+                _TT_S.cookies.set(c["name"], c["value"], domain=c["domain"], path=c["path"])
+            b.close()
+        ok = body.lstrip().startswith("{")
+        TT_STATS["ub_ok"] = TT_STATS.get("ub_ok", 0) + int(ok)
+        return ok
+    except Exception as ex:  # noqa: BLE001
+        TT_STATS["ub_err"] = type(ex).__name__
+        return False
+
+
 def _tt_get(path: str, xua: str, **params):
     """TapTap web API, paced and retried: it refuses bursts from data-center IPs, and one refused call used to drop
     a game's notices for the whole run. The pause between calls grows while TapTap refuses and shrinks again after."""
@@ -520,7 +552,12 @@ def _tt_get(path: str, xua: str, **params):
                 code = "200-fail"
         except Exception as ex:  # noqa: BLE001
             code = type(ex).__name__
-            if "r" in locals() and "sample" not in TT_STATS:
+            if "r" in locals() and "aliyun_waf" in r.text[:2000]:
+                code = "waf"
+                if _tt_unblock(r.url):
+                    TT_STATS["codes"]["waf"] = TT_STATS["codes"].get("waf", 0) + 1
+                    continue  # retry right away with the browser's cookies
+            elif "r" in locals() and "sample" not in TT_STATS:
                 TT_STATS["sample"] = f"{path} {r.status_code} {r.headers.get('content-type')} {r.text[:200]!r}"
         TT_STATS["codes"][code] = TT_STATS["codes"].get(code, 0) + 1
         TT_STATS["gap"] = min(5.0, TT_STATS["gap"] * 1.6)
