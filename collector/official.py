@@ -726,3 +726,87 @@ def app_icons(games: dict, cache: dict, budget: int = 30) -> dict:
             _t.sleep(2.5)  # store search allows ~20 calls a minute
         cache[g] = [url, now]
     return {g: v[0] for g, v in cache.items() if v[0] and g in games}
+
+
+# ---------------------------------------------------------------- YouTube community posts (official game channels)
+YT_GAME = {"Ananta": "아난타", "소녀전선2": "소녀전선2: 망명", "소녀전선2 (중화권)": "소녀전선2: 망명", "프로세카 (일본)": "프로젝트 세카이"}
+_YT_AGO = re.compile(r"(\d+)\s*(초|분|시간|일|주|개월|년)")
+
+
+def yt_posts(channels: list, seen: dict, days: int = 10) -> list[dict]:
+    """Community-tab posts of official game channels. channels: [(game, channel id)]. seen: postId -> first-seen ISO (stable dates)."""
+    from concurrent.futures import ThreadPoolExecutor
+    now = datetime.now(timezone.utc)
+    hdr = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+           "Accept-Language": "ko-KR,ko;q=0.9"}
+
+    def one(gc):
+        game, cid = gc
+        try:
+            html = requests.get(f"https://www.youtube.com/channel/{cid}/posts", headers=hdr, cookies={"CONSENT": "YES+1"}, timeout=20).text
+            m = re.search(r"var ytInitialData = (\{.*?\});</script>", html)
+            data = json.loads(m.group(1)) if m else {}
+        except Exception:  # noqa: BLE001
+            return []
+        posts = []
+
+        def walk(o):
+            if isinstance(o, dict):
+                if "backstagePostRenderer" in o:
+                    posts.append(o["backstagePostRenderer"])
+                    return
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(data)
+        out = []
+        for p in posts:
+            att = p.get("backstageAttachment") or {}
+            if "videoRenderer" in att:
+                continue  # a shared video: already in the video feed
+            txt = "".join(r.get("text", "") for r in (p.get("contentText") or {}).get("runs", []))
+            lines = [ln.strip() for ln in txt.split("\n") if ln.strip()]
+            if not lines:
+                continue
+            ago = "".join(r.get("text", "") for r in (p.get("publishedTimeText") or {}).get("runs", []))
+            mm = _YT_AGO.search(ago)
+            if not mm:
+                continue
+            n, u = int(mm[1]), mm[2]
+            delta = {"초": timedelta(seconds=n), "분": timedelta(minutes=n), "시간": timedelta(hours=n), "일": timedelta(days=n),
+                     "주": timedelta(weeks=n), "개월": timedelta(days=30 * n), "년": timedelta(days=365 * n)}[u]
+            if delta > timedelta(days=days):
+                continue
+            pid = p.get("postId", "")
+            pub = seen.get(pid) or (now - delta).strftime("%Y-%m-%dT%H:%M:%SZ")
+            seen[pid] = pub
+            img = ""
+            if "backstageImageRenderer" in att:
+                img = att["backstageImageRenderer"]["image"]["thumbnails"][-1]["url"]
+            elif "postMultiImageRenderer" in att:
+                try:
+                    img = att["postMultiImageRenderer"]["images"][0]["backstageImageRenderer"]["image"]["thumbnails"][-1]["url"]
+                except Exception:  # noqa: BLE001
+                    pass
+            title = clean_title(lines[0])[:120]
+            if DROP.search(title):
+                continue
+            url = f"https://www.youtube.com/post/{pid}"
+            ko = bool(re.search(r"[가-힣]", title))
+            ja = bool(re.search(r"[぀-ヿ]", title))
+            out.append({"id": hashlib.sha1(url.encode()).hexdigest()[:12], "url": url,
+                        "title": title if (not ko or game.split(":")[0] in title) else f"[{game}] {title}", "text": " ".join(lines[1:8]),
+                        "image": img.split("=")[0] + "=s1200" if "ggpht.com" in img else img, "published": pub,
+                        "src": f"{game} 유튜브", "domain": "youtube.com", "region": "KR" if ko else "JP" if ja else "CN" if re.search(r"[一-鿿]", title) else "GL",
+                        "kind": "news", "_ko": ko, "_off": game,
+                        "_body": {"paras": lines[:30], "imgs": [img] if img else []}})
+        return out
+
+    with ThreadPoolExecutor(8) as ex:
+        res = [x for r in ex.map(one, channels) for x in r]
+    old = (now - timedelta(days=40)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for k in [k for k, v in seen.items() if v < old]:
+        seen.pop(k)
+    return res

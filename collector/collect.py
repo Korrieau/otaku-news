@@ -1508,6 +1508,23 @@ def main():
     try:
         import official
         offs = official.all_official()
+        try:  # official YouTube community posts (one channel per game: the Korean / main channel first)
+            from sources import YOUTUBE as _YT
+            yt_ch: dict = {}
+            for c_ in _YT:
+                if c_.get("agg") or c_.get("cat") in ("anime", "vtuber"):
+                    continue
+                g_ = official.YT_GAME.get(c_["name"]) or rules.guess_game(c_["name"])
+                if not g_ or g_ in official.OFF_SKIP or g_ in rules.ANIME_NAMES:
+                    continue
+                base_ = "(" not in c_["name"]
+                if g_ not in yt_ch or (base_ and not yt_ch[g_][1]):
+                    yt_ch[g_] = (c_["id"], base_)
+            ytp = official.yt_posts([(g_, v_[0]) for g_, v_ in yt_ch.items()], state.setdefault("yt_posts", {}))
+            log("youtube posts", len(ytp), "channels", len(yt_ch))
+            offs += ytp
+        except Exception as ex:  # noqa: BLE001
+            log("youtube posts fail", type(ex).__name__, ex)
         covered = {g for g, *_ in official.HOYO_GAMES} | {g for g, _ in official.LOUNGES}
         skip_cn = covered | official.LEAD_JP | official.KR_SAME
         cn_list, seen_cn = [], set()
@@ -1902,12 +1919,20 @@ def main():
     trc0 = state.setdefault("tr", {})
     for x in items.values():
         t_ = x.get("title") or ""
-        if not rules.HANGUL.search(t_) and rules.RESID.search(t_):
+        body_ = re.sub(r"^\s*\[[^\]]{0,40}\]\s*", "", t_)  # "[중국 사전예약 12.04] 我在异世界抽卡": the name part counts
+        if not rules.HANGUL.search(body_) and rules.RESID.search(body_):
             x.setdefault("title_orig", t_)
             if x.get("lang", "ko") == "ko":
                 x["lang"] = "ja" if re.search(r"[぀-ヿ]", x["title_orig"]) else "zh-CN"
             if trc0.get(x["title_orig"]) == x["title_orig"]:
                 trc0.pop(x["title_orig"])  # a cached "translation" that is the original text
+            x["tr_pending"] = True
+        sm_ = x.get("summary") or ""
+        if sm_ and not rules.HANGUL.search(sm_) and rules.RESID.search(sm_):
+            x.setdefault("summary_orig", sm_)
+            if x.get("lang", "ko") == "ko":
+                x["lang"] = "ja" if re.search(r"[\u3040-\u30ff]", sm_) else "zh-CN"
+            x.setdefault("title_orig", x.get("title") or "")
             x["tr_pending"] = True
     pending = sorted([x for x in items.values() if x.get("tr_pending")], key=lambda x: (not x.get("official"), x["published"]))[:150]
     if pending:
