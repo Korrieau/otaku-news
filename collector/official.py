@@ -790,7 +790,10 @@ def yt_posts(channels: list, seen: dict, days: int = 10) -> list[dict]:
                     img = att["postMultiImageRenderer"]["images"][0]["backstageImageRenderer"]["image"]["thumbnails"][-1]["url"]
                 except Exception:  # noqa: BLE001
                     pass
-            title = clean_title(lines[0])[:120]
+            head = lines[0]
+            if len(lines) > 1 and (len(head) <= 14 or _nm(head) == _nm(game)):  # "몬길: STAR DIVE" alone is a header, not the news
+                head = f"{head} | {lines[1]}" if _nm(head) != _nm(game) else lines[1]
+            title = clean_title(head)[:120]
             if DROP.search(title):
                 continue
             url = f"https://www.youtube.com/post/{pid}"

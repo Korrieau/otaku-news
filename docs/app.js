@@ -523,9 +523,9 @@
     const today = kstNow().toISOString().slice(0, 10);
     // group every offline-event post by show; the show's lead post stands for it (general coverage first, then official, then wider coverage)
     const grp = {};
-    FEED.items.filter((x) => x.cat === "off").forEach((x) => { const k = evKey(x); if (k) (grp[k] = grp[k] || []).push(x); });
+    FEED.items.filter((x) => x.cat === "off" && !x.goods && catOf(x) !== "gds").forEach((x) => { const k = evKey(x); if (k) (grp[k] = grp[k] || []).push(x); });
     const lead = (a) => a.slice().sort((p, q) => (!!p.game - !!q.game) || ((q.official ? 1 : 0) - (p.official ? 1 : 0)) || ((q.also || []).length - (p.also || []).length) || (q.published > p.published ? 1 : -1))[0];
-    const all = Object.entries(grp).map(([k, a]) => { const l = lead(a); const d = a.map((x) => x.event_date).filter((v) => v && v >= today).sort()[0]; return Object.assign({}, l, { evName: k, evN: a.length, event_date: l.event_date || d }); })
+    const all = Object.entries(grp).map(([k, a]) => { const l = lead(a); const d = a.map((x) => x.event_date).filter((v) => v && v >= today).sort()[0]; return Object.assign({}, l, { evName: k, evN: a.length, event_date: l.event_date || d, game: "", title: k + (a.length > 1 ? ` · 관련 소식 ${a.length}건` : ""), summary: cleanTitle(l) }); })
       .sort((a, b) => (b.published > a.published ? 1 : -1));
     const cnt = (r) => all.filter((x) => x.region === r).length;
     let arr = ST.evRg && ST.evRg !== "all" ? all.filter((x) => x.region === ST.evRg) : all;
@@ -534,7 +534,7 @@
     return `<div class="ph"><h2>EVENT<small>게임쇼 · 코믹 행사 · 게임 팬행사 · 오케스트라</small></h2><span class="count">${all.length}건</span></div>
       ${chips("evRg", [["all", "전체"], ...["KR", "JP", "CN", "GL"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.evRg || "all")}
       ${up.length ? `<h3 class="sec-t">다가오는 행사</h3><div class="list">${up.slice(0, 20).map((x) => tlRow(x)).join("")}</div>` : ""}
-      <h3 class="sec-t">행사 소식</h3>${list(rest, (x, i) => card(x, i).replace("</h3>", `</h3><span class="nc-also">${esc(x.evName)}${x.evN > 1 ? ` · 관련 ${x.evN}건` : ""}</span>`), 60)}`;
+      <h3 class="sec-t">행사 소식</h3>${list(rest, card, 60)}`;
   };
 
   PAGES.video = () => {
