@@ -34,3 +34,10 @@ jobs:
         with:
           path: docs
       - uses: actions/deploy-pages@v4
+        id: deploy
+        continue-on-error: true
+      - name: Wait before retrying
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - uses: actions/deploy-pages@v4   # GitHub-side hiccups ("Fetching artifact metadata failed") pass on a retry
+        if: steps.deploy.outcome == 'failure'
