@@ -2122,6 +2122,14 @@ def main():
     before = len(items)
     # news keeps the newest 500; goods get their own 250 so a busy news day does not push them out
     _all = sorted(cluster(list(items.values())), key=lambda x: x["published"], reverse=True)
+    # small / unrelated news (unknown anime, untracked games with one report, small events): held 2 days so other
+    # outlets can join it (then it counts), never shown in the app
+    _ak = rules._anime_keys(feed.get("anime", []))
+    _m_old = iso(NOW - timedelta(days=2))
+    for x in _all:
+        x["minor"] = rules.is_minor(x, _ak)
+    _all = [x for x in _all if not (x["minor"] and x["published"] < _m_old)]
+    log("minor news hidden", sum(1 for x in _all if x["minor"]))
     # shop products: official game shops always stay (30-day window), general shops fill the rest
     _shop = [x for x in _all if x.get("shop")]
     _shop = [x for x in _shop if x.get("src") not in GENERAL_SHOPS | {"아미아미"}] + [x for x in _shop if x.get("src") in GENERAL_SHOPS | {"아미아미"}][:350]
@@ -2134,7 +2142,7 @@ def main():
                         key=lambda x: x["published"], reverse=True)
     log("dedup", before, "->", len(items_list))
     keep_ids = {x["id"] for x in items_list}
-    arc_ids = write_archive(aged + [x for x in _all if x["id"] not in keep_ids], keep_ids)
+    arc_ids = write_archive([x for x in aged + [x for x in _all if x["id"] not in keep_ids] if not x.get("minor")], keep_ids)
     for p in (DATA / "a").glob("*.json"):
         if p.stem not in keep_ids and p.stem not in arc_ids:
             p.unlink()
@@ -2272,6 +2280,13 @@ def main():
         covers = {g: {"image": u, "url": ""} for g, u in cov.items() if u}
     except Exception as ex:  # noqa: BLE001
         log("covers fail", type(ex).__name__, ex)
+    try:  # big offline events with dates (comicw.net calendar + fixed international shows)
+        import official as _ofe
+        events_cal = _ofe.event_calendar(rules.mentions_game) or feed.get("events", [])
+        log("event calendar", len(events_cal))
+    except Exception as ex:  # noqa: BLE001
+        events_cal = feed.get("events", [])
+        log("event calendar fail", type(ex).__name__, ex)
     icons = {}
     try:  # official App Store icons of the games in the feed
         import games as _gm
@@ -2294,14 +2309,14 @@ def main():
     icons = {g: {k: v for k, v in c.items() if k in ("image", "th")} for g, c in icons.items()}
     out = {"updated_at": iso(NOW), "new_count": len(kept), "briefing": briefing, "items": items_list,
            "fx": fx_rates(feed.get("fx")), "videos": videos or feed.get("videos", []), "charts": charts or feed.get("charts", []), "anime": ani_rows, "ranks": ranks,
-           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", []), "covers": covers, "icons": icons,
+           "anime_ips": sorted({g[0] for g in rules.ANIME_IPS}), "upcoming": upcoming or feed.get("upcoming", []), "covers": covers, "icons": icons, "events": events_cal,
            "health": {"stale": state.get("stale", [])}}
     save_json(DATA / "feed.json", out)
     # app.json: what the app reads (compact, collector-only fields and empty values dropped) -> much faster first load
     DROP = {"img_try", "summary_orig", "ai", "lang", "tr_pending", "maker", "cbt_period", "cbt_platform", "sv", "tv", "note", "art_try", "og_tried", "art_v", "dlabel", "kind"}
     # key points of items with a reader page live in data/a/<id>.json (the reader loads them there)
     lite = dict(out, items=[{k: v for k, v in x.items() if k not in DROP and v not in (None, "", False, [], {}) and not (k == "points" and x.get("art"))}
-                            for x in items_list])
+                            for x in items_list if not x.get("minor")])
     (DATA / "app.json").write_text(json.dumps(lite, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log("discovered games", discover_games(items_list, state))
 

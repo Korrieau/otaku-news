@@ -519,6 +519,14 @@
     if (x.game && !ANIME_IPS.has(x.game) && FAN_EV.test(t) && !/팝업|POP ?-?UP|ポップアップ|カフェ|카페/i.test(t)) return x.game + (/오케스트라|オーケストラ|콘서트|コンサート|심포니|シンフォニー|交响|音乐会/i.test(t) ? " 콘서트" : " 팬 행사");
     return "";
   };
+  // dated calendar of big shows (comicw.net + fixed international shows)
+  function calBox(today) {
+    const ev = (FEED.events || []).filter((e) => (e.end || e.start) >= today).slice(0, 20);
+    if (!ev.length) return "";
+    const dd = (d) => { const n = Math.round((new Date(d + "T00:00:00+09:00") - new Date(today + "T00:00:00+09:00")) / 864e5); return n <= 0 ? "진행 중" : "D-" + n; };
+    const md = (d) => `${+d.slice(5, 7)}.${+d.slice(8, 10)}`;
+    return `<h3 class="sec-t">행사 일정</h3><div class="list">${ev.map((e) => `<a class="ev2" href="${esc(e.url)}" target="_blank" rel="noopener"><span class="ev2-k k-off">${dd(e.start)}</span><span class="ev2-tx"><b>${esc(e.name)}</b><small>${md(e.start)}${e.end && e.end !== e.start ? " ~ " + md(e.end) : ""} · ${esc(e.place || "")}${e.tentative ? " · 일정 미확정" : ""}</small></span></a>`).join("")}</div>`;
+  }
   PAGES.event = () => {
     const today = kstNow().toISOString().slice(0, 10);
     // group every offline-event post by show; the show's lead post stands for it (general coverage first, then official, then wider coverage)
@@ -533,6 +541,7 @@
     const rest = arr.filter((x) => !up.includes(x));
     return `<div class="ph"><h2>EVENT<small>게임쇼 · 코믹 행사 · 게임 팬행사 · 오케스트라</small></h2><span class="count">${all.length}건</span></div>
       ${chips("evRg", [["all", "전체"], ...["KR", "JP", "CN", "GL"].map((r) => [r, `${RGN[r]} ${cnt(r)}`])], ST.evRg || "all")}
+      ${calBox(today)}
       ${up.length ? `<h3 class="sec-t">다가오는 행사</h3><div class="list">${up.slice(0, 20).map((x) => tlRow(x)).join("")}</div>` : ""}
       <h3 class="sec-t">행사 소식</h3>${list(rest, card, 60)}`;
   };
@@ -572,7 +581,7 @@
       <section class="my-sec"><div class="my-st"><b>내 게임</b><button data-goch-game>${fol.length ? "편집" : "추가"} →</button></div>
         ${fol.length ? `<div class="my-games">${fol.map((g) => `<button data-game="${esc(g.name)}"><span class="has-img">${img(g.icon || g.image, 60)}</span><small>${esc(g.name)}</small>${g.hot ? "<i></i>" : ""}</button>`).join("")}</div>` : `<p class="my-empty">게임 화면에서 ★ 팔로우하면 여기 모이고, 홈 상단에 먼저 보여요.</p>`}</section>
       <section class="my-sec"><div class="my-st"><b>오늘 · 내일 일정</b><button data-sheet="calendar">전체 →</button></div>
-        ${soon.length ? soon.map((e) => `<button class="my-ev" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><em>${e.date === today ? "오늘" : "내일"}</em><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><b>${esc(e.title)}</b></button>`).join("") : `<p class="my-empty">오늘·내일 잡힌 일정이 없어요.</p>`}</section>
+        ${soon.length ? soon.map((e) => `<button class="my-ev" ${e.id ? `data-id="${esc(e.id)}"` : e.url ? `data-url="${esc(e.url)}"` : `data-info="${esc(e.info)}"`}><em>${e.date === today ? "오늘" : "내일"}</em><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><b>${esc(e.title)}</b></button>`).join("") : `<p class="my-empty">오늘·내일 잡힌 일정이 없어요.</p>`}</section>
       <section class="my-sec"><div class="my-st"><b>채널 바로가기</b></div><div class="my-ch">${CHANNELS.map(([k, l]) => `<button data-goch="${k}">${l}</button>`).join("")}</div></section>`;
     $("#menuCollect").onclick = collect;
   }
@@ -678,6 +687,7 @@
     const bd = t.closest("[data-b]"); if (bd) { showSlide(+bd.dataset.b); restartBanner(); return; }
     const c = t.closest("[data-id]"); if (c && c.dataset.id) { const x = FEED.items.find((i) => i.id === c.dataset.id); if (x) openNews(x); return; }
     const v = t.closest("[data-v]"); if (v && (v.classList.contains("vf") || v.classList.contains("vrow"))) { openVid(FEED.videos[+v.dataset.v]); return; }
+    const du = t.closest("[data-url]"); if (du) { window.open(du.dataset.url, "_blank", "noopener"); return; }
     const inf = t.closest("[data-info]"); if (inf) { openInfo(inf.dataset.info); return; }
     if (t.closest("#rdClose")) { closeReader(); return; }
     if (t.closest("[data-close]") || t === pop) closePop();
@@ -799,6 +809,7 @@
       if (x.cat === "off" && !evKey(x)) continue;  // small events stay out of the schedule
       out.push({ date: x.event_date, kind: k[0], kc: k[1], title: x.cat === "off" ? evKey(x) : x.game || cleanTitle(x), sub: x.game ? cleanTitle(x) : "", img: thumbOf(x), id: x.id, region: RGN[x.region] || x.region, src: x.src, dk: x.src === "TapTap" ? x.url : "" });
     }
+    for (const e of FEED.events || []) out.push({ date: e.start, kind: "행사", kc: "k-off", title: e.name, sub: [e.end && e.end !== e.start ? `~ ${+e.end.slice(5, 7)}.${+e.end.slice(8, 10)}` : "", e.place].filter(Boolean).join(" · "), img: "", info: "", url: e.url, region: RGN[e.region] || e.region, src: "행사" });
     for (const a of FEED.anime || []) if (a.type === "anime" && a.date && a.date.length === 10)
       out.push({ date: a.date, kind: "애니 방영", kc: "k-ani", title: nm(a), sub: [a.kind, a.studio, a.time ? `${a.time} 방송` : ""].filter(Boolean).join(" · "), img: a.cover || a.image, info: "new:" + a.key, region: "일본", src: "애니" });
     // one card per (date, title)
@@ -813,7 +824,7 @@
       const diff = Math.round((new Date(d + "T00:00:00+09:00") - new Date(today + "T00:00:00+09:00")) / 864e5);
       arr.sort((a, b) => (ORD[a.kc] ?? 9) - (ORD[b.kc] ?? 9));
       return `<div class="ev2-day${diff === 0 ? " today" : ""}" id="bt-${d}"><b>${+d.slice(5, 7)}월 ${+d.slice(8, 10)}일</b><span>${WD[new Date(d + "T12:00:00Z").getUTCDay()]}요일 · ${arr.length}건</span><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-" + diff}</em></div>
-        <div class="ev2-list">${arr.map((e) => `<button class="ev2 cal" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><span class="ev2-tx"><b>${esc(e.title)}</b>${e.sub && e.sub !== e.title ? `<small>${esc(e.sub)}</small>` : ""}</span><span class="ev2-th${e.img ? " has-img" : ""}">${img(e.img, 60)}</span></button>`).join("")}</div>`;
+        <div class="ev2-list">${arr.map((e) => `<button class="ev2 cal" ${e.id ? `data-id="${esc(e.id)}"` : e.url ? `data-url="${esc(e.url)}"` : `data-info="${esc(e.info)}"`}><span class="ev2-k ${e.kc}">${esc(e.kind)}</span><span class="ev2-tx"><b>${esc(e.title)}</b>${e.sub && e.sub !== e.title ? `<small>${esc(e.sub)}</small>` : ""}</span><span class="ev2-th${e.img ? " has-img" : ""}">${img(e.img, 60)}</span></button>`).join("")}</div>`;
     }).join("");
   }
   function bigTimeline(evs, today) {
@@ -824,7 +835,7 @@
         h += `${last ? "</div></div>" : ""}<div class="bt-day${diff === 0 ? " today" : ""}" id="bt-${e.date}"><div class="bt-date"><b>${+e.date.slice(8, 10)}</b><span>${+e.date.slice(5, 7)}월 ${WD[new Date(e.date + "T12:00:00Z").getUTCDay()]}</span><em>${diff === 0 ? "오늘" : diff === 1 ? "내일" : diff > 0 ? "D-" + diff : ""}</em></div><div class="bt-cards">`;
         last = e.date;
       }
-      h += `<button class="bt-card" ${e.id ? `data-id="${esc(e.id)}"` : `data-info="${esc(e.info)}"`}><span class="bt-img${e.img ? " has-img" : ""}">${img(e.img, 120)}<span class="ev2-k ${e.kc}">${esc(e.kind)}</span></span><span class="bt-tx"><b>${esc(e.title)}</b>${e.sub && e.sub !== e.title ? `<small>${esc(e.sub)}</small>` : ""}<em>${esc(e.region)} · ${esc(e.src)}</em></span></button>`;
+      h += `<button class="bt-card" ${e.id ? `data-id="${esc(e.id)}"` : e.url ? `data-url="${esc(e.url)}"` : `data-info="${esc(e.info)}"`}><span class="bt-img${e.img ? " has-img" : ""}">${img(e.img, 120)}<span class="ev2-k ${e.kc}">${esc(e.kind)}</span></span><span class="bt-tx"><b>${esc(e.title)}</b>${e.sub && e.sub !== e.title ? `<small>${esc(e.sub)}</small>` : ""}<em>${esc(e.region)} · ${esc(e.src)}</em></span></button>`;
     }
     return h ? `<div class="bt">${h}</div></div></div>` : "";
   }

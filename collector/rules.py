@@ -296,6 +296,8 @@ def is_sub(it: dict) -> bool:
         return False
     if it.get("gq") == "upd":  # per-game update search: keep when the title names a known (non-anime) game
         return mentions_game(title) and not re.search(GOODS_RE + "|" + GUIDE_RE, title, re.I)
+    if it.get("gn") and BIG_EVENT_RE.search(title):
+        return True  # news about a big show (코믹월드, 코미케, AGF ...)
     if it.get("gn") and re.search(ANINEW_RE, title, re.I):
         return mentions_game(title)  # anime adaptation / new series of a known work only
     if it.get("gn"):  # Google News goods/collab search: figure/prize words, or goods/collab about a known game
@@ -961,3 +963,43 @@ def _fix_residual(cache: dict, keys: list):
         done.update({f: _restore(o).strip() for f, o in zip(todo_f, out) if o and not RESID.search(_restore(o))})
     for k in bad:
         cache[k] = re.sub(r"\s{2,}", " ", RESID.sub(lambda m: done.get(m.group(0), m.group(0)), cache[k])).strip()
+
+SUB_NEW_RE = re.compile(r"미소녀|美少女|서브컬처|サブカル|애니메이션 ?(풍|조)|アニメ調|アニメ風|二次元|二次元|수집형|가챠|ガチャ|gacha|anime-style|RPG|育成|육성|캐릭터 수집|キャラ", re.I)
+MAJOR_VT = re.compile(r"홀로라이브|ホロライブ|hololive|니지산지|にじさんじ|NIJISANJI|스텔라이브|stellive|이세계아이돌|이세돌|VSPO|ぶいすぽ", re.I)
+
+
+def _anime_keys(rows: list, top: int = 50) -> list:
+    """Title keys of the season's most popular anime (first 6 letters, no spaces)."""
+    hot = sorted([a for a in rows if a.get("popularity")], key=lambda a: -a["popularity"])[:top]
+    keys = []
+    for a in hot:
+        for t in (a.get("title"), a.get("title_ko")):
+            k = re.sub(r"[\s\W_]+", "", re.split(r"[第（(]|제\d|\d기|Season", t or "")[0])[:6]
+            if len(k) >= 3:
+                keys.append(k)
+    return keys
+
+
+def is_minor(x: dict, anime_keys: list) -> bool:
+    """Small or unrelated news nobody here follows: unknown anime, untracked games with a single report, small events."""
+    if x.get("official") or x.get("shop") or x.get("goods"):
+        return False
+    t = (x.get("title_orig") or "") + " " + (x.get("title") or "")
+    game, cat = x.get("game") or "", x.get("cat")
+    if cat == "ani":
+        if game in ANIME_NAMES or MAJOR_VT.search(t):
+            return False
+        flat = re.sub(r"[\s\W_]+", "", t)
+        return not any(k in flat for k in anime_keys)
+    if game and not game.startswith("[") and game not in ANIME_NAMES:
+        return False  # a tracked game
+    if game in ANIME_NAMES and cat in ("evt", "off"):
+        return False  # collab / event of a major anime IP
+    also = len(x.get("also") or [])
+    if cat == "off":
+        return not BIG_EVENT_RE.search(t)
+    if cat == "new" or x.get("src") in ("TapTap", "bilibili"):
+        return not (SUB_NEW_RE.search(t) or also >= 2 or x.get("src") in ("TapTap", "bilibili", "QooApp"))
+    if cat == "iss":
+        return (x.get("importance") or 0) < 2 and also < 1
+    return also < 2  # untracked game / general industry news: only when 3+ outlets carry it

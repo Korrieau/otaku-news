@@ -236,6 +236,8 @@ GNEWS += [("ufotable cafe コラボ", "ja"), ("アニメイト コラボ グッ�
 GNEWS += [("体験版 配信開始 ADV", "ja"), ("ノベルゲーム 発売日決定", "ja"), ("美少女 ゲーム Steam 発売", "ja"), ("Steam 体験版 アニメ調", "ja"),
           ("TCG デジタル 配信", "ja"), ("ブシロード 新作 ゲーム", "ja"), ("インディー ゲーム 魔法少女", "ja")]
 # Press-release / collab tracker searches (wider than the RSS window)
+GNEWS += [("코믹월드 서울", "ko"), ("AGF 애니메이션 게임 페스티벌", "ko"), ("지스타 서브컬처", "ko"), ("일러스타 페스", "ko"),
+          ("コミケ 企業ブース ゲーム", "ja"), ("ジャンプフェスタ ゲーム", "ja"), ("AnimeJapan ゲーム 出展", "ja"), ("BilibiliWorld 游戏", "zh-CN")]
 GNEWS += [(q, "ja") for q in ("site:prtimes.jp コラボ ゲーム", "site:prtimes.jp コラボ アニメ", "site:prtimes.jp コラボカフェ", "site:prtimes.jp 公式グッズ ゲーム",
                               "site:prtimes.jp グッズ アニメ 発売", "site:prtimes.jp ポップアップストア アニメ", "site:prtimes.jp フィギュア 予約開始",
                               "site:prtimes.jp 一番くじ", "site:prtimes.jp VTuber コラボ", "site:collabo-cafe.com コラボ", "site:collabo-cafe.com グッズ",

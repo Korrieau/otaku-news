@@ -813,3 +813,46 @@ def yt_posts(channels: list, seen: dict, days: int = 10) -> list[dict]:
     for k in [k for k, v in seen.items() if v < old]:
         seen.pop(k)
     return res
+
+
+# ---------------------------------------------------------------- offline event calendar
+# Big shows worth tracking (game / subculture). comicw.net keeps the Korean + Japanese calendar with dates.
+EV_MAJOR = re.compile(r"코믹월드|코믹 ?마켓|コミックマーケット|Comiket|코미케|일러스타 ?페스|AGF|G-?STAR|지스타|Anime ?Expo|AnimeJapan|애니메 ?재팬|원더 ?페스티벌|"
+                      r"팬시 ?프론티어|Fancy ?Frontier|호요랜드|HoYoLAND|Bilibili ?World|BML|ChinaJoy|도쿄 ?게임 ?쇼|Tokyo ?Game ?Show|TGS|게임스컴|gamescom|"
+                      r"PlayX4|플레이엑스포|부천 ?국제 ?만화|부천국제애니메이션|BIAF|GXG|Animelo|애니멜로|BitSummit|게임 ?어워드|Game Awards|G-EIGHT|점프 ?페스타|Jump ?Festa|"
+                      r"코미버스|COMIC1|니코니코|超会議|ITASHA", re.I)
+EV_GAMEWORD = re.compile(r"게임|Game|GAME|オーケストラ|오케스트라|ORCHESTRA|Orchestral|Symphony|심포니|콘서트|CONCERT|Concert|팬 ?페스|FESTIVAL|페스티벌|온리전|EXHIBITION|전시", re.I)
+# International shows comicw does not list (dates checked 2026-12; tentative ones marked)
+EV_STATIC = [
+    {"name": "점프 페스타 2027", "start": "2026-12-19", "end": "2026-12-20", "place": "마쿠하리 멧세 (일본 지바)", "region": "JP", "url": "https://www.jumpfesta.com/"},
+    {"name": "AnimeJapan 2027", "start": "2027-03-27", "end": "2027-03-28", "place": "인텍스 오사카 (일본 오사카)", "region": "JP", "url": "https://www.anime-japan.jp/"},
+    {"name": "ChinaJoy 2027", "start": "2027-07-30", "end": "2027-08-02", "place": "상하이 신국제엑스포센터", "region": "CN", "url": "https://www.chinajoy.net/", "tentative": True},
+]
+
+
+def event_calendar(game_rx=None) -> list[dict]:
+    """Upcoming big offline events (next ~8 months): comicw.net calendar (major shows, game concerts / fan events) + EV_STATIC."""
+    now = datetime.now(KST_TZ).strftime("%Y-%m-%d")
+    out = []
+    try:
+        html = requests.get("https://comicw.net/c", headers={"User-Agent": "Mozilla/5.0"}, timeout=20).text
+        data = json.loads(re.search(r'id="cwcal-data">(.*?)</script>', html, re.S).group(1))
+        for e in data.get("events", []):
+            t, cat = e.get("title") or "", e.get("category") or ""
+            if (e.get("end") or e.get("start") or "") < now:
+                continue
+            major = bool(EV_MAJOR.search(t))
+            gamey = bool(game_rx and game_rx(t)) and (cat in ("온리전", "종합이벤트") or EV_GAMEWORD.search(t))
+            if not (major or gamey) or cat == "온라인":
+                continue
+            reg = e.get("region") or ""
+            out.append({"name": t.replace("&amp;", "&"), "start": e["start"], "end": e.get("end") or e["start"], "place": e.get("place") or reg,
+                        "region": "JP" if re.search(r"도쿄|오사카|일본|치바|지바", reg + (e.get("place") or "")) else "US" if re.search(r"로스앤젤레스|뉴욕|미국", reg) else "KR",
+                        "url": "https://comicw.net" + e.get("url", "").replace("\\/", "/"), "kind": "game" if gamey and not major else cat})
+    except Exception as ex:  # noqa: BLE001
+        print("event calendar fail", type(ex).__name__, ex)
+    names = {re.sub(r"\W", "", o["name"]).lower() for o in out}
+    for e in EV_STATIC:
+        if e["end"] >= now and re.sub(r"\W", "", e["name"]).lower() not in names:
+            out.append(dict(e, kind="종합이벤트"))
+    return sorted(out, key=lambda e: e["start"])
