@@ -1,12 +1,428 @@
 {
- "updated_at": "2026-12-05T22:00:46Z",
- "new_count": 119,
+ "updated_at": "2026-12-06T01:22:47Z",
+ "new_count": 117,
  "briefing": [
-  "부탁해요 아이프리 애니메이션 2기 제작 결정",
+  "어디서나 COSER! 대한민국 2차원 카니발 AGF 2026 실황촬영",
   "게임프리크 완전 신작 「비 온 뒤 맑은 소녀」에 Toby Fox씨와 사토 히토미씨가 음악으로 참가! 호화 게",
   "3 주년 버전 '운명의 끝' 사전 방송 특집 프로그램이 12월 5일 19시 정식 방송됩니다!"
  ],
  "items": [
+  {
+   "id": "ff16f83eb09b",
+   "url": "https://www.gametoc.co.kr/news/articleView.html?idxno=113756",
+   "title": "버추얼 아이돌 ‘MW:MEU’ 브이레코드, 일본 커버서 한국최초 투자",
+   "image": "https://cdn.gametoc.co.kr/news/photo/202612/113756_329668_221.jpg",
+   "published": "2026-12-06T01:22:47Z",
+   "src": "게임톡",
+   "domain": "gametoc.co.kr",
+   "region": "KR",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": null,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "브이레코드는 언리얼 엔진5 렌더링 파이프라인으로 버추얼 아이돌 그룹 ‘MW:MEU(뮤)’를 제작하고 운영한다",
+    "‘브이레코드 아카데미’에서는 자유반, 예능반, 엔터반, 게임반 4개 반으로 버추얼 스트리머를 발굴하고 라이브 방송 중심의 활동을 지원한다",
+    "2025년 11월 프리 데뷔 후 2026년 4월 정식 데뷔했고, 9월 첫 미니앨범 ‘With U’를 발매했다"
+   ],
+   "game": "홀로라이브",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "",
+   "summary_orig": "",
+   "lang": "ko",
+   "summary": "브이레코드는 언리얼 엔진5 렌더링 파이프라인으로 버추얼 아이돌 그룹 ‘MW:MEU(뮤)’를 제작하고 운영한다 ‘브이레코드 아카데미’에서는 자유반, 예능반, 엔터반, 게임반 4개 반으로 버추얼 스트리머를 발굴하고 라이브 방송 중심의 활동을 지원한다",
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false,
+   "th": "3cab8d86f330"
+  },
+  {
+   "id": "f8db8c140076",
+   "url": "https://www.taptap.cn/app/1132381",
+   "title": "[중국 사전예약 12.06] 화염 명일방주",
+   "image": "https://img-tc.tapimg.com/market/images/FqAb3Tp-OT3QkJG_HU2DtXYBgOZj.jpg/_tap_banner.jpg",
+   "published": "2026-12-06T01:22:47Z",
+   "src": "TapTap",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "new",
+   "importance": 2,
+   "cbt": false,
+   "event_date": "2026-12-06",
+   "event_label": "사전예약",
+   "goods": false,
+   "collab": false,
+   "upd": false,
+   "points": [],
+   "game": "화염 명일방주",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "",
+   "summary_orig": "",
+   "lang": "ko",
+   "summary": "TapTap 일정: 2026-12-06 사전예약 · 태그: 서바이벌",
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "27aa1fef57c2"
+  },
+  {
+   "id": "5c952bfebde7",
+   "url": "https://www.inside-games.jp/article/2026/12/06/192165.html",
+   "title": "「원피스」 신작 이치방쿠지는, “애니멀 대집합”! 라스트 원 상은 「카루」 빅 인형, 수집하고 싶어지는 「초 카루가모 부대」 아크릴 스탠드도",
+   "image": "https://www.inside-games.jp/imgs/ogp_f/1795666.webp",
+   "published": "2026-12-06T01:22:47Z",
+   "src": "インサイド",
+   "domain": "inside-games.jp",
+   "region": "JP",
+   "kind": "news",
+   "cat": "gds",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": true,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "BANDAI SPIRITS는, 「이치방쿠지 원피스~아니마루 대집합!~」을 12월 7일 11시부터 온라인으로 판매합니다",
+    "「원피스」“아니마루 대집합!”나 이치방쿠지",
+    "본상품은, 「원피스」의“아니마루”를 테마로 한 벗어나지 않는 추첨"
+   ],
+   "game": "",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "「ワンピース」新作一番くじは、“あにまる大集合”！ラストワン賞は「カルー」ビッグぬいぐるみ、揃えたくなる「超カルガモ部隊」アクスタも",
+   "summary_orig": "「一番くじ ワンピース～あにまる大集合！～」がオンライン販売！",
+   "lang": "ja",
+   "summary": "BANDAI SPIRITS는, 「이치방쿠지 원피스~아니마루 대집합!~」을 12월 7일 11시부터 온라인으로 판매합니다 「원피스」“아니마루 대집합!”나 이치방쿠지",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false,
+   "th": "6ca3ca750b05"
+  },
+  {
+   "id": "168956b9992b",
+   "url": "https://game.naver.com/lounge/pjsekai/board/detail/8551562",
+   "title": "[프로젝트 세카이] 생일 이벤트 | 히노모리 시즈쿠의 생일을 축하해 주세요!",
+   "image": "",
+   "published": "2026-12-06T01:00:32Z",
+   "src": "프로젝트 세카이 공식",
+   "domain": "game.naver.com",
+   "region": "KR",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "2026-12-06",
+   "event_label": "이벤트",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "안녕하세요, CM꾸꾸 로보트입니다 (ﾉ>ω<)ﾉ",
+    "오늘은 히노모리 시즈쿠의 생일입니다!",
+    "히노모리 시즈쿠의 생일을 함께 축하해 주세요"
+   ],
+   "game": "프로젝트 세카이",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "",
+   "summary_orig": "",
+   "lang": "ko",
+   "summary": "안녕하세요, CM꾸꾸 로보트입니다 (ﾉ>ω<)ﾉ 오늘은 히노모리 시즈쿠의 생일입니다!",
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false
+  },
+  {
+   "id": "dceb3c172845",
+   "url": "https://animeanime.jp/article/2026/12/06/105390.html",
+   "title": "화려하게 뽑아주지! 「귀멸의 칼날」 음주 우즈이 텐겐이 「이치방쿠지」에 잠입!? 다키 & 규타로도 피규어화♪",
+   "image": "https://animeanime.jp/imgs/ogp_f/962787.webp",
+   "published": "2026-12-06T01:00:03Z",
+   "src": "アニメ!アニメ!",
+   "domain": "animeanime.jp",
+   "region": "JP",
+   "kind": "news",
+   "cat": "gds",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": true,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "애니메이션 「귀멸의 칼날」에서, 화려한 우수 천원, 12 귀월들이 피규어가되어 하즐레없는 캐릭터 복권 「이치방쿠지」에 등장",
+    "한층 더 유곽에 잠입한 슌몬 탄지로, 아내 선일, 코헤이 이노스케들도 합류한 상품 라인업에 주목!",
+    "'귀멸의 칼날'는 슈에이샤 '점프 코믹스'에서 총 23권이 간행되어 누계 발행 부수는 1억 5,000만부를 돌파하는 고호호 세하루의 만화를 원작으로 하는 애니메이션이다"
+   ],
+   "game": "귀멸의 칼날",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "ド派手に引くぜ！「鬼滅の刃」音柱・宇髄天元が「一番くじ」に潜入!? 堕姫＆妓夫太郎もフィギュア化♪",
+   "summary_orig": "炭治郎（炭子）、善逸（善子）、伊之助（猪子）が不細工だけどキュートな「ちょこのっこフィギュア」になっちゃった!",
+   "lang": "ja",
+   "summary": "애니메이션 「귀멸의 칼날」에서, 화려한 우수 천원, 12 귀월들이 피규어가되어 하즐레없는 캐릭터 복권 「이치방쿠지」에 등장 한층 더 유곽에 잠입한 슌몬 탄지로, 아내 선일, 코헤이 이노스케들도 합류한 상품 라인업에 주목!",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false,
+   "th": "3cb98936868c"
+  },
+  {
+   "id": "a33d2c9a8b21",
+   "url": "https://www.youtube.com/post/UgkxZMgLeMvGuX_uTpKJsZIKq31T3fne8_1e",
+   "title": "엠마의 생일",
+   "image": "https://yt3.ggpht.com/AmcSShj9GKdDyEOGVuOmPxsbTJGenBWZiZVzYtehB9AQFSFkqFoYgde96cOdoOFLUG0PTuZvMPd1sng=s1200",
+   "published": "2026-12-06T00:37:22Z",
+   "src": "브라운더스트2 유튜브",
+   "domain": "youtube.com",
+   "region": "GL",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "🎉 거절할 수 없는 명령을 내리는 초췌한 불량배 엠마의 생일입니다!",
+    "좋아, 그런 일이 일어날 것 같아요",
+    "그럼 대신 나한테 부탁 하나만 들어주면 안 될까?"
+   ],
+   "game": "브라운더스트2",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "Emma's Birthday",
+   "summary_orig": "🎉 It's the birthday of Emma, the Haggard Delinquent who gives orders you can't refuse!",
+   "lang": "en",
+   "summary": "🎉 거절할 수 없는 명령을 내리는 초췌한 불량배 엠마의 생일입니다! 좋아, 그런 일이 일어날 것 같아요",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "6a7fc0692380"
+  },
+  {
+   "id": "e12413b86553",
+   "url": "https://bbs.ruliweb.com/news/board/1004/read/2298134",
+   "title": "[벽람항로] 글) 신규 전초전 예고",
+   "image": "https://i1.ruliweb.com/ori/26/12/06/1a248abd67853782b.webp",
+   "published": "2026-12-06T00:06:06Z",
+   "src": "루리웹",
+   "domain": "ruliweb.com",
+   "region": "KR",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": null,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "전초전 이벤트인 '전투 준비: 검은 태양'이 12월 10일부터 시작됩니다!",
+    "다가오는 대형 이벤트를 대비하여 클레망소, 렉싱턴 II, 요크타운 META, 라이온, 프리츠 루메이와 함께 출격해 추가 경험치를 획득하세요"
+   ],
+   "game": "벽람항로",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "",
+   "summary_orig": "",
+   "lang": "ko",
+   "summary": "전초전 이벤트인 '전투 준비: 검은 태양'이 12월 10일부터 시작됩니다! 다가오는 대형 이벤트를 대비하여 클레망소, 렉싱턴 II, 요크타운 META, 라이온, 프리츠 루메이와 함께 출격해 추가 경험치를 획득하세요",
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false,
+   "th": "f836c49df2ca"
+  },
+  {
+   "id": "e47e1cd5b213",
+   "url": "http://www.gamespark.jp/article/2026/12/06/175731.html",
+   "title": "이번 주 발매되는 신작 게임 『진격의 거인 3』 『레이튼 교수와 증기의 신세계』 『패스 오브 엑자일 2』 『건즈 오브 에스카톤』 외",
+   "image": "https://www.gamespark.jp/imgs/ogp_f/1227284.jpg",
+   "published": "2026-12-06T00:00:03Z",
+   "src": "Game*Spark",
+   "domain": "gamespark.jp",
+   "region": "JP",
+   "kind": "news",
+   "cat": "new",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": null,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "이번 주 발매의 신작 게임 「몬스터 헌터 와일즈」 「드래곤 퀘스트 몬스터즈 4 죽은 나무의 나라의 비앙카 플로라」 「Xenoblade3(제노 블레이드 3) Nintendo Switch 2 Edition」외 2026.11.29",
+    "이번 주 발매의 신작 게임 “아주르 프로밀리아” “Arkheron(아케론)” “택시·카오스 2” 외 2026.11.22 Sun 9:00",
+    "이번 주 발매의 신작 게임 「그랜드・세프트・오토 VI」 「크로스랜드 세이 레이들과 츠무구세카이」 「마법사의 밤」 외 2026.11.15 Sun 9:00"
+   ],
+   "game": "진격의 거인",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "今週発売の新作ゲーム『進撃の巨人3』『レイトン教授と蒸気の新世界』『Path of Exile 2』『ガンズ・オブ・エスカトン』他",
+   "summary_orig": "日本・北米にて今週発売される新作ゲームをひとまとめにしてご紹介です。",
+   "lang": "ja",
+   "summary": "이번 주 발매의 신작 게임 「몬스터 헌터 와일즈」 「드래곤 퀘스트 몬스터즈 4 죽은 나무의 나라의 비앙카 플로라」 「Xenoblade3(제노 블레이드 3) Nintendo Switch 2 Edition」외 2026.11.29",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": true,
+   "th": "14a20da50e6f"
+  },
+  {
+   "id": "a2ffbec172e9",
+   "url": "https://news.17173.com/content/12062026/070949958_1.shtml",
+   "title": "어디서나 COSER! 대한민국 2차원 카니발 AGF 2026 실황촬영",
+   "image": "https://newgame.17173.com/viewpic.htm?url=//i.17173cdn.com/2fhnvk/YWxqaGBf/cms3/lpYFcEbujehivwh.jpg",
+   "published": "2026-12-05T23:09:49Z",
+   "src": "17173",
+   "domain": "news.17173.com",
+   "region": "CN",
+   "kind": "news",
+   "cat": "off",
+   "importance": 3,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": false,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "올해도 대한민국의 AGF 2026(애니메이션×게임 카니발 2026)이 다시 돌아온다",
+    "AGF 2026은 12월 4일부터 6일까지 3일간 일산 킨텍스 1전시장에서 개최됩니다",
+    "첫 금요일부터 수많은 애니메이션과 게임 마니아들이 현장을 찾았다"
+   ],
+   "game": "",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "遍地 COSER！韩国二次元嘉年华 AGF 2026 现场实拍",
+   "summary_orig": "今年，韩国的二次元嘉年华AGF 2026（动画 × 游戏嘉年华 2026） 再度回归",
+   "lang": "zh-CN",
+   "summary": "올해도 대한민국의 AGF 2026(애니메이션×게임 카니발 2026)이 다시 돌아온다 AGF 2026은 12월 4일부터 6일까지 3일간 일산 킨텍스 1전시장에서 개최됩니다",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false
+  },
+  {
+   "id": "9ee4bcad6e4d",
+   "url": "http://www.gamespark.jp/article/2026/12/06/175730.html",
+   "title": "『여름 동안에, 반 친구를 사이비 종교로부터 구하고 싶어』는 왜 화제인가? 실황이나 SNS에서 주목받는 무료 노벨 게임 【특집】",
+   "image": "https://www.gamespark.jp/imgs/ogp_f/1226961.png",
+   "published": "2026-12-05T23:00:03Z",
+   "src": "Game*Spark",
+   "domain": "gamespark.jp",
+   "region": "JP",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": null,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "매일 많은 게임이 출시되는 현대",
+    "그 만큼 화제가 되는 작품도 많습니다만, 「어째서 이 게임은 인기일까?」라고 생각한 적은 없습니까?",
+    "이 연재에서는 게이머가 주목받는 게임이 왜 인기를 얻고 있는지 분석합니다"
+   ],
+   "game": "",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "『夏のうちに、クラスメイトをカルト教団から救いたい』はなぜ話題に？実況やSNSで注目集める無料ノベルゲーム【特集】",
+   "summary_orig": "2人の会話にいつまでも浸っていたくなります",
+   "lang": "ja",
+   "summary": "매일 많은 게임이 출시되는 현대 그 만큼 화제가 되는 작품도 많습니다만, 「어째서 이 게임은 인기일까?」라고 생각한 적은 없습니까?",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": true,
+   "th": "8a8891a398ba"
+  },
+  {
+   "id": "322c6657a861",
+   "url": "https://www.inside-games.jp/article/2026/12/06/192158.html",
+   "title": "【코스프레】 화이트 니하이로 매혹하는 미각에 고혹적인 미소가 일품! 스타일 발군인 『명조』 칸타렐라의 미녀 코스어가 요염했다 【사진 6장】",
+   "image": "https://www.inside-games.jp/imgs/ogp_f/1815481.jpg",
+   "published": "2026-12-05T23:00:02Z",
+   "src": "インサイド",
+   "domain": "inside-games.jp",
+   "region": "JP",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": null,
+   "collab": false,
+   "upd": false,
+   "points": [
+    "· 8일의 2일간, 대만·타이베이시의 하나하쿠 공원 쟁광관에서, 동인 이벤트 “Petit Fancy 개척동만제 45(통칭·대만 PF)”가 개최되었습니다",
+    "대만 최대급의 동인 이벤트 「Fancy Frontier 개척동만제(통칭·대만 FF)」를 컴팩트하게 한 위치설정의 이벤트로, 2월·8월 개최의 대만 FF에 대해, 대만 PF는 예년 5월과 11월의 연 2회 개최되고 있습니다",
+    "동인 작품의 배포 외에도 전시와 코스프레 등 다채로운 즐길 수있는 이벤트입니다"
+   ],
+   "game": "명조",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "title_orig": "【コスプレ】白ニーハイで魅せる美脚に蠱惑的な微笑みがたまらない！スタイル抜群な『鳴潮』カンタレラの美女レイヤーが妖艶だった【写真6枚】",
+   "summary_orig": "台湾で見つけた美女コスプレイヤーを紹介します",
+   "lang": "ja",
+   "summary": "· 8일의 2일간, 대만·타이베이시의 하나하쿠 공원 쟁광관에서, 동인 이벤트 “Petit Fancy 개척동만제 45(통칭·대만 PF)”가 개최되었습니다 대만 최대급의 동인 이벤트 「Fancy Frontier 개척동만제(통칭·대만 FF)」를 컴팩트하게 한 위치설정의 이벤트로, 2월·8월 개최의 대만 FF에 대해, 대만 PF는 예년 5월과 11월의 연 2회 개최되고 있습니다",
+   "tr_pending": false,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "art_try": 1,
+   "art": 1,
+   "minor": false,
+   "th": "5a7f0d9c3f91"
+  },
   {
    "id": "6405e97ec16f",
    "url": "https://www.amiami.com/eng/detail/?gcode=GOODS-04885276",
@@ -42,7 +458,7 @@
    "ai": false,
    "sv": 4,
    "tv": 4,
-   "art_try": 1,
+   "art_try": 2,
    "minor": false,
    "th": "ce9499ddc754"
   },
@@ -83,6 +499,7 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "art_v": 1,
    "th": "73cb20be74b6"
   },
   {
@@ -122,6 +539,7 @@
    "art_try": 1,
    "art": 1,
    "minor": true,
+   "art_v": 1,
    "th": "ea1de4695580"
   },
   {
@@ -161,6 +579,7 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "art_v": 1,
    "th": "d885abc9a5db"
   },
   {
@@ -200,6 +619,7 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "art_v": 1,
    "th": "850a24b986a2"
   },
   {
@@ -239,6 +659,7 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "art_v": 1,
    "th": "efeb66730bc6"
   },
   {
@@ -251,8 +672,8 @@
    "domain": "crunchyroll.com",
    "region": "GL",
    "kind": "news",
-   "cat": "new",
-   "importance": 1,
+   "cat": "ani",
+   "importance": 2,
    "cbt": false,
    "event_date": "",
    "event_label": "",
@@ -271,8 +692,8 @@
    "ai": false,
    "sv": 4,
    "tv": 4,
-   "art_try": 1,
-   "minor": true,
+   "art_try": 2,
+   "minor": false,
    "th": "81bc9a0dd130"
   },
   {
@@ -312,6 +733,7 @@
    "art_try": 1,
    "art": 1,
    "minor": true,
+   "art_v": 1,
    "th": "e0946021241c"
   },
   {
@@ -351,6 +773,7 @@
    "art_try": 1,
    "art": 1,
    "minor": true,
+   "art_v": 1,
    "th": "f6d45ec341a6"
   },
   {
@@ -393,6 +816,7 @@
     "Crunchyroll"
    ],
    "minor": true,
+   "art_v": 1,
    "th": "2ce0dc3a8dde"
   },
   {
@@ -406,7 +830,7 @@
    "region": "GL",
    "kind": "news",
    "cat": "ani",
-   "importance": 3,
+   "importance": 1,
    "cbt": false,
    "event_date": "",
    "event_label": "",
@@ -425,7 +849,7 @@
    "ai": false,
    "sv": 4,
    "tv": 4,
-   "art_try": 1,
+   "art_try": 2,
    "minor": true,
    "th": "2b67fed8d6d3"
   },
@@ -440,7 +864,7 @@
    "region": "GL",
    "kind": "news",
    "cat": "ani",
-   "importance": 1,
+   "importance": 2,
    "cbt": false,
    "event_date": "",
    "event_label": "",
@@ -459,7 +883,7 @@
    "ai": false,
    "sv": 4,
    "tv": 4,
-   "art_try": 1,
+   "art_try": 2,
    "minor": true,
    "th": "ecd769b090ba"
   },
@@ -498,6 +922,7 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "art_v": 1,
    "th": "c1016fd841be"
   },
   {
@@ -532,6 +957,8 @@
    "art_try": 1,
    "art": 1,
    "minor": false,
+   "og_tried": true,
+   "art_v": 1,
    "th": "1b9698d646bf"
   },
   {
@@ -1231,7 +1658,7 @@
   {
    "id": "b4995a4969eb",
    "url": "https://animecorner.me/mercedes-and-the-waning-moon-reveals-new-trailer-theme-songs/",
-   "title": "Mercedes and the Waning Moon, 새로운 예고편과 주제곡 공개",
+   "title": "Mercedes and the Waning Moon, 새로운 예고편과 주제가 공개",
    "image": "https://static.animecorner.me/2026/12/1796474805-e71e6b2e1fb3b2fb1f3a4482677937ab.png",
    "published": "2026-12-05T12:47:36Z",
    "src": "Anime Corner",
@@ -2140,6 +2567,44 @@
    "th": "7c64cc0b639d"
   },
   {
+   "id": "8504be92eee7",
+   "url": "https://www.taptap.cn/moment/878338344197554396",
+   "title": "이인지하 게임 | 단편 소설 | \"흑어\"",
+   "image": "https://img2-tc.tapimg.com/moment/etag/tc_1796463210145_c9b7aaa85b69f2ee.jpg/_tap_ugc.jpg",
+   "published": "2026-12-05T10:02:59Z",
+   "src": "이인지하 공식(중국)",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "자벌레는 신뢰를 얻기 위해 몸을 구부린다",
+    "용과 뱀이 몸을 구하기 위해 쏘는 것입니다"
+   ],
+   "game": "이인지하",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "异人之下游戏 | 剧情短片 | 《黑鱼》",
+   "summary_orig": "尺蠖之屈，以求信也；龙蛇之蛰，以存身也",
+   "lang": "zh-CN",
+   "summary": "자벌레는 신뢰를 얻기 위해 몸을 구부린다 용과 뱀이 몸을 구하기 위해 쏘는 것입니다",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "2bd294bac5f3"
+  },
+  {
    "id": "2fb2b7670501",
    "url": "https://animeanime.jp/article/2026/12/05/105385.html",
    "title": "「브레이번」 가슴 근육이 패뷸러스… 이사미, 루이스의 섹시한 신규 일러스트 필견! 굿즈 한가득 등장",
@@ -3010,7 +3475,7 @@
   {
    "id": "05c6fcc4b499",
    "url": "https://www.amiami.com/eng/detail/?gcode=GOODS-04916609",
-   "title": "애니메이션 \"Mo Dao Zu Shi\" Wang Yue Chen Qing Ver. 자석 란 왕지",
+   "title": "애니메이션 \"Mo Dao Zu Shi\" Wang Yue Chen Qing Ver. 자석 란왕지",
    "image": "https://img.amiami.com/images/product/main/264/GOODS-04916609.jpg",
    "published": "2026-12-05T08:12:37Z",
    "src": "아미아미",
@@ -3669,6 +4134,7 @@
     "루리웹"
    ],
    "minor": false,
+   "art_v": 1,
    "th": "42bc47293772"
   },
   {
@@ -5848,6 +6314,41 @@
    "th": "ab2b80e85de8"
   },
   {
+   "id": "f9f7b1ad9c75",
+   "url": "https://www.taptap.cn/moment/878033275895941175",
+   "title": "이인지하 게임 '엔드게임 테스트' 서버 폐쇄 안내",
+   "image": "https://img2-tc.tapimg.com/moment/etag/tc_1796392062577_8c874dacce4f4eab.jpg/_tap_ugc.jpg",
+   "published": "2026-12-05T00:00:00Z",
+   "src": "이인지하 공식(중국)",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 2,
+   "cbt": true,
+   "event_date": "",
+   "event_label": "",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [],
+   "game": "이인지하",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "异人之下游戏「终局测试」关服公告",
+   "summary_orig": "",
+   "lang": "zh-CN",
+   "summary": "",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "cc725fcc9acf"
+  },
+  {
    "id": "eef0d7afbba1",
    "url": "https://animecorner.me/the-dangers-in-my-heart-season-3-to-stream-on-hidive-in-april-2027-english-sub-trailer-and-visual-revealed/",
    "title": "내 마음의 위험 시즌 3, 2027년 4월 HIDIVE에서 스트리밍 예정, 영어 서브 예고편 및 영상 공개",
@@ -5926,41 +6427,6 @@
    "art_v": 1,
    "minor": false,
    "th": "43101feac3c9"
-  },
-  {
-   "id": "b28e47cbf338",
-   "url": "https://dnf.17173.com/content/12052026/065031539.shtml",
-   "title": "기자간담회 출시일 확정 12.18 기간 건담 2시간 해외봉사 카니발 정보 요약",
-   "image": "",
-   "published": "2026-12-04T22:50:31Z",
-   "src": "17173",
-   "domain": "dnf.17173.com",
-   "region": "CN",
-   "kind": "news",
-   "cat": "off",
-   "importance": 1,
-   "cbt": false,
-   "event_date": "",
-   "event_label": "",
-   "goods": false,
-   "collab": false,
-   "upd": false,
-   "points": [],
-   "game": "건담",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "发布会定档12.18时长高达2小时 外服嘉年华情报总结",
-   "summary_orig": "",
-   "lang": "zh-CN",
-   "summary": "",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 2,
-   "img_try": 2,
-   "og_tried": true,
-   "minor": false
   },
   {
    "id": "6434a1f40c0a",
@@ -14745,46 +15211,6 @@
    "th": "cea302576bd5"
   },
   {
-   "id": "cd7357906de0",
-   "url": "https://www.moguravr.com/rebon-agari-nyata-graduation/",
-   "title": "re; BON 소속 VTuber 신케이 아가리와 고양이 노냐, 2명이 졸업",
-   "image": "https://assets.moguravr.com/uploads/2026/12/1959d505ee0c155d64453106b5fc17e6-kix.j9x15s217utx.webp",
-   "published": "2026-12-04T05:00:00Z",
-   "src": "MoguLive",
-   "domain": "moguravr.com",
-   "region": "JP",
-   "kind": "news",
-   "cat": "ani",
-   "importance": 1,
-   "cbt": false,
-   "event_date": "2026-12-31",
-   "event_label": "일정",
-   "goods": null,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "VTuber 사무소 re;BON이, 2026년 12월 31일을 가지고, 신케이 아가리와 고양이 노냐의 2명이 졸업한다고 고지했습니다",
-    "2명은 2025년 10월 1일 데뷔해, 일기생으로서 re;BON과 함께 활동해 왔습니다",
-    "졸업에 따라 각종 서비스도 구분을 맞이합니다"
-   ],
-   "game": "",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "re;BON所属VTuber神圭アガリと猫乃にゃた、2名が卒業",
-   "summary_orig": "VTuber事務所re;BONが、2026年12月31日をもって、神圭アガリと猫乃にゃたの2名が卒業すると告知しました。2名は2025年10月1日デビューし、一期生としてre;BONとともに活動してきました。",
-   "lang": "ja",
-   "summary": "VTuber 사무소 re;BON이, 2026년 12월 31일을 가지고, 신케이 아가리와 고양이 노냐의 2명이 졸업한다고 고지했습니다 2명은 2025년 10월 1일 데뷔해, 일기생으로서 re;BON과 함께 활동해 왔습니다",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 1,
-   "art": 1,
-   "art_v": 1,
-   "minor": true,
-   "th": "259cc0fafb38"
-  },
-  {
    "id": "cbf2ec2f97a0",
    "url": "https://www.taptap.cn/moment/877873738446538137",
    "title": "「아드미랄 나히모프」 추격 이벤트 개최 예정!",
@@ -15393,7 +15819,8 @@
     "AUTOMATON",
     "電ファミ",
     "게임플",
-    "Gematsu"
+    "Gematsu",
+    "PR TIMES"
    ],
    "minor": false,
    "th": "cb6ea445a2f1"
@@ -16131,46 +16558,6 @@
     "루리웹"
    ],
    "minor": false
-  },
-  {
-   "id": "a40355cb4e41",
-   "url": "https://www.inside-games.jp/article/2026/12/04/192068.html",
-   "title": "「기동전사 건담 SEED」DESTINY와 FREEDOM이 기간 한정 재상영! 입장 특전은 「카드 슬리브」나 「포스터」등",
-   "image": "https://www.inside-games.jp/imgs/ogp_f/1816186.jpg",
-   "published": "2026-12-04T03:20:03Z",
-   "src": "インサイド",
-   "domain": "inside-games.jp",
-   "region": "JP",
-   "kind": "news",
-   "cat": "upd",
-   "importance": 1,
-   "cbt": false,
-   "event_date": "",
-   "event_label": "",
-   "goods": null,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "기동전사 건담 SEED 공식은, 「기동전사 건담 SEED DESTINY 스페셜 에디션 HD 리마스터」&「기동전사 건담 SEED FREEDOM」특별판을 3주 연속 재상영한다고 발표했습니다",
-    "공개 예정인 「기동전사 건담 SEED FREEDOM ZERO」에 앞서, 「기동전사 건담 SEED DESTINY 스페셜 에디션 HD 리마스터」& 「기동전사 건담 SEED FREEDOM」의 재상영이 결정되었습니다",
-    "12월 25일부터는 「기동전사 건담 SEED DESTINY」의 1부&2부, 1월 1일부터는 3부&4부를 상영"
-   ],
-   "game": "건담",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "「機動戦士ガンダムSEED」DESTINYとFREEDOMが期間限定再上映！入場特典は「カードスリーブ」や「ポスター」など",
-   "summary_orig": "「機動戦士ガンダムSEED」DESTINYとFREEDOMの再上映が決定！",
-   "lang": "ja",
-   "summary": "기동전사 건담 SEED 공식은, 「기동전사 건담 SEED DESTINY 스페셜 에디션 HD 리마스터」&「기동전사 건담 SEED FREEDOM」특별판을 3주 연속 재상영한다고 발표했습니다",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 1,
-   "art": 1,
-   "art_v": 1,
-   "minor": true,
-   "th": "a858cd5102c2"
   },
   {
    "id": "efb06ddacb07",
@@ -17140,8 +17527,8 @@
    "cat": "ani",
    "importance": 2,
    "cbt": false,
-   "event_date": "",
-   "event_label": "",
+   "event_date": "2027-01-19",
+   "event_label": "출시",
    "goods": null,
    "collab": false,
    "upd": false,
@@ -17165,7 +17552,8 @@
    "also": [
     "Crunchyroll",
     "コラボカフェ",
-    "ファミ通"
+    "ファミ通",
+    "17173"
    ],
    "art": 1,
    "art_v": 1,
@@ -17382,8 +17770,8 @@
    "cat": "evt",
    "importance": 1,
    "cbt": false,
-   "event_date": "",
-   "event_label": "",
+   "event_date": "2026-12-31",
+   "event_label": "일정",
    "goods": false,
    "collab": true,
    "upd": false,
@@ -17401,6 +17789,9 @@
    "tv": 4,
    "art_try": 2,
    "minor": true,
+   "also": [
+    "MoguLive"
+   ],
    "th": "f73b3e901e80"
   },
   {
@@ -18045,86 +18436,6 @@
    "th": "119719e9f2ce"
   },
   {
-   "id": "5325b6ed7f96",
-   "url": "https://dengekionline.com/article/202612/95977",
-   "title": "『몹 얼굴령양』 3권분이 널 만화로 무료 공개. 애니메이션 결정의 환생 사랑 쌀",
-   "image": "https://cimg.kgl-systems.io/camion/files/95977/ogp_AYGv.jpg?x=1280",
-   "published": "2026-12-04T01:00:00Z",
-   "src": "電撃オンライン",
-   "domain": "dengekionline.com",
-   "region": "JP",
-   "kind": "news",
-   "cat": "ani",
-   "importance": 2,
-   "cbt": false,
-   "event_date": "",
-   "event_label": "",
-   "goods": false,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "공개: 2026년 12월 4일(골드) 10:00",
-    "이세계 환생!악역 영양!(※다만 몹 얼굴) 3권 무료로 즐길 수 있다!",
-    "이 기사는 제휴 프로그램을 통해 수익을 얻었을 수 있습니다"
-   ],
-   "game": "",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "『モブ顔令嬢』3巻分がキミコミで無料公開。アニメ化決定の転生ラブコメ",
-   "summary_orig": "アニメ化が決定した『モブ顔令嬢～乙女ゲー世界の悪役令嬢に転生したのにどうしてこうなった～』の3巻分が、サイト“キミコミ”で無料公開中です。",
-   "lang": "ja",
-   "summary": "공개: 2026년 12월 4일(골드) 10:00 이세계 환생!악역 영양!(※다만 몹 얼굴) 3권 무료로 즐길 수 있다!",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 2,
-   "art": 1,
-   "art_v": 1,
-   "minor": true,
-   "th": "6a9865fd227d"
-  },
-  {
-   "id": "365b430d20d3",
-   "url": "https://www.inside-games.jp/release/prtimes/20261204/321877.html",
-   "title": "『미려 전생』 제1권 발매 기념! 전국의 애니메이트에서 「B6 사이즈 비주얼 보드(전 2종)」를 받을 수 있는 한정 페어가 12월 18일부터 개최!",
-   "image": "https://www.inside-games.jp/release/imgs/list/562271.jpg",
-   "published": "2026-12-04T01:00:00Z",
-   "src": "インサイド",
-   "domain": "inside-games.jp",
-   "region": "JP",
-   "kind": "news",
-   "cat": "ani",
-   "importance": 1,
-   "cbt": false,
-   "event_date": "2026-12-18",
-   "event_label": "일정",
-   "goods": false,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "주식회사 코어믹스(도쿄도 무사시노시)는, 제논 코믹스 “미려 전생 ～그렇게 할 수 없는 아저씨, 미남에게 전생한다～」 제1권(저자:가무짱)이 2026년 12월 18일(금)에 발매하는 것을 기념해, 전국 애니메이트(통판 포함)",
-    "「B6 사이즈 비주얼 보드(전 2종)」를 선물!",
-    "대주목의 제논코믹스 『미려전생 ～그렇게 할 수 없는 아저씨, 미남에게 전생한다～』 대망의 제1권 발매에 맞추어, 전국의 애니메이트 점포 및 애니메이트 통판에서 발매 기념 페어의 개최가 결정되었습니다"
-   ],
-   "game": "",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "『美麗転生』第1巻発売記念！全国のアニメイトにて「B6サイズビジュアルボード（全2種）」がもらえる限定フェアが12月18日より開催！",
-   "summary_orig": "株式会社コアミックス（東京都武蔵野市）は、ゼノンコミックス『美麗転生 ～冴えないおじさん、美男子に転生す～』第1巻（著者：がむちゃん）が2026年12月18日（金）に発売する…",
-   "lang": "ja",
-   "summary": "주식회사 코어믹스(도쿄도 무사시노시)는, 제논 코믹스 “미려 전생 ～그렇게 할 수 없는 아저씨, 미남에게 전생한다～」 제1권(저자:가무짱)이 2026년 12월 18일(금)에 발매하는 것을 기념해, 전국 애니메이트(통판 포함)",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 1,
-   "art": 1,
-   "art_v": 1,
-   "minor": true,
-   "th": "c9f2331925c9"
-  },
-  {
    "id": "33c6ce3152ee",
    "url": "https://www.taptap.cn/moment/877324588701191021",
    "title": "\"쁘띠 플래닛\" 정식 출시 PV | 환영합니다, 스타 브리더님!",
@@ -18623,49 +18934,6 @@
    "th": "324e5bddd66d"
   },
   {
-   "id": "3c6fac993020",
-   "url": "https://www.appbank.net/2026/12/04/game/3187818.php",
-   "title": "「힘의 탑」 전달 개시! 드래곤볼 Sparking! ZERO 무료 업데이트와 12월 27일 연말 특별번호가 결정",
-   "image": "https://www.appbank.net/wp-content/uploads/2026/12/20261202_190852_191_01.webp",
-   "published": "2026-12-03T22:30:00Z",
-   "src": "AppBank",
-   "domain": "appbank.net",
-   "region": "JP",
-   "kind": "news",
-   "cat": "new",
-   "importance": 2,
-   "cbt": false,
-   "event_date": "2026-12-27",
-   "event_label": "출시",
-   "goods": null,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "주식회사 반다이남코 엔터테인먼트는 12월 2일, 「드래곤볼 Sparking!ZERO」의 PlayStation 5/Xbox Series X|S/Steam판용 무료 업데이트 컨텐츠 「힘의 탑」을 같은 날에 전달 개시했다고 발표했습니다",
-    "아울러 「드래곤볼 게임 연말특번 2026」의 전달도 발표되고 있습니다",
-    "Nintendo Switch 2/Nintendo Switch판의 「힘의 탑」은, 2027년의 전달 예정입니다"
-   ],
-   "game": "드래곤볼",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "「力の塔」配信開始！『ドラゴンボール Sparking! ZERO』無料アップデートと12月27日の年末特番が決定",
-   "summary_orig": "株式会社バンダイナムコエンターテインメントは12月2日、『ドラゴンボール Sparking!",
-   "lang": "ja",
-   "summary": "반다이남코 엔터테인먼트는 12월 2일, 드래곤볼 Sparking!",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 1,
-   "art": 1,
-   "art_v": 1,
-   "also": [
-    "電撃オンライン"
-   ],
-   "minor": true,
-   "th": "bae5424a3f0a"
-  },
-  {
    "id": "4d8706dc3824",
    "url": "https://hobby.dengeki.com/news/3252392/",
    "title": "Hi-ν 건담 등을 수록한 「MOBILE SUIT ENSEMBLE」제16탄이 재등장! 건담 큐리오스, 오버 플래그, GN 플래그도 라인업!",
@@ -19069,6 +19337,50 @@
    "th": "d44499386d4c"
   },
   {
+   "id": "682927c95a58",
+   "url": "https://www.taptap.cn/moment/877696085085129997",
+   "title": "이인지하 게임 | 출시 혜택 목록",
+   "image": "https://img2-tc.tapimg.com/moment/etag/tc_1796311804015_5b0d06524c62265c.png/_tap_ugc.jpg",
+   "published": "2026-12-03T15:30:53Z",
+   "src": "이인지하 공식(중국)",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 2,
+   "cbt": false,
+   "event_date": "2026-12-17",
+   "event_label": "출시",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "이인지하 게임은 12월 17일 출시로 정식 출시되며, 더 많은 게임 혜택이 여러분을 기다리고 있습니다!",
+    "—— 이인지하 게임 공식적으로 출시일 확정 12월 17일 ——",
+    "▶사전예약 게임 누적 5천만 돌파!"
+   ],
+   "game": "이인지하",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "异人之下游戏 | 上线福利一览",
+   "summary_orig": "异人之下游戏12月17日正式上线，更多游戏福利等你来领取！——异人之下游戏正式定档12月17日—— ▶游戏预约里程碑已突破5000万！",
+   "lang": "zh-CN",
+   "summary": "이인지하 게임은 12월 17일 출시로 정식 출시되며, 더 많은 게임 혜택이 여러분을 기다리고 있습니다! —— 이인지하 게임 공식적으로 출시일 확정 12월 17일 ——",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "also": [
+    "游戏陀螺",
+    "루리웹",
+    "TapTap"
+   ],
+   "minor": false,
+   "th": "e97120cac271"
+  },
+  {
    "id": "47468aebbaa6",
    "url": "https://gnn.gamer.com.tw/detail.php?sn=316098",
    "title": "《제노블레이드 다이내믹스 3》 Switch 2 패키지판／다운로드판／업그레이드 패스가 오늘부터 정식 발매",
@@ -19385,6 +19697,45 @@
    "art_v": 1,
    "minor": false,
    "th": "16354ae1f631"
+  },
+  {
+   "id": "6fcb37e0810e",
+   "url": "https://www.taptap.cn/moment/877676041248705577",
+   "title": "이인지하 게임 | Xia He 캐릭터 디스플레이 | 뼈를 긁어내고 골수를 부식시키다",
+   "image": "https://img2-tc.tapimg.com/moment/etag/tc_1796304566059_db8f41473ac55c76.png/_tap_ugc.jpg",
+   "published": "2026-12-03T14:11:14Z",
+   "src": "이인지하 공식(중국)",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 1,
+   "cbt": false,
+   "event_date": "2026-12-17",
+   "event_label": "출시",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "욕망은 뼈를 긁어내고 골수를 부식시키는 칼이다",
+    "\"당신의 욕망이 느껴집니다",
+    "—— 이인지하 게임 공식적으로 출시일 확정 12월 17일 ——"
+   ],
+   "game": "이인지하",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "异人之下游戏 | 夏禾角色展示 | 刮骨蚀髓",
+   "summary_orig": "欲望为刀，刮骨蚀髓。“我感受到你的渴望。” ——异人之下游戏正式定档12月17日—— ▶游戏预约里程碑已突破5000万！",
+   "lang": "zh-CN",
+   "summary": "욕망은 뼈를 긁어내고 골수를 부식시키는 칼이다 \"당신의 욕망이 느껴집니다",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "f30af28bf38c"
   },
   {
    "id": "64d4f498d9ab",
@@ -23119,7 +23470,7 @@
    "title_orig": "《FGO》繁中版舉辦「CBC2026 其名為但丁 ～德諾沃飯店的禮賓員～」 全新從者「但丁・阿利吉耶里」限時登場",
    "summary_orig": "《Fate/Grand Order》繁中版（中文名：命運－冠位指定，以下簡稱《FGO》繁中版）於今（3）日舉辦限時活動「CBC2026 其名為但丁 ～德諾沃飯店的禮賓員～」，同步開放「CBC2026（迦勒底男性精選 2026）」。",
    "lang": "zh-TW",
-   "summary": "중국어 번체판 '페이트 그랜드 오더'(중국어명: Fate - Grand Order, 이하 'FGO' 중국어 번체판)는 오늘(3일) 기간 한정 이벤트 'CBC2026 누구의 이름은 단테 ~데노보 호텔의 컨시어지~'를 개최하고, 'CBC2026(칼데안 멘즈 셀렉션 2026)'을 동시 오픈한다",
+   "summary": "중국어 번체판 '페이트 그랜드 오더'(중국어명: Fate - Grand Order, 이하 'FGO' 중국어 번체판)는 오늘(3일) 기간 한정 이벤트 'CBC2026 His name is Dante ~The Concierge of the Denovo Hotel~'을 개최하고, 'CBC2026(칼데아 멘즈 셀렉션 2026)'을 동시 오픈한다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
@@ -33597,46 +33948,6 @@
    "minor": false
   },
   {
-   "id": "b6dfdd352314",
-   "url": "https://prtimes.jp/main/html/rd/p/000000111.000089834.html",
-   "title": "『학원 아이돌마스터』보다, 「하나 카이유메」가 Begrazia Ver.로 1/7스케일 피규어화!",
-   "image": "https://prcdn.freetls.fastly.net/release_image/89834/111/89834-111-c4fd30398c375ab4213414f9f30f0354-1920x932.jpg?format=jpeg&auto=webp&fit=bounds&width=2400&height=1260",
-   "published": "2026-12-03T01:00:02Z",
-   "src": "PR TIMES",
-   "domain": "prtimes.jp",
-   "region": "JP",
-   "kind": "news",
-   "cat": "gds",
-   "importance": 1,
-   "cbt": false,
-   "event_date": "2027-01-07",
-   "event_label": "일정",
-   "goods": true,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "『학원 아이돌마스터 하나하이 싹싹 Begrazia Ver",
-    "1/7 스케일 피규어』 12월 3일(목)부터 개시!",
-    "『학원 아이돌마스터』보다, 꽃 해초 싹이“Star-mine”의 의상을 입은 1/7스케일 피규어가 되어 등장!"
-   ],
-   "game": "학원 아이돌마스터",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "『学園アイドルマスター』より、「花海佑芽」がBegrazia Ver.で1/7スケールフィギュア化！",
-   "summary_orig": "株式会社デザインココのプレスリリース（2026年12月3日 10時00分）『学園アイドルマスター』より、「花海佑芽」がBegrazia Ver.で1/7スケールフィギュア化！",
-   "lang": "ja",
-   "summary": "『학원 아이돌마스터 하나하이 싹싹 Begrazia Ver 1/7 스케일 피규어』 12월 3일(목)부터 개시!",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 2,
-   "art": 1,
-   "minor": false,
-   "art_v": 1,
-   "th": "cd4882bde556"
-  },
-  {
    "id": "aed8e95db0c9",
    "url": "https://prtimes.jp/main/html/rd/p/000003612.000006568.html",
    "title": "뮤지컬 『도검난무』 ~진지 난무제 2026~부터 카토 오오×이시카와 료가가 「Stage Stars」 표지＆권두 특집에 등장! 뒷 표지 & 권말 특집은 사쿠라이 이치 × 코고시 유키 × 아카시 리쿠",
@@ -33675,52 +33986,6 @@
    "art_v": 1,
    "minor": false,
    "th": "f03f9092c103"
-  },
-  {
-   "id": "7d631940f013",
-   "url": "https://hobby.dengeki.com/news/3252781/",
-   "title": "\"학원 아이돌마스터\" \"Star-mine\"의 의상을 입은 꽃 해초 싹이 디자인 코코로부터 1/7 스케일 피규어화! 평소의 천진난만한 미소와는 다른, 조금 강기로 늠름한 모습을 표현!",
-   "image": "https://hobby.dengeki.com/ss/hobby/2027/12/469b052e3131133723f1851142a51ec0_UuKBCBRqohbrDRkQVLbUZ4PUntFp9u1u_WxMI2hWgwMBbbCm0qfrUBz7K2-Gvh_ax.jpg",
-   "published": "2026-12-03T01:00:00Z",
-   "src": "電撃ホビー",
-   "domain": "hobby.dengeki.com",
-   "region": "JP",
-   "kind": "news",
-   "cat": "gds",
-   "importance": 2,
-   "cbt": false,
-   "event_date": "2026-12-03",
-   "event_label": "일정",
-   "goods": true,
-   "collab": false,
-   "upd": false,
-   "points": [
-    "「학원 아이돌마스터」보다, 꽃 해초 싹이 「Begrazia Ver.」로 디자인 코코로부터 1/7 스케일 피규어화!COCO 스토어에서 2026년 12월 3일(목)부터 !",
-    "『학원 아이돌마스터』에서 꽃해 싹이 “Star-mine”의 의상을 입은 1/7스케일 피규어에",
-    "되어 등장!평소의 건강 가득 스포티한 모습과는 조금 다른, 시원하고 화려한 모습으로 입체화"
-   ],
-   "game": "학원 아이돌마스터",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "『学園アイドルマスター』“Star-mine”の衣装をまとった花海佑芽がデザインココから1/7スケールフィギュア化！普段の天真爛漫な笑顔とは異なる、少し強気で凛々しい姿を表現！",
-   "summary_orig": "『学園アイドルマスター』より、花海佑芽が「Begrazia Ver.」でデザインココから1/7スケールフィギュア化！COCOストアにて2026年12月3日（木）より ！",
-   "lang": "ja",
-   "summary": "「학원 아이돌마스터」보다, 꽃 해초 싹이 「Begrazia Ver.」로 디자인 코코로부터 1/7 스케일 피규어화!COCO 스토어에서 2026년 12월 3일(목)부터!",
-   "tr_pending": false,
-   "ai": false,
-   "sv": 4,
-   "tv": 4,
-   "art_try": 1,
-   "art": 1,
-   "art_v": 1,
-   "also": [
-    "제일복권",
-    "PR TIMES",
-    "フィギュア速報",
-    "Hobby Watch"
-   ],
-   "minor": false,
-   "th": "28c3387a4098"
   },
   {
    "id": "22bb04109c20",
@@ -39638,44 +39903,6 @@
    "th": "fa3460561118"
   },
   {
-   "id": "3ce7c8857794",
-   "url": "https://www.youxituoluo.com/535106.html",
-   "title": "'이인지하', '쁘띠 플래닛', '삼국지: 왕도천하' 선두, 12월 35종 신작 게임 대격돌",
-   "image": "https://res.youxituoluo.com/production/admin/uploads/20261201/1796090886546640+(2).png",
-   "published": "2026-12-01T10:14:21Z",
-   "src": "游戏陀螺",
-   "domain": "youxituoluo.com",
-   "region": "CN",
-   "kind": "news",
-   "cat": "upd",
-   "importance": 2,
-   "cbt": true,
-   "event_date": "2026-12-17",
-   "event_label": "테스트",
-   "goods": null,
-   "collab": false,
-   "points": [],
-   "game": "이인지하",
-   "cbt_period": "",
-   "cbt_platform": "",
-   "title_orig": "《异人之下》《星布谷地》《三国志：王道天下》领衔，12月35款新游混战",
-   "summary_orig": "时值2026年收官之际，游戏行业迎来年度最后一轮产品密集发布期。 据陀螺君粗略统计，12月至少有35款手游或PC新品上线，另有18款产品处于测试阶段或计划于明年初面世。 在本轮年末商战中，头部企业的动向尤为引人注目。 例如，腾讯在12月推出《新三国：荣耀再起》《异人之下》两款新作，并开启《弧光猎人》《天堂：血统》《追逐",
-   "lang": "zh-CN",
-   "summary": "2026년 마무리를 앞두고 게임 업계는 연내 마지막 신작 출시 러시를 맞이했습니다. 대략적인 집계에 따르면 12월에 최소 35개의 모바일 또는 PC 신작이 출시되며, 18개의 제품이 테스트 단계에 있거나 내년 초 출시를 계획하고 있습니다.",
-   "tr_pending": false,
-   "ai": false,
-   "upd": false,
-   "sv": 4,
-   "also": [
-    "루리웹",
-    "TapTap"
-   ],
-   "tv": 4,
-   "art_try": 2,
-   "minor": false,
-   "th": "1473cc8cad30"
-  },
-  {
    "id": "b8b40e0c6bd5",
    "url": "https://collabo-cafe.com/events/collabo/umamusume-teradatera-space-alamode-animate-2027/",
    "title": "우마무스메 × 테라다 테라 애니메이트 신작 상품 27년 1월 16일 발매!",
@@ -40607,7 +40834,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "a92367766a73"
   },
   {
@@ -40927,6 +41154,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "8a77d97d6a6f"
   },
   {
@@ -41260,6 +41488,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "0528cf072b5b"
   },
   {
@@ -41736,7 +41965,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "fd3ba93eedd9"
   },
   {
@@ -41775,7 +42004,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "cd927d35213d"
   },
   {
@@ -41858,6 +42087,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "75f260a44640"
   },
   {
@@ -41943,6 +42173,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "d70f4a5861bd"
   },
   {
@@ -41982,6 +42213,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "9f3ea5a4162c"
   },
   {
@@ -42021,6 +42253,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "2122babc30a7"
   },
   {
@@ -42095,7 +42328,7 @@
     "Siliconera"
    ],
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "f0dd4c01d8d0"
   },
   {
@@ -42135,6 +42368,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "da2809535b48"
   },
   {
@@ -42180,6 +42414,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "33e24a746d9f"
   },
   {
@@ -42221,6 +42456,7 @@
    "also": [
     "Fate/Grand Order 公式サ"
    ],
+   "art_v": 1,
    "th": "36127e17b612"
   },
   {
@@ -42259,6 +42495,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "0dfcbed8d648"
   },
   {
@@ -42330,7 +42567,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "a720f451810a"
   },
   {
@@ -42364,7 +42601,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "004f1a3bc2b7"
   },
   {
@@ -42992,7 +43229,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "46869a509d8b"
   },
   {
@@ -43028,6 +43265,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "b60de95d3d3e"
   },
   {
@@ -43074,6 +43312,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "0af284269894"
   },
   {
@@ -43154,6 +43393,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "73b4beb6b0a4"
   },
   {
@@ -43306,7 +43546,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "art_try": 1,
+   "art_try": 2,
    "th": "70922af58df5"
   },
   {
@@ -43346,6 +43586,7 @@
    "minor": false,
    "art_try": 1,
    "art": 1,
+   "art_v": 1,
    "th": "8c3edecbbe61"
   },
   {
@@ -43428,7 +43669,7 @@
    "id": "24cf47acfc70",
    "url": "https://prtimes.jp/main/html/rd/p/000000776.000006894.html",
    "title": "「몬스터 스트라이크」×「술 뽑기」 콜라보. 네오의 신작 라벨 매실주&5 속성에서 선택할 수 있는 오리지널 술이 확정의 한정 플랜을 판매",
-   "image": "https://prcdn.freetls.fastly.net/release_image/6894/776/6894-776-1d69d32c916065f94410e8bb5be9113c-550x367.png?format=jpeg&auto=webp&fit=bounds&width=2400&height=1260",
+   "image": "https://prcdn.freetls.fastly.net/release_image/6894/776/6894-776-2f1b2a6f765c1d4f0ffd7f13090b5906.jpg&quality=85%2C65&format=jpeg&auto=webp&fit=bounds&bg-color=fff",
    "published": "2026-11-30T08:00:01Z",
    "src": "PR TIMES",
    "domain": "prtimes.jp",
@@ -43442,20 +43683,25 @@
    "goods": false,
    "collab": true,
    "upd": true,
-   "points": [],
+   "points": [
+    "네오의 신작 일러스트 매실주 첨부!몬스터 스트라이크 콜라보 4연주 뽑기가 등장",
+    "「몬스터 스트라이크」와 「술 뽑기」가 콜라보",
+    "스마트 폰 앱의 헌팅 RPG 「몬스터 스트라이크」와, 클랜드의 인기 서비스 「술 뽑기」가 콜라보 레이션했습니다"
+   ],
    "game": "몬스터 스트라이크",
    "cbt_period": "",
    "cbt_platform": "",
    "title_orig": "『モンスターストライク』×「酒ガチャ」コラボ。ネオの描き下ろしラベル梅酒＆5属性から選べるオリジナル酒が確定の限定プランを販売",
    "summary_orig": "KURAND株式会社のプレスリリース（2026年11月30日 17時00分）『モンスターストライク』×「酒ガチャ」コラボ。",
    "lang": "ja",
-   "summary": "KURAND 주식회사의 프레스 출시(2026년 11월 30일 17시 0분) 「몬스터 스트라이크」×「술 뽑기」 콜라보.",
+   "summary": "네오의 신작 일러스트 매실주 첨부!몬스터 스트라이크 콜라보 4연주 뽑기가 등장 「몬스터 스트라이크」와 「술 뽑기」가 콜라보",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
-   "th": "c0b3dab6b328"
+   "art_try": 1,
+   "art": 1
   },
   {
    "id": "a45a990184a7",
@@ -43563,7 +43809,7 @@
    "id": "dcfc044e6247",
    "url": "https://www.famitsu.com/article/202611/95553",
    "title": "「귀멸의 칼날」×마루가메제면 콜라보가 12월 8일부터 개최. 탄지로들을 모티브로 한 튀김을 제공. 우동과 함께 주문하면 국수 장인 차림의 한정 상품을 받을 수 있다",
-   "image": "https://cimg.kgl-systems.io/camion/files/95553/thumbnail_TOoA.jpg?x=1280",
+   "image": "https://cimg.kgl-systems.io/camion/files/famitsu/95553/abd107b6809e4688fa1b0ce4077691bb8.jpg",
    "published": "2026-11-30T06:30:00Z",
    "src": "ファミ通",
    "domain": "famitsu.com",
@@ -43577,14 +43823,18 @@
    "goods": true,
    "collab": true,
    "upd": false,
-   "points": [],
+   "points": [
+    "마루가메 제면은, 애니메이션 「귀멸의 칼날」와의 콜라보 캠페인을 2026년 12월 8일부터 개최한다",
+    "또한 대상 콜라보 상품을 함께 구입하여 오리지널 푹신한 씰과 아크릴 열쇠 고리도받을 수 있습니다",
+    "또한 국수 장인 모습의 가문 탄지로들의 일러스트를 사용한 픽처 퍼즐과 돈부리가 추첨으로 맞는 영수증 캠페인도 실시된다"
+   ],
    "game": "귀멸의 칼날",
    "cbt_period": "",
    "cbt_platform": "",
    "title_orig": "『鬼滅の刃』×丸亀製麺コラボが12月8日より開催。炭治郎たちをモチーフにした天ぷらを提供。うどんとともに注文すると麺職人姿の限定グッズがもらえる",
    "summary_orig": "アニメ『鬼滅の刃』と丸亀製麺のコラボキャンペーンが2026年12月8日より開催。キャラクターをイメージしたコラボ商品の提供や麺職人姿の竈門炭治郎たちのイラストを使用したグッズの販売などが実施される",
    "lang": "ja",
-   "summary": "애니메이션 「귀멸의 칼날」와 마루가메제면의 콜라보 캠페인이 2026년 12월 8일부터 개최. 캐릭터를 이미지 한 콜라보 상품의 제공이나 국수 장인 모습의 가문 탄지로들의 일러스트를 사용한 상품의 판매 등이 실시된다",
+   "summary": "마루가메 제면은, 애니메이션 「귀멸의 칼날」와의 콜라보 캠페인을 2026년 12월 8일부터 개최한다 또한 대상 콜라보 상품을 함께 구입하여 오리지널 푹신한 씰과 아크릴 열쇠 고리도받을 수 있습니다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
@@ -43593,7 +43843,9 @@
     "オリコンニュース"
    ],
    "minor": false,
-   "th": "4d1106a2629c"
+   "art_try": 1,
+   "art": 1,
+   "th": "32a6af935d5e"
   },
   {
    "id": "a6801b9c614d",
@@ -43775,19 +44027,25 @@
    "goods": false,
    "collab": false,
    "upd": true,
-   "points": [],
+   "points": [
+    "공개 : 2026년 11월 30일(월) 14시 53분",
+    "다수의 프릴과 도트 무늬 양말이 사랑스럽다!“첫 의상”의 쿠라모토 치나가 약동감 넘치는 포즈로 입체화【학원 아이돌마스터】",
+    "학원 아이돌마스터 ESPRESTO-Frilly lace-쿠라모토 치나"
+   ],
    "game": "학원 아이돌마스터",
    "cbt_period": "",
    "cbt_platform": "",
    "title_orig": "『学園アイドルマスター』“初衣装”の倉本千奈が立体化！ 元気いっぱいのポージングにキュン",
    "summary_orig": "プライズ『学園アイドルマスター ESPRESTO-Frilly lace-倉本千奈』が全国のアミューズメント施設・オンラインクレーンゲームにて展開中です",
    "lang": "ja",
-   "summary": "프라이즈 「학원 아이돌마스터 ESPRESTO-Frilly lace-쿠라모토 치나」가 전국의 어뮤즈먼트 시설·온라인 크레인 게임에서 전개중입니다",
+   "summary": "공개 : 2026년 11월 30일(월) 14시 53분 다수의 프릴과 도트 무늬 양말이 사랑스럽다!“첫 의상”의 쿠라모토 치나가 약동감 넘치는 포즈로 입체화【학원 아이돌마스터】",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "e8ff1c9689c1"
   },
   {
@@ -44537,6 +44795,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "20faf7b16820"
   },
   {
@@ -44693,6 +44952,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "fc45fd2dcf57"
   },
   {
@@ -44844,6 +45104,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "2f39cb4f966a"
   },
   {
@@ -44882,6 +45143,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "b3dd15f9155d"
   },
   {
@@ -45265,6 +45527,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "d7d527418e33"
   },
   {
@@ -45304,6 +45567,45 @@
    "tv": 4,
    "minor": false,
    "th": "177f9d5e6715"
+  },
+  {
+   "id": "f814663b06d9",
+   "url": "https://www.taptap.cn/moment/875671302319374382",
+   "title": "[인터랙티브 복권] \"사랑의 침묵 법칙\" 최초 공개 PV | 반품",
+   "image": "https://img2-tc.tapimg.com/moment/etag/tc_1795752695509_90d5952c95fccb0e.jpg/_tap_ugc.jpg",
+   "published": "2026-11-28T07:00:00Z",
+   "src": "사랑의 침묵 법칙 공식(중국)",
+   "domain": "taptap.cn",
+   "region": "CN",
+   "kind": "news",
+   "cat": "upd",
+   "importance": 3,
+   "cbt": false,
+   "event_date": "",
+   "event_label": "",
+   "goods": false,
+   "collab": false,
+   "upd": true,
+   "points": [
+    "금지령으로 인해 도시의 모든 고급 포도주가 금지되었지만, 밀려드는 욕망의 흐름을 막을 수는 없었습니다",
+    "권력, 반대되는 정체성, 신 앞에서 하는 맹세, 은밀한 기다림의 체스 게임",
+    "그들이 수년 동안 고수해온 규율과 방어선은 기차에서 내리는 순간 조용히 사라집니다"
+   ],
+   "game": "사랑의 침묵 법칙",
+   "cbt_period": "",
+   "cbt_platform": "",
+   "official": true,
+   "title_orig": "【互动抽奖】《爱的缄默法则》首曝PV丨归来",
+   "summary_orig": "一纸禁令封禁了全城的美酒，却无法禁绝欲望的汹涌暗流。权力的棋局、对立的身份、神前的誓言、暗中的守候…… 那些他们坚守多年的戒律与防线，都在你走下列车的那一刻悄然失守。",
+   "lang": "zh-CN",
+   "summary": "금지령으로 인해 도시의 모든 고급 포도주가 금지되었지만, 밀려드는 욕망의 흐름을 막을 수는 없었습니다 권력, 반대되는 정체성, 신 앞에서 하는 맹세, 은밀한 기다림의 체스 게임",
+   "tr_pending": false,
+   "art": 1,
+   "ai": false,
+   "sv": 4,
+   "tv": 4,
+   "minor": false,
+   "th": "0f4079b1141d"
   },
   {
    "id": "63aecc1d47e1",
@@ -45520,7 +45822,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "【발매일】2026년 11월 28일(토)",
+    "BanG Dream!STORE의 상품입니다",
+    "BanG Dream!STORE 상품 일람은 이쪽"
+   ],
    "game": "뱅드림",
    "cbt_period": "",
    "cbt_platform": "",
@@ -45528,12 +45834,14 @@
    "title_orig": "BanG Dream! Afterglow B2タペストリー Flower Garden ver. 上原 ひまり 외 11종",
    "summary_orig": "ブシロード公式の通販サイトです！",
    "lang": "ja",
-   "summary": "부시로드 공식 우편 주문 사이트입니다!",
+   "summary": "【발매일】2026년 11월 28일(토) BanG Dream!STORE의 상품입니다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "d876ebf44084"
   },
   {
@@ -45991,6 +46299,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "883720284a80"
   },
   {
@@ -46025,6 +46334,7 @@
    "tv": 4,
    "og_tried": true,
    "minor": false,
+   "art_try": 1,
    "th": "1d9be99d85b9"
   },
   {
@@ -46062,6 +46372,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "792840587157"
   },
   {
@@ -46239,7 +46550,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "미국으로의 우편 배송이 일시적으로 중단되었습니다",
+    "서비스가 재개될 때까지 주문이 유지됩니다",
+    "예정된 배송일 이후에도 정지가 계속될 경우 DHL로의 전환 요청이 접수됩니다"
+   ],
    "game": "니지산지",
    "cbt_period": "",
    "cbt_platform": "",
@@ -46247,12 +46562,14 @@
    "title_orig": "[FAC2RS] Random Snapshot Card",
    "summary_orig": "《Item Description》Order Period: 21:05 November 28, 2026 ~ (JST)Scheduled to be Shipped: After Early December, 2026 ・Random Snapshot Card Type: 4 types in total Size: W54×H86mm *There is a limit of 40 per order",
    "lang": "ja",
-   "summary": "《Item Description》Order Period: 21:05 November 28, 2026 ~ (JST)Scheduled to be Shipped: After Early December, 2026 ·Random Snapshot Card Type: 4 types in total Size: W54×H86mm *Thereis",
+   "summary": "미국으로의 우편 배송이 일시적으로 중단되었습니다 서비스가 재개될 때까지 주문이 유지됩니다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "60aedeecc7b8"
   },
   {
@@ -46276,7 +46593,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "미국으로의 우편 배송이 일시적으로 중단되었습니다",
+    "서비스가 재개될 때까지 주문이 유지됩니다",
+    "예정된 배송일 이후에도 정지가 계속될 경우 DHL로의 전환 요청이 접수됩니다"
+   ],
    "game": "니지산지",
    "cbt_period": "",
    "cbt_platform": "",
@@ -46284,12 +46605,14 @@
    "title_orig": "[Welcome Goods] Lueur Facteur 외 1종",
    "summary_orig": "《Item Description》Order Period: 21:05 November 28, 2026 ~ (JST)Scheduled to be Shipped: After Early December, 2026 ・Acrylic Stand Size: Height Approx.",
    "lang": "ja",
-   "summary": "Item DescriptionOrder Period: 21:05 November 28, 2026 ~ (JST)Scheduled to be Shipped: After Early December, 2026 ·Acrylic Stand Size: Height Approx",
+   "summary": "미국으로의 우편 배송이 일시적으로 중단되었습니다 서비스가 재개될 때까지 주문이 유지됩니다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "3b80b27e045e"
   },
   {
@@ -46314,7 +46637,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "루외르팩퇴르 보이스팩 구매시 리버 개인 스마트폰 배경화면이 덤으로 제공됩니다",
+    "제품에 따라 음질이 다를 수 있습니다",
+    "전문용어 등 독특한 표현으로 인해 표현이 문법적으로 정확하지 않을 수도 있습니다"
+   ],
    "game": "니지산지",
    "cbt_period": "",
    "cbt_platform": "",
@@ -46322,12 +46649,14 @@
    "title_orig": "[Welcome Voice] Lueur Facteur 외 2종",
    "summary_orig": "01:Self introduction02:Theme\"Good morning\"03:Theme\"Good night\"*Purchasing Lueur Facteur's voice pack comes with the Liver's individual Smartphone Wallpaper as a bonus.[File Format]Voice file format: mp3Compressed format: zip",
    "lang": "ja",
-   "summary": "01:자기소개02:테마\"좋은아침\"03:테마\"잘자요\"*뤼르팩터 음성팩 구매시 리버의 개인 스마트폰 배경화면이 덤으로 제공됩니다.",
+   "summary": "루외르팩퇴르 보이스팩 구매시 리버 개인 스마트폰 배경화면이 덤으로 제공됩니다 제품에 따라 음질이 다를 수 있습니다",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "fb41fa19cad3"
   },
   {
@@ -46704,6 +47033,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "041785d9dd9d"
   },
   {
@@ -46815,6 +47145,8 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "40f82be8d474"
   },
   {
@@ -46890,6 +47222,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "e4ef48fd74d9"
   },
   {
@@ -46927,6 +47260,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "d13f87e64bee"
   },
   {
@@ -46989,7 +47323,10 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "최초 출하일 : 2027년 4월경",
+    "높이 9.5cm / 3.7인치"
+   ],
    "game": "명일방주: 엔드필드",
    "cbt_period": "",
    "cbt_platform": "",
@@ -46997,12 +47334,14 @@
    "title_orig": "Arknights: Endfield · OrbiPom Plushie Pouch - Chen Qianyu",
    "summary_orig": "Initial shipment date: Around April 2027 Series 2026 Black Friday Character Chen Qianyu Size Approx.",
    "lang": "ja",
-   "summary": "1차 출하 예정일: 2027년 4월 경 시리즈 2026 블랙 프라이데이 캐릭터 체인치엔위 크기 약",
+   "summary": "최초 출하일 : 2027년 4월경 높이 9.5cm / 3.7인치",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "26f4e1febc51"
   },
   {
@@ -47026,7 +47365,10 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "최초 출하일 : 2027년 4월경",
+    "80×120cm / 31.5×47.2인치"
+   ],
    "game": "명일방주: 엔드필드",
    "cbt_period": "",
    "cbt_platform": "",
@@ -47034,12 +47376,14 @@
    "title_orig": "Arknights: Endfield · Soft Blanket - Perlica",
    "summary_orig": "Initial shipment date: Around April 2027 Series 2026 Black Friday Character Perlica Size Approx.",
    "lang": "ja",
-   "summary": "최초 발송일 : 2027년 4월경 2026년 시리즈 블랙프라이데이 캐릭터 펄리카 사이즈 약 15,000원",
+   "summary": "최초 출하일 : 2027년 4월경 80×120cm / 31.5×47.2인치",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "3cb024edfbd6"
   },
   {
@@ -47420,6 +47764,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "86cb89b4cbe8"
   },
   {
@@ -47530,6 +47875,7 @@
    "tv": 4,
    "minor": false,
    "og_tried": true,
+   "art_try": 1,
    "th": "323f4b0b4b17"
   },
   {
@@ -47567,6 +47913,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "12d65877b5b7"
   },
   {
@@ -47590,7 +47937,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "당신과 리버가 함께 만들어가는 행복한 일상",
+    "한지붕 밑에서 썩어빠진 상황별 보이스 드라마!",
+    "Akagi Wen과 Fushimi Gaku의 \"Pampering Roommate Voice\"는 2026년 11월 26일 18:00부터 2026년 12월 26일 23:59(JST)까지 판매됩니다"
+   ],
    "game": "니지산지",
    "cbt_period": "",
    "cbt_platform": "",
@@ -47598,12 +47949,14 @@
    "title_orig": "\"Pampering Roommate Voice -Akagi Version & Fushimi Version-\"",
    "summary_orig": "A happy everyday life woven together by you and Liver.A situational voice drama where you're spoiled rotten under one roof!",
    "lang": "ja",
-   "summary": "당신과 라이버가 함께 엮어가는 행복한 일상. 한 지붕 아래에서 응석을 받아주는 상황극 보이스 드라마!",
+   "summary": "당신과 리버가 함께 만들어가는 행복한 일상 한지붕 밑에서 썩어빠진 상황별 보이스 드라마!",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "5f666c206527"
   },
   {
@@ -47627,7 +47980,11 @@
    "goods": true,
    "collab": false,
    "upd": false,
-   "points": [],
+   "points": [
+    "당신과 리버가 함께 만들어가는 행복한 일상",
+    "한지붕 밑에서 썩어빠진 상황별 보이스 드라마!",
+    "Kadou Mikaru와 Kisara의 \"Pampering Roommate Voice\"는 2026년 11월 26일 18:00부터 2026년 12월 26일 23:59(JST)까지 판매됩니다"
+   ],
    "game": "니지산지",
    "cbt_period": "",
    "cbt_platform": "",
@@ -47635,12 +47992,14 @@
    "title_orig": "\"Pampering Roommate Voice -Kadou Version & Kisara Version-\"",
    "summary_orig": "A happy everyday life woven together by you and Liver.A situational voice drama where you're spoiled rotten under one roof!",
    "lang": "ja",
-   "summary": "당신과 라이버가 함께 엮어가는 행복한 일상. 한 지붕 아래에서 응석을 받아주는 상황극 보이스 드라마!",
+   "summary": "당신과 리버가 함께 만들어가는 행복한 일상 한지붕 밑에서 썩어빠진 상황별 보이스 드라마!",
    "tr_pending": false,
    "ai": false,
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
+   "art": 1,
    "th": "e1854494c3e9"
   },
   {
@@ -47712,6 +48071,7 @@
    "tv": 4,
    "minor": false,
    "og_tried": true,
+   "art_try": 1,
    "th": "0a4750ebb62a"
   },
   {
@@ -47749,6 +48109,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "cc75b1111fc9"
   },
   {
@@ -47786,6 +48147,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "6564208fb952"
   },
   {
@@ -47799,7 +48161,7 @@
    "region": "CN",
    "kind": "news",
    "cat": "upd",
-   "importance": 2,
+   "importance": 1,
    "cbt": true,
    "event_date": "",
    "event_label": "",
@@ -48056,6 +48418,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "6b6da4c3dedf"
   },
   {
@@ -48094,6 +48457,7 @@
    "sv": 4,
    "tv": 4,
    "minor": false,
+   "art_try": 1,
    "th": "be0d3f272138"
   },
   {
@@ -50030,12 +50394,21 @@
   }
  ],
  "fx": {
-  "JPY": 8.207,
+  "JPY": 8.208,
   "USD": 1319.261,
   "CNY": 197.472,
   "KRW": 1
  },
  "videos": [
+  {
+   "id": "fI3lXgUAdNQ",
+   "title": "「퍼니싱: 그레이 레이븐」 [그대가 내일에 태어나기를] 7주년 프리뷰 특별 방송",
+   "ch": "퍼니싱: 그레이 레이븐",
+   "cat": "game",
+   "published": "2026-12-06T00:08:50Z",
+   "thumb": "https://i.ytimg.com/vi/fI3lXgUAdNQ/hq720.jpg",
+   "thumb_fb": "https://i.ytimg.com/vi/fI3lXgUAdNQ/hqdefault.jpg"
+  },
   {
    "id": "VBJlsk-CrXo",
    "title": "TV 애니메이션 『학생회에도 구멍은 있다!』 블루레이&DVD 제3권｜ASMR 보이스 드라마 미리듣기 영상",
@@ -50850,15 +51223,6 @@
    "thumb_fb": "https://i.ytimg.com/vi/RBRmmlknut8/hqdefault.jpg"
   },
   {
-   "id": "fI3lXgUAdNQ",
-   "title": "「퍼니싱: 그레이 레이븐」 [그대가 내일에 태어나기를] 7주년 프리뷰 특별 방송",
-   "ch": "퍼니싱: 그레이 레이븐",
-   "cat": "game",
-   "published": "2026-12-01T13:50:56Z",
-   "thumb": "https://i.ytimg.com/vi/fI3lXgUAdNQ/hq720.jpg",
-   "thumb_fb": "https://i.ytimg.com/vi/fI3lXgUAdNQ/hqdefault.jpg"
-  },
-  {
    "id": "GbzS6Hjmqdo",
    "title": "【게스트: 오오아오이 리오 (우라라 역)】블루 아카이브 라디오! #138 (2026년 12월 1일 방송)",
    "ch": "블루 아카이브 (일본)",
@@ -51299,8 +51663,8 @@
   {
    "title": "白银之城",
    "title_ko": "실버 팰리스",
-   "rank": 2,
-   "reserve": 2768186,
+   "rank": 1,
+   "reserve": 2770467,
    "icon": "https://img-tc.tapimg.com/market/images/43e9d957644ca94e74896814c6081df4.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/3da7197bcf549ba670e0df2c3fa02573.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/754910",
@@ -51314,7 +51678,7 @@
    "title": "不完全燃烧",
    "title_ko": "번 노아 블레이즈",
    "rank": 3,
-   "reserve": 172287,
+   "reserve": 174127,
    "icon": "https://img-tc.tapimg.com/market/images/1b8633f5154131e73c4fe69edee3265e.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/3dded135cc8c33512033399fb15b1781.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/1077735",
@@ -51328,7 +51692,7 @@
    "title": "伍六七：暗影交锋",
    "title_ko": "오육칠: 암영교봉",
    "rank": 4,
-   "reserve": 2570739,
+   "reserve": 2571445,
    "icon": "https://img-tc.tapimg.com/market/images/d14110a10a526650a3cd0efb396d60a5.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/cb7e6b332391f2377215a358822576d4.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/730107",
@@ -51342,7 +51706,7 @@
    "title": "少女前线：蓝蝶契约",
    "title_ko": "소녀전선: 블루코버넌트",
    "rank": 14,
-   "reserve": 177299,
+   "reserve": 177701,
    "icon": "https://img-tc.tapimg.com/market/images/3e67ea303e2f2500829405211ce68f61.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/41e950a7bb375cbe952aa7f817c58575.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/851753",
@@ -51355,8 +51719,8 @@
   {
    "title": "时之铃",
    "title_ko": "시간의 종",
-   "rank": 26,
-   "reserve": 95464,
+   "rank": 25,
+   "reserve": 95614,
    "icon": "https://img-tc.tapimg.com/market/images/4e67bc04cc71c662ede65e37080f9a67.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/8cc0e22e6defa3c82b2080510365ea16.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/481530",
@@ -51369,8 +51733,8 @@
   {
    "title": "命运扳机",
    "title_ko": "데스티니 트리거",
-   "rank": 28,
-   "reserve": 150520,
+   "rank": 27,
+   "reserve": 150615,
    "icon": "https://img-tc.tapimg.com/market/images/fb8ca80ecbdd199acc25ba526b204d4d.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/cea09242d6c68c9480e3bb9bc696bdd9.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/723265",
@@ -51384,7 +51748,7 @@
    "title": "他予回声",
    "title_ko": "그녀의 메아리",
    "rank": 33,
-   "reserve": 748135,
+   "reserve": 748244,
    "icon": "https://img-tc.tapimg.com/market/images/1a60b194935f359d785b699a909f1d81.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/c32ee3c3a950aaf68bd088cba971e48c.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/807613",
@@ -51397,8 +51761,8 @@
   {
    "title": "赤潮：零纪元",
    "title_ko": "적조: 제로 에라",
-   "rank": 50,
-   "reserve": 34109,
+   "rank": 51,
+   "reserve": 34175,
    "icon": "https://img-tc.tapimg.com/market/images/3eb3650cc4c8db5c418f79e5659e23c2.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/9a10af797c48c976c44b40356842f588.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/742662",
@@ -51411,7 +51775,7 @@
    "title": "忘却前夜",
    "title_ko": "망각전야",
    "rank": 53,
-   "reserve": 223078,
+   "reserve": 223139,
    "icon": "https://img-tc.tapimg.com/market/images/b83b3e4cb2d7f95a9acd35a1e6b9ccc7.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/840db2075c1c9caf81dd9f414b2741c7.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/364992",
@@ -51425,7 +51789,7 @@
    "title": "诡秘之主：愚者",
    "title_ko": "궤비지주: 우자",
    "rank": 79,
-   "reserve": 639656,
+   "reserve": 639678,
    "icon": "https://img-tc.tapimg.com/market/images/4997b621172b8f13e230848b39af5acd.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/91f374bc8515de82503ed26b5ec71f20.jpg/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/865791",
@@ -51438,8 +51802,8 @@
   {
    "title": "归环",
    "title_ko": "귀환",
-   "rank": 87,
-   "reserve": 807552,
+   "rank": 86,
+   "reserve": 807571,
    "icon": "https://img-tc.tapimg.com/market/images/13b93070903989323356019f1af5a574.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/1c769b1b9b8023faee977bc07130a7a2.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/731238",
@@ -51450,24 +51814,10 @@
    ]
   },
   {
-   "title": "虚环",
-   "title_ko": "허환",
-   "rank": 95,
-   "reserve": 395983,
-   "icon": "https://img-tc.tapimg.com/market/images/aab7060ad254d156450c67c3e7c309f2.png/_tap_appicon.jpg",
-   "banner": "https://img-tc.tapimg.com/market/images/a4c248f2ede733a5e911566de7baa2cd.png/_tap_banner.jpg",
-   "url": "https://www.taptap.cn/app/717730",
-   "tags": [
-    "二次元",
-    "养成",
-    "卡牌"
-   ]
-  },
-  {
    "title": "魔法少女まどか☆マギカ Magia Exedra",
    "title_ko": "마법소녀 마도카☆마기카 마기아 엑세드라",
-   "rank": 96,
-   "reserve": 594426,
+   "rank": 95,
+   "reserve": 594453,
    "icon": "https://img-tc.tapimg.com/market/images/dc7f17f2bc4a7a047b89f9a6c682705f.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/8322bf74a137867d603156d78f0654c5.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/713542",
@@ -51478,10 +51828,24 @@
    ]
   },
   {
+   "title": "虚环",
+   "title_ko": "허환",
+   "rank": 96,
+   "reserve": 396013,
+   "icon": "https://img-tc.tapimg.com/market/images/aab7060ad254d156450c67c3e7c309f2.png/_tap_appicon.jpg",
+   "banner": "https://img-tc.tapimg.com/market/images/a4c248f2ede733a5e911566de7baa2cd.png/_tap_banner.jpg",
+   "url": "https://www.taptap.cn/app/717730",
+   "tags": [
+    "二次元",
+    "养成",
+    "卡牌"
+   ]
+  },
+  {
    "title": "NOeSIS_诉说谎言的记忆之物语",
    "title_ko": "NOeSIS_거짓말을 말하는 기억의 이야기",
-   "rank": 101,
-   "reserve": 345542,
+   "rank": 106,
+   "reserve": 345565,
    "icon": "https://img-tc.tapimg.com/market/images/77703c3da31c652d1f223f84f213f8ae.jpg/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/110bf82bbbcd60402083af4282a2304f.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/78734",
@@ -51494,8 +51858,8 @@
   {
    "title": "咒术回战 幻影夜行",
    "title_ko": "주술회전 팬텀 퍼레이드",
-   "rank": 127,
-   "reserve": 587455,
+   "rank": 125,
+   "reserve": 587476,
    "icon": "https://img-tc.tapimg.com/market/images/048f78dbf6c45a2e0c7db176ddbdb99f.png/_tap_appicon.jpg",
    "banner": "https://img-tc.tapimg.com/market/images/388cb4eaacad92351843bf482e1c8a67.png/_tap_banner.jpg",
    "url": "https://www.taptap.cn/app/217383",
@@ -53494,7 +53858,7 @@
     "studio": "サンライズ · シャフト",
     "date": "2026年11月26日公開",
     "score": "4.1",
-    "clips": "7446",
+    "clips": "7464",
     "title_ko": "푸르나이트"
    },
    {
@@ -53516,7 +53880,7 @@
     "studio": "デイヴィッドプロダクション",
     "date": "2026年10月09日公開",
     "score": "3.9",
-    "clips": "5011",
+    "clips": "5015",
     "title_ko": "반딧불의 아내들이"
    },
    {
@@ -53527,30 +53891,30 @@
     "studio": "スタジオカフカ",
     "date": "2026年04月06日公開",
     "score": "4.2",
-    "clips": "14386",
+    "clips": "14387",
     "title_ko": "일본 삼국지"
    },
    {
     "rank": 5,
-    "title": "薬屋のひとりごと 第3期 第1クール",
-    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/g80nk85wei77s8u1m2wcdfcry22i/_.jpg",
-    "url": "https://filmarks.com/animes/3964/6773",
-    "studio": "OLM",
-    "date": "2026年10月02日公開",
-    "score": "4.2",
-    "clips": "8227",
-    "title_ko": "약사의 혼잣말 제3기 제1 쿨"
-   },
-   {
-    "rank": 6,
     "title": "ひらやすみ",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/6x337uxg1rnogy8e939d0s2nqt35/_.jpg",
     "url": "https://filmarks.com/animes/5148/7040",
     "studio": "Production +h.",
     "date": "2027年01月公開",
     "score": "-",
-    "clips": "1846",
+    "clips": "1851",
     "title_ko": "히라야스미"
+   },
+   {
+    "rank": 6,
+    "title": "薬屋のひとりごと 第3期 第1クール",
+    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/g80nk85wei77s8u1m2wcdfcry22i/_.jpg",
+    "url": "https://filmarks.com/animes/3964/6773",
+    "studio": "OLM",
+    "date": "2026年10月02日公開",
+    "score": "4.2",
+    "clips": "8228",
+    "title_ko": "약사의 혼잣말 제3기 제1 쿨"
    },
    {
     "rank": 7,
@@ -53560,7 +53924,7 @@
     "studio": "ライデンフィルム",
     "date": "2027年01月08日公開",
     "score": "-",
-    "clips": "1130",
+    "clips": "1133",
     "title_ko": "히스토리에"
    },
    {
@@ -53571,7 +53935,7 @@
     "studio": "マッドハウス",
     "date": "2024年10月05日公開",
     "score": "4.3",
-    "clips": "24814",
+    "clips": "24813",
     "title_ko": "치. ―지구의 운동에 대해―"
    },
    {
@@ -53582,22 +53946,33 @@
     "studio": "CloverWorks",
     "date": "2027年01月08日公開",
     "score": "-",
-    "clips": "1442",
+    "clips": "1445",
     "title_ko": "걱정되는 사람이 남자가 아니 었습니다."
    },
    {
     "rank": 10,
+    "title": "薬屋のひとりごと 第1期",
+    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/7cdh0kmt2e5tmskohnbbt09qf6b1/_.jpg",
+    "url": "https://filmarks.com/animes/3964/5360",
+    "studio": "TOHO animation STUDIO · OLM",
+    "date": "2023年10月21日公開",
+    "score": "4.1",
+    "clips": "13102",
+    "title_ko": "약사의 혼잣말 제1기"
+   },
+   {
+    "rank": 11,
     "title": "進撃の巨人 Season1",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/pbpdz575e6mk40d7lz6j9qyzis1m/_.jpg",
     "url": "https://filmarks.com/animes/314/467",
     "studio": "WIT STUDIO",
     "date": "2013年04月06日公開",
     "score": "4.4",
-    "clips": "7712",
+    "clips": "7711",
     "title_ko": "진격의 거인 Season1"
    },
    {
-    "rank": 11,
+    "rank": 12,
     "title": "氷の城壁",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/a8fvksmrtjprcur3xw88j4qrpikm/_.jpg",
     "url": "https://filmarks.com/animes/4686/6346",
@@ -53608,29 +53983,7 @@
     "title_ko": "얼음 성벽"
    },
    {
-    "rank": 12,
-    "title": "薬屋のひとりごと 第1期",
-    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/7cdh0kmt2e5tmskohnbbt09qf6b1/_.jpg",
-    "url": "https://filmarks.com/animes/3964/5360",
-    "studio": "TOHO animation STUDIO · OLM",
-    "date": "2023年10月21日公開",
-    "score": "4.1",
-    "clips": "13103",
-    "title_ko": "약사의 혼잣말 제1기"
-   },
-   {
     "rank": 13,
-    "title": "HUNTER×HUNTER",
-    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/byp663z03bxs625ec1qet5oytaf2/_.jpg",
-    "url": "https://filmarks.com/animes/1397/1856",
-    "studio": "マッドハウス",
-    "date": "2011年10月02日公開",
-    "score": "4.5",
-    "clips": "8873",
-    "title_ko": "헌터×헌터"
-   },
-   {
-    "rank": 14,
     "title": "氷の城壁 第2期",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/x8ipkns82zwk2mhanf9opz4dklvm/_.jpg",
     "url": "https://filmarks.com/animes/4686/7201",
@@ -53639,6 +53992,17 @@
     "score": "4.2",
     "clips": "3918",
     "title_ko": "얼음의 성벽 제2기"
+   },
+   {
+    "rank": 14,
+    "title": "HUNTER×HUNTER",
+    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/byp663z03bxs625ec1qet5oytaf2/_.jpg",
+    "url": "https://filmarks.com/animes/1397/1856",
+    "studio": "マッドハウス",
+    "date": "2011年10月02日公開",
+    "score": "4.5",
+    "clips": "8873",
+    "title_ko": "헌터×헌터"
    },
    {
     "rank": 15,
@@ -53653,17 +54017,6 @@
    },
    {
     "rank": 16,
-    "title": "サイバーパンク: エッジランナーズ2",
-    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/fodr7my8qwhv6lz3yzhx2cl46ylv/_.jpg",
-    "url": "https://filmarks.com/animes/3610/6583",
-    "studio": "TRIGGER",
-    "date": "2026年10月20日公開",
-    "score": "4.0",
-    "clips": "5514",
-    "title_ko": "사이버펑크: 엣지 러너스 2"
-   },
-   {
-    "rank": 17,
     "title": "呪術廻戦 第1期",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/8hen0n38pr06t6kukt1rk7ow5p51/_.jpg",
     "url": "https://filmarks.com/animes/1304/1731",
@@ -53672,6 +54025,17 @@
     "score": "4.1",
     "clips": "12209",
     "title_ko": "주술회전 문제 1"
+   },
+   {
+    "rank": 17,
+    "title": "サイバーパンク: エッジランナーズ2",
+    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/fodr7my8qwhv6lz3yzhx2cl46ylv/_.jpg",
+    "url": "https://filmarks.com/animes/3610/6583",
+    "studio": "TRIGGER",
+    "date": "2026年10月20日公開",
+    "score": "4.0",
+    "clips": "5514",
+    "title_ko": "사이버펑크: 엣지 러너스 2"
    },
    {
     "rank": 18,
@@ -53686,25 +54050,25 @@
    },
    {
     "rank": 19,
-    "title": "サイバーパンク エッジランナーズ",
-    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/nkz4mkep7peup0wez76oem6vi7jq/_.jpg",
-    "url": "https://filmarks.com/animes/3610/4880",
-    "studio": "TRIGGER",
-    "date": "2022年09月13日公開",
-    "score": "4.3",
-    "clips": "14978",
-    "title_ko": "사이버펑크 엣지 러너스"
-   },
-   {
-    "rank": 20,
     "title": "黄泉のツガイ",
     "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/rjuxivovm0s2k9ave680kr17q1sb/_.jpg",
     "url": "https://filmarks.com/animes/4847/6582",
     "studio": "ボンズフィルム",
     "date": "2026年04月04日公開",
     "score": "4.0",
-    "clips": "8469",
+    "clips": "8467",
     "title_ko": "황천 쓰가이"
+   },
+   {
+    "rank": 20,
+    "title": "正反対な君と僕 第2期",
+    "image": "https://d2ueuvlup6lbue.cloudfront.net/variants/production/store/fitpad/400/560/5jibhv1q57jgmbmx2lksp7kui84p/_.jpg",
+    "url": "https://filmarks.com/animes/4610/7069",
+    "studio": "ラパントラック",
+    "date": "2026年07月05日公開",
+    "score": "4.3",
+    "clips": "3582",
+    "title_ko": "정반대인 너와 나 제2기"
    }
   ],
   "anime_week": [
@@ -54379,7 +54743,7 @@
     "title_ko": "소녀전선: 블루코버넌트"
    },
    {
-    "rank": 9,
+    "rank": 10,
     "title": "命运扳机",
     "tags": [
      "二次元",
@@ -54454,7 +54818,7 @@
     "title_ko": "체이싱 칼레이도라이더"
    },
    {
-    "rank": 31,
+    "rank": 30,
     "title": "归环",
     "tags": [
      "开放世界",
@@ -54469,7 +54833,7 @@
     "title_ko": "귀환"
    },
    {
-    "rank": 45,
+    "rank": 43,
     "title": "诡秘之主：愚者",
     "tags": [
      "二次元",
