@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "신규 스킨 및 이모티콘",
+  "성전의 영웅 에스텔 (영웅) 스킨이 출시됩니다.",
+  "“빛이 저물지 않도록 지키는 것. 그게 제 사명이에요!”",
+  "성전의 영웅 에스텔은 제작소 → 교환소에 출시되며 글로리(Glory) 토큰으로 교환 가능합니다.",
+  "12월 15일 (화) 하이틴 피스 칼라 (희귀) 스킨이 출시됩니다.",
+  "“응? 네 자리라고? 아~ 미안한데, 내가 좀 쓸게?”",
+  "띠아 아, 알았어..! / 띠아앙 / 그, 그건 곤란해.. / 에헤헤 이모티콘이 출시됩니다.",
+  "13.4 확률형 아이템 변경 사전 안내",
+  "박스 획득 구성품 및 확률 변경",
+  "스킨 데이터 박스, 연구소 데이터 박스 등 박스를 통해 획득하는 구성품 및 확률이 변경됩니다.",
+  "변경되는 구성품 및 확률은 공식 홈페이지 [박스 예정 확률]에서 확인할 수 있습니다.",
+  "분해 획득 구성품 및 확률 변경",
+  "도안 아이템, 온전한 아이템의 분해 시 획득 구성품 및 확률이 변경됩니다.",
+  "변경되는 구성품 및 확률은 공식 홈페이지 [분해 예정 확률]에서 확인할 수 있습니다.",
+  "개인 상점 구성품 및 확률 변경",
+  "개인 상점 내 배치되는 상품 구성품(1번 구간, 2번 구간) 및 확률이 변경됩니다.",
+  "변경되는 구성품 및 확률은 공식 홈페이지 [개인 상점 예정 확률]에서 확인할 수 있습니다.",
+  "시즌 13 루미아 유니온 대전(Beta)",
+  "잘 조율된 캐릭터 조합과 전략, 유기적인 전술과 팀플레이를 겨루는 사전 구성 팀 간의 진검 승부, 루미아 유니온 대전이 돌아왔습니다.",
+  "유니온 대전의 특징",
+  "최대 4인이 하나의 유니온을 구성할 수 있으며, 한 플레이어는 최대 4개의 유니온에 소속될 수 있습니다.",
+  "계정 레벨 30 이상부터 참여할 수 있지만, 유니온 팀 생성은 랭크 티어 골드 이상부터 가능합니다.",
+  "운영 기간: 12월 10일(목) ~ 12월 22일(화)",
+  "서버별로 정해진 시간에 운영됩니다. (다른 매치메이킹 지역 유니온 대전에도 참여 가능합니다.)",
+  "아시아1: 매일 오후 10시 ~ 12시에 운영됩니다.",
+  "아시아2: 금, 토, 일: 오후 10시 ~ 12시 (KST)",
+  "해외 서버는 주말에 운영됩니다.",
+  "유럽: 토, 일 오전 4시 ~ 7시 (KST)",
+  "북미: 토, 일 오후 12시 ~ 2시 (KST)",
+  "유니온 대전 티어와 승강 시스템"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMjc2/MDAxNzk2NzkzNTIwNDE1.95N0RPuPGi10Mz8kftPU6ZlCd4PrdfUIYPNJSCMXtusg.oLoYDwOZoG3fJW1g88IXvxzYECS_Lv1wVP9B5KEq0LAg.PNG/%ED%8C%A8%EC%B9%98%EB%85%B8%ED%8A%B8_%EB%B0%B0%EB%84%88_%EB%A6%AC%EB%89%B4%EC%96%BC_%EC%9D%B8%EA%B2%8C%EC%9E%84_%EC%8A%A4%EB%AA%B0%EB%B0%B0%EB%84%88.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMTM3/MDAxNzk2NzkzNTc0Njcz.CRo8zRdI1a8LO_pqEO5vEy-KyoIpjQcyZly4Jzq9vc0g.S0sBQmzCWhWQoDbvgIcyEUC6t6VyxZwADJsrTh2yuR0g.PNG/%ED%8C%A8%EC%B9%98%EB%85%B8%ED%8A%B8_%EC%97%90%EC%8A%A4%ED%85%94.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMTMx/MDAxNzk2NzkzNTg1OTU4.yo-kzqcjigarOPTMYsmWfdVVLTjkihHQKoJ2YOUkO-Ig.KW0y4rMS7_LkH0oiXviw2He5RFGeo_Ms3K-KrmqqwAog.GIF/01._%EC%97%90%EC%8A%A4%ED%85%94_%EC%8A%A4%ED%82%A8_%EC%86%8C%EA%B0%9C.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMjkw/MDAxNzk2NzkzNjA1MzE3.3raF4Pn0p-Y6da3xBVT154U6V6G8bc1bwO7TOd3kLO0g.fbdP6hzYdA-E_FMSoMDOkALlcZfBbwuYD7tKQgnT9jQg.PNG/%ED%8C%A8%EC%B9%98%EB%85%B8%ED%8A%B8_%EC%B9%BC%EB%9D%BC.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMTYx/MDAxNzk2NzkzNjE3Nzkz.XLvhQ_QuHhIhefpottowWtQ6ie0ZAPXt5q8I4PhXB7Eg._BrvzHzd9qM_XEECUfNcJ8mG2v-M7_tpT8pCApxtYP4g.GIF/02._%EC%B9%BC%EB%9D%BC_%EC%8A%A4%ED%82%A8_%EC%86%8C%EA%B0%9C.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMzEg/MDAxNzk2NzkzNjI4NTY2.-PtmeDP-9Z7QNbeCIXpJd_pyJjbseRXCa0XgMwBocXIg.zrmX9d07Yaef-4QGHVGspCmUo78wxOEdVgzLu8-tFwsg.PNG/03._%EC%9D%B4%EB%AA%A8%ED%8B%B0%EC%BD%98_%EB%9D%A0%EC%95%84.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfOTAg/MDAxNzk2NzkzNjc5Mjk3.8ggUPQY87hyag8Q-UttbtqTVNeMs6MOT-M_eQ0iUhcIg.ZXZEHiT6D8JKsaNaiHuvMR9ZEuvYuhTE4iNqY7o_tZcg.PNG/04._%EC%B9%B4%ED%8B%B0%EC%95%BC_%ED%9E%90%EB%81%94.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDlfMjk5/MDAxNzk2NzkzNzE2MTMy.2TpE-dO-30JflKJQESIipSpdnZjpb5i4M6IVmhV7vOkg.cA0oSIZYI-Q0jtcCffGR72ZAgLmikIPG0v_MOkfbluog.GIF/05._Gambit.gif?type=w1678"
+ ],
+ "points": [
+  "성전의 영웅 에스텔 (영웅) 스킨이 출시됩니다",
+  "성전의 영웅 에스텔은 제작소 → 교환소에 출시되며 글로리(Glory) 토큰으로 교환 가능합니다",
+  "12월 15일 (화) 하이틴 피스 칼라 (희귀) 스킨이 출시됩니다"
+ ],
+ "orig_lang": "ko"
+}

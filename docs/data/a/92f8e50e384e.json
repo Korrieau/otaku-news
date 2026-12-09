@@ -1,0 +1,47 @@
+{
+ "paras": [
+  "안녕하세요~ CM 꾸꾸 로보트입니다(•ө•)♡",
+  "12/10 15:00부터 이벤트 '함께, 트루 루트를 향해서'가 개최됩니다!",
+  "이벤트 '함께, 트루 루트를 향해서'",
+  "🔹이벤트 개요",
+  "이벤트 기간에 '솔로 라이브', '멀티 라이브', '챌린지 라이브', '랭크 매치'를 플레이하면 스코어에 따라 이벤트 P와 이벤트 배지를 획득할 수 있습니다. 또한 '마이세카이'에서는 채집에 소비한 스태미나에 비례하여 이벤트 P와 이벤트 배지를 획득할 수 있습니다.",
+  "획득한 이벤트 P에 따라 '이벤트 스토리'가 오픈되고 랭킹 순위가 결정됩니다. 이벤트 종료 후 랭킹 순위에 따라 보상을 획득할 수 있습니다.",
+  "또한, 이벤트 배지로 '이벤트 교환소'에서 아이템이나 이벤트에 등장하는 신규 멤버를 교환할 수 있습니다.",
+  "⏰개최 기간",
+  "12/10 15:00 ~ 12/19 20:59",
+  "■결과 발표",
+  "12/19 21:10 ～ 12/21 14:59",
+  "■랭킹 보상 지급",
+  "12/20 11:00～ 1/3 23:59",
+  "✨이벤트에 등장하는 신규 멤버",
+  "★3[달콤하고 즐거운 친구!] 오오토리 에무",
+  "★2[신경 쓰이는 VR 라이브] 호시노 이치카",
+  "■이벤트 상세 정보",
+  "- 이벤트 P",
+  "이벤트 P를 획득하면 '이벤트 스토리'를 오픈할 수 있고 '누적 이벤트 P 랭킹'에 참가할 수 있습니다.",
+  "이벤트 기간에 '이벤트 스토리'를 모두 감상하면 '함께, 트루 루트를 향해서' 기념 칭호를 획득할 수 있습니다.",
+  "'누적 이벤트 P 랭킹'은 이벤트 종료 시까지 쌓인 이벤트 P를 기준으로 순위가 결정되며, 순위에 따라 아이템이나 기념 랭킹 칭호 '함께, 트루 루트를 향해서' 및 에리어 아이템을 특정 레벨까지 올리는 데 필요한 [꿈의 오브(화이트)]등의 보상을 추후 획득할 수 있습니다.",
+  "- 이벤트 스토리 [총 8화]",
+  "제1화: 이벤트 참가 시 오픈",
+  "제2화: 이벤트 P가 12,000에 도달 시 오픈",
+  "제3화: 이벤트 P가 32,000에 도달 시 오픈",
+  "제4화: 이벤트 P가 52,000에 도달 시 오픈",
+  "제5화: 이벤트 P가 76,000에 도달 시 오픈",
+  "제6화: 이벤트 P가 100,000에 도달 시 오픈",
+  "제7화: 이벤트 P가 125,000에 도달 시 오픈",
+  "제8화: 이벤트 P가 150,000에 도달 시 오픈"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDhfMjkz/MDAxNzk2NzEwMTE0MDQ2.drVxYuTqHtz5J59IKR501V4uHz7slmFH3cTrMVazj64g.gn0z__uHpW5m56gILbPrXsQmqJOo9aYSpcrzqLCwcV4g.JPEG/%EC%9D%B4%EB%B2%A4%ED%8A%B8_%EB%B0%B0%EB%84%88.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDhfMTQ0/MDAxNzk2NzEwMTIxMjMw.YVb-UPKIUdDmY5YLYJc6lXsUtPw9VSfFL87wvcnBQiEg.ROV5vpMmiv_y0sIxrwTliLSB5545RmCylMTXgcqWlDcg.JPEG/%EC%9D%B4%EB%B2%A4%ED%8A%B8_%EC%9D%B4%EB%AF%B8%EC%A7%80.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDhfNTMg/MDAxNzk2NzEwMTgxNjQ1.f3cU0rW7ASgQ1qs7SfUDk5KaPgJLbCbodjdGk-Vldh0g.DLbsG6YLujvBEuQAnrA6VQQGFGLVA4kSAH7v8T_V0m8g.JPEG/%EC%97%90%EB%AC%B4.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDhfNTYg/MDAxNzk2NzEwMjEwNDE1.uIxHz__kZQunMMpDjDp9RJV-rMJTH41-e0fabQY0N_kg.lxiTwXSANZQUxUXAWSyNaVIr2WsjZjQytis91Xy0jv4g.JPEG/%EC%9D%B4%EC%B9%98%EC%B9%B4.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDhfMTg0/MDAxNzk2NzIxNjYzNjk4.STAtEM7s-BdIk72hBYI2Ifv8-llGg4VjGVIW0nKAGJog.cCzvAp-IxxDNPbS0Um9m8OtmN72j3vKLvNhr069lb2Ig.JPEG/%EB%B2%84%EC%B6%94%EC%96%BC_%EB%9D%BC%EC%9D%B4%EB%B8%8C.jpg?type=w1678"
+ ],
+ "points": [
+  "12/10 15:00부터 이벤트 '함께, 트루 루트를 향해서'가 개최됩니다!",
+  "이벤트 '함께, 트루 루트를 향해서'",
+  "이벤트 기간에 '솔로 라이브', '멀티 라이브', '챌린지 라이브', '랭크 매치'를 플레이하면 스코어에 따라 이벤트 P와 이벤트 배지를 획득할 수 있습니다"
+ ],
+ "orig_lang": "ko"
+}
