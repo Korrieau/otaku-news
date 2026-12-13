@@ -1003,3 +1003,49 @@ def is_minor(x: dict, anime_keys: list) -> bool:
     if cat == "iss":
         return (x.get("importance") or 0) < 2 and also < 1
     return also < 2  # untracked game / general industry news: only when 3+ outlets carry it
+
+
+# ---------- schedule: only real dates of subculture games (launch, test, pre-registration, update, broadcast, big show) ----------
+NOT_SUB_GAMES = {"포켓몬", "몬스터 헌터", "몬스터 헌터 나우", "이터널 리턴", "파즐 앤 드래곤", "동방 프로젝트", "건담", "은혼", "명탐정 코난",
+                 "에반게리온", "세일러 문", "단다단", "카구야 님은 고백받고 싶어", "약사의 혼잣말", "슈타인즈 게이트", "마법소녀 마도카 마기카"}
+SUB_TAG_RE = re.compile(r"2차원|미소녀|애니|일본풍|여성향|아이돌|중국 애니|만화 원작|二次元|美少女|动漫|日系|乙女|偶像|国漫|漫改")
+SCHED_JUNK = re.compile(r"판매량|販売数|売上|매출|ランキング|랭킹|순위|설문|アンケート|다시보기|(?<!프)리뷰|레뷰|모집|채용|돌파|재생 수|스트리밍 플랫폼|사운드트랙|OST|쿠폰 ?(기간|만료)|유효 ?기간|週間|주간 추정|"
+                        r"エイプリル|특설전|特設展|특전|特典|ZOZO|스탬프 ?랠리|スタンプラリー|타이야키|위스키|ウイスキー|과자|お菓子|코알라|경품|景品|"
+                        r"팬미팅 로버트|어벤져스|アベンジャーズ|Avengers|マーベル|마블", re.I)
+SCHED_KIND = re.compile(r"출시|정식|론칭|launch|테스트|CBT|OBT|베타|β|사전 ?(등록|예약)|예약|업데이트|버전|[Vv]er\.?\s?\d|패치|점검|생방송|방송|특별 ?방송|"
+                        r"발표|공개|예고|PV|픽업|가챠|이벤트|시즌|주년|콘서트|오케스트라|페스|서버 ?오픈|오픈|개최|재개|라운지|토크|대회|開始|配信|公测|上线|定档|测试|更新|版本", re.I)
+
+
+def sched_ok(x: dict) -> bool:
+    """Whether an item's event_date belongs in the app's schedule."""
+    if not x.get("event_date") or x.get("goods") or x.get("cat") in ("gds", "ani", "evt") or x.get("collab"):
+        return False
+    t = (x.get("title_orig") or "") + " " + (x.get("title") or "") + " " + (x.get("event_label") or "")
+    if x.get("src") in NONGAME_SRC or CAFE_EV.search(t) or SCHED_JUNK.search(t) or MANGA_EV.search(t):
+        return False
+    if x.get("cat") == "off":  # shows: big ones and a tracked game's own fan event / concert only
+        return bool(BIG_EVENT_RE.search(t) or (x.get("game") and FAN_EVENT_RE.search(t)))
+    g = x.get("game") or ""
+    if not g or g.startswith("[") or g in NOT_SUB_GAMES or g in VT_NAMES or g in {a[0] for a in ANIME_IPS}:
+        return False
+    if x.get("src") == "TapTap":  # TapTap release calendar: anime-style games only
+        return bool(SUB_TAG_RE.search(x.get("summary") or ""))
+    if not x.get("official") and ANI_EV.search(t) and not GAME_EV.search(t):
+        return False
+    return bool(SCHED_KIND.search(t))
+
+
+_MOJI = re.compile(r"[ÃÂãâäåæçèéêë][\x80-\xbf]|ã[\u0080-ÿ]{2}")
+
+
+def fix_mojibake(s: str) -> str:
+    """UTF-8 text that was decoded as Latin-1 somewhere upstream (e.g. 'ã\x83\x97ã\x83ã'): decode it back."""
+    if not s or not _MOJI.search(s):
+        return s
+    try:
+        return s.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        try:
+            return s.encode("cp1252").decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            return s

@@ -2128,6 +2128,14 @@ def main():
     _m_old = iso(NOW - timedelta(days=2))
     for x in _all:
         x["minor"] = rules.is_minor(x, _ak)
+        for f_ in ("title", "summary", "title_orig", "summary_orig"):
+            if x.get(f_):
+                x[f_] = rules.fix_mojibake(x[f_])
+        # schedule dates only for real subculture-game dates; other dates are kept aside (not shown in the calendar)
+        if x.get("event_date") and not rules.sched_ok(x):
+            x["event_date_x"] = x.pop("event_date")
+        elif x.get("event_date_x") and not x.get("event_date") and rules.sched_ok(dict(x, event_date=x["event_date_x"])):
+            x["event_date"] = x.pop("event_date_x")
     _all = [x for x in _all if not (x["minor"] and x["published"] < _m_old)]
     log("minor news hidden", sum(1 for x in _all if x["minor"]))
     # shop products: official game shops always stay (30-day window), general shops fill the rest
