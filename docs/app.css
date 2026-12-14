@@ -855,3 +855,6 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 .o-star.on{color:#F5B400}.o-star.on svg{fill:currentColor}
 /* cover: clean top (word only), picture starts right under the word with a short edge instead of a long white haze */
 .g-cover::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 37%,#000 45%);mask-image:linear-gradient(180deg,transparent 0,transparent 37%,#000 45%)}
+/* the strip behind the phone status bar is always dark, like the top bar */
+html{background:#0B0B0C}
+body{min-height:100vh;min-height:100dvh;background:var(--bg)}
