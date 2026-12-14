@@ -838,3 +838,11 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 @media (min-width:1024px){ body.gdk .g-nav-c{display:block} }
 #ttl{white-space:nowrap;flex:none}
 .g-top .cbtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* goods cards: fixed square picture, 2-line title, footer pinned to the bottom (nothing clipped) */
+.o-gi{overflow:hidden;flex:none;width:100%;height:auto}
+.o-gi img{position:absolute;inset:0}
+.o-gc h3{min-height:calc(13.5px*1.38*2)}
+.o-gc .o-pr{margin-top:auto}
+.o-gc>em{display:block;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-gc .o-pr+em{margin-top:0}
+.o-strip{padding-bottom:8px;align-items:stretch}
