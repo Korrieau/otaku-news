@@ -1,5 +1,5 @@
 /* OTAKU NEWS service worker: offline shell, fresh data, push */
-const V = "on-v60";
+const V = "on-v62";
 const SHELL = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png", "fonts/MiSansLatin-Regular.woff2", "fonts/MiSansLatin-Bold.woff2", "fonts/MiSansLatin-Heavy.woff2"];
 
 self.addEventListener("install", (e) => {

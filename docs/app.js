@@ -72,7 +72,19 @@
     const p = own || w, alts = [...new Set([own ? w : "", w !== src ? src : "", alt2].filter((u) => u && u !== p && !/\s/.test(u)))].join(" ");
     return `<img src="${esc(p)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fb data-min="${min}"${alts ? ` data-alt="${esc(alts)}"` : ""}>`;
   };
-  const artVar = (src, w = 900) => { const u = imgSrc(src, w); return u ? `--art:url(&quot;${esc(u)}&quot;)` : ""; };
+  // big spots (cover, detail hero): full-size picture, not the 640px thumbnail
+  const bigSrc = (src) => src ? px(src.replace(/^http:\/\//, "https://"), 1280) : "";
+  // cover art: try the big copy, then our own thumbnail, then the original; set it only once one actually loads
+  function setArt(el, src) {
+    if (!el) return;
+    const cands = [...new Set([bigSrc(src), TH[src], src && src.replace(/^http:\/\//, "https://")].filter(Boolean))];
+    const tok = (el._artTok = (el._artTok || 0) + 1);
+    const tryN = (i) => { if (i >= cands.length || el._artTok !== tok) return; const im = new Image(); im.referrerPolicy = "no-referrer";
+      im.onload = () => { if (el._artTok !== tok) return; if (im.naturalWidth < 200 && i + 1 < cands.length) return tryN(i + 1); el.style.setProperty("--art", `url("${cands[i]}")`); };
+      im.onerror = () => tryN(i + 1); im.src = cands[i]; };
+    tryN(0);
+  }
+  const bigImg = (src) => { if (!src) return ""; const b = bigSrc(src), alts = [TH[src], src.replace(/^http:\/\//, "https://")].filter((u) => u && u !== b).join(" "); return `<img src="${esc(b)}" alt="" decoding="async" referrerpolicy="no-referrer" data-fb data-min="200"${alts ? ` data-alt="${esc(alts)}"` : ""}>`; };
   document.addEventListener("error", (e) => {
     const t = e.target;
     if (t.tagName !== "IMG" || !t.hasAttribute("data-fb")) return;
@@ -146,6 +158,8 @@
     const wonTxt = won ? (won >= 10000 ? `약 ${(won / 10000).toFixed(won >= 100000 ? 0 : 1)}만원` : `약 ${Math.round(won / 100) * 100}원`) : "";
     return `<span class="o-pr"><b>${sym}${n.toLocaleString()}${x.price_from ? "~" : ""}</b>${cur === "CNY" ? "<small>위안</small>" : ""}${wonTxt ? `<small>${wonTxt}</small>` : ""}</span>`;
   }
+  const cvSub = (x) => `${x.official ? "공식 공지" : CAT[catOf(x)]} · ${RGN[x.region] || x.region || ""} · ${ago(x.published)}`;
+  const cvJob = (x) => (x.game && !/^\[/.test(x.game) ? x.game + " · " : "") + cleanTitle(x);
   const coverOf = (x) => ((FEED.covers || {})[x.game] || {}).image || thumbOf(x);
   function gcard(x) {
     const [, tl] = gType(x), st = x.status || gStat(x), d = x.event_date || x.event_date_x;
@@ -264,10 +278,11 @@
     const used = new Set(), take = (arr, n) => { const out = arr.filter((x) => !used.has(x.id)).slice(0, n); out.forEach((x) => used.add(x.id)); return out; };
     const byImp = (a, b) => (b.importance || 0) - (a.importance || 0) || (b.published > a.published ? 1 : -1);
     const seenG = new Set();
-    PICKS = day.filter((x) => x.image && !x.goods && !isAniM(x)).sort(byImp).filter((x) => { const k = x.game || x.id; if (seenG.has(k)) return false; seenG.add(k); return true; }).slice(0, 5);
+    const hasArt = (x) => !!((FEED.covers || {})[x.game] || {}).image;
+    PICKS = day.filter((x) => (x.image || hasArt(x)) && !x.goods && !isAniM(x)).sort((a, b) => (b.importance >= 3) - (a.importance >= 3) || hasArt(b) - hasArt(a) || byImp(a, b)).filter((x) => { const k = x.game || x.id; if (seenG.has(k)) return false; seenG.add(k); return true; }).slice(0, 5);
     if (!PICKS.length) PICKS = it.filter((x) => x.image && !x.goods && isGame(x)).slice(0, 5);
     PICKS.forEach((x) => used.add(x.id));
-    const hot = take(day.filter((x) => x.importance >= 3 && !isAniM(x)).sort(byImp), 4);
+    const hot = take(day.filter((x) => !isAniM(x) && !x.goods).sort(byImp), 4);
     const evs = allEvents().filter((e) => e.date >= today || (e.end && e.end >= today));
     const week = evs.filter((e) => dayDiff(e.date, today) <= 7 && e.kc !== "k-ani");
     const updAll = day.filter(isUpd).filter((x) => !used.has(x.id));
@@ -284,17 +299,16 @@
     const strip = (fol.length ? fol : idx.slice(0, 10)).map((g) => ({ ...g, unread: gameItems(g.name).filter(isNew).length }));
     const myFeed = fol.length ? day.filter((x) => ME.follow.has(x.game) && !x.goods).slice(0, 4) : [];
     const p0 = PICKS[0];
-    const cover = `<section class="g-cover" id="cover" style="${p0 ? artVar(coverOf(p0)) : ""}">
-      <div class="g-cv-top"><span>SUBCULTURE GAME NEWS<br>${d.getUTCMonth() + 1}.${d.getUTCDate()} (${WD[d.getUTCDay()]}) · ${label} 소식 ${day.length}건</span><b>OTAKU</b></div>
-      <span class="g-cv-word" aria-hidden="true">OTAKU</span><span class="g-cv-word o2" aria-hidden="true">NEWS</span>
-      ${p0 ? `<div class="g-cv-pick" id="cvPick" data-id="${esc(p0.id)}" role="button" tabindex="0"><span class="g-cv-ttl" id="cvTtl">오늘의 소식 1/${PICKS.length}</span><span class="g-cv-sub" id="cvSub">${esc(p0.game || CAT[catOf(p0)])}</span><span class="g-cv-job" id="cvJob">${logo(p0)}<span>${esc(cleanTitle(p0))}</span></span></div>
+    const cover = `<section class="g-cover" id="cover">
+      <div class="g-cv-top"><span>SUBCULTURE GAME NEWS<br>${today.replace(/-/g, ".")} · 서브컬처 게임·애니 소식</span><b>OTAKU</b></div>
+      <span class="g-cv-word" aria-hidden="true">OTAKU</span>
+      ${p0 ? `<div class="g-cv-pick" id="cvPick" data-id="${esc(p0.id)}" role="button" tabindex="0"><span class="g-cv-ttl" id="cvTtl">오늘의 소식 1/${PICKS.length}</span><span class="g-cv-sub" id="cvSub">${esc(cvSub(p0))}</span><span class="g-cv-job" id="cvJob">${logo(p0)}<span>${esc(cvJob(p0))}</span></span></div>
       <div class="g-dots" id="cvDots">${PICKS.map((_, i) => `<button data-cv="${i}" aria-pressed="${i === 0}" aria-label="${i + 1}번"></button>`).join("")}</div>` : ""}</section>`;
     const stat = (n, l, cls, attr) => `<button class="g-stat ${cls}" ${attr}><b class="g-n">${n}</b><span>${l}</span></button>`;
     const gdsN = it.filter((x) => offG(x) && new Date(x.published).getTime() >= Date.now() - 864e5).length;
     return cover + `<div class="g-main" style="padding-bottom:0">
       <section class="g-stats">${stat(day.length, label === "오늘" ? "오늘 새 소식" : "24시간 소식", "bl", 'data-go="news/game"')}${stat(day.filter((x) => x.importance >= 3).length, "중요 소식", "hot", 'data-act="hot"')}${stat(updAll.length + PICKS.filter(isUpd).length, "업데이트", "", 'data-go="update"')}${stat(week.length, "7일 일정", "", 'data-go="sched"')}</section>
-      ${it.some(isNew) ? `<button class="g-more-b" data-act="readall">새 소식 모두 읽음 처리</button>` : ""}
-      ${hot.length ? H("중요 소식", "HEADLINE", `<em class="g-h-tag">${hot.length}</em>`) + `<ul class="g-list">${hot.map(post).join("")}</ul>` : ""}
+      ${hot.length ? H("주요 소식", "PICK UP") + `<ul class="g-list">${hot.map(post).join("")}</ul>` : ""}
       ${H(fol.length ? "내 게임" : "많이 나온 게임", "MY GAME")}<div class="o-strip">${strip.map((g) => `<div class="o-mg" data-game="${esc(g.name)}" role="button" tabindex="0"><span class="o-av">${gLogo(g.name)}${g.unread ? `<i>${g.unread > 9 ? "9+" : g.unread}</i>` : ""}</span><small>${esc(g.name)}</small></div>`).join("")}<div class="o-mg add" data-go="my/all" role="button" tabindex="0"><span class="g-logo"><b style="font:400 30px/1 var(--n)">+</b></span><small>게임 추가</small></div></div>
       ${myFeed.length ? `<ul class="g-list" style="margin-top:10px">${myFeed.map(post).join("")}</ul>` : ""}
       ${updGames.length ? H("업데이트 · 공식 공지", "UPDATE", `<em class="g-h-tag" style="background:var(--blue-f)">${updAll.length}</em>`) + updGames.slice(0, 4).map(([g, a]) => `<div class="o-gh" data-game="${esc(g)}" role="button" tabindex="0">${gLogo(g)}<b>${esc(g)}</b><small>${a.length}건</small><span class="g-co-i">게임 보기 →</span></div><ul class="g-list">${a.slice(0, 2).map(post).join("")}</ul>`).join("") + more("update", updGames.length > 4 ? `다른 게임 ${updGames.length - 4}개 업데이트 보기` : "업데이트 모두 보기") : ""}
@@ -564,14 +578,14 @@
   function paintCover(i) {
     const c = $("#cover"); if (!c || !PICKS.length) return;
     cvI = (i + PICKS.length) % PICKS.length; const x = PICKS[cvI];
-    c.setAttribute("style", artVar(coverOf(x)));
+    setArt(c, coverOf(x));
     $("#cvPick").dataset.id = x.id;
     $("#cvTtl").textContent = `오늘의 소식 ${cvI + 1}/${PICKS.length}`;
-    $("#cvSub").textContent = x.game || CAT[catOf(x)];
-    $("#cvJob").innerHTML = `${logo(x)}<span>${esc(cleanTitle(x))}</span>`;
+    $("#cvSub").textContent = cvSub(x);
+    $("#cvJob").innerHTML = `${logo(x)}<span>${esc(cvJob(x))}</span>`;
     $$("#cvDots button").forEach((b, k) => b.setAttribute("aria-pressed", k === cvI));
   }
-  function startCover() { stopCover(); cvI = 0; if (PICKS.length > 1) cvT = setInterval(() => paintCover(cvI + 1), 5000); }
+  function startCover() { stopCover(); cvI = 0; if (PICKS[0]) setArt($("#cover"), coverOf(PICKS[0])); if (PICKS.length > 1) cvT = setInterval(() => paintCover(cvI + 1), 5000); }
   function stopCover() { clearInterval(cvT); cvT = null; }
 
   // ---------- detail pane (phone: full page; PC: right pane) ----------
@@ -605,7 +619,7 @@
     const c = catOf(x), im = thumbOf(x), g = x.game && !/^\[/.test(x.game) ? x.game : "";
     const d = x.event_date;
     const rel = g ? FEED.items.filter((y) => y.game === g && y.id !== x.id && !y.goods).slice(0, 3) : [];
-    const head = `${im ? `<div class="g-dh">${img(im, 0)}</div>` : ""}
+    const head = `${im ? `<div class="g-dh">${bigImg(im)}</div>` : ""}
       <div class="g-dt"><p class="g-co">${logo(x, "md")}<span>${esc(g || x.src)}</span>${x.official ? '<i class="g-ver"></i>' : ""}${g ? `<span class="g-co-i" data-game="${esc(g)}" role="button">게임 보기 →</span>` : ""}</p>
       <h1 class="g-jt">${esc(x.title)}</h1><p class="g-jo">${esc(x.src)} · ${esc(RGN[x.region] || x.region || "")} · ${ago(x.published)}${(x.also || []).length ? ` · 외 ${x.also.length}곳 보도` : ""}</p></div>
       <dl class="g-facts"><div class="g-f"><dt>분류</dt><dd>${x.official ? "공식 공지" : CAT[c]}</dd></div><div class="g-f"><dt>지역</dt><dd>${esc(RGN[x.region] || x.region || "-")}</dd></div><div class="g-f ${d ? "big fit" : ""}"><dt>${d ? esc(x.event_label || "일정") : "중요도"}</dt><dd>${d ? md(d) : x.importance >= 3 ? "중요" : "보통"}</dd></div></dl>`;
@@ -653,7 +667,7 @@
     CUR_GAME = name;
     const up = (FEED.upcoming || []).find((g) => g.ko === name);
     const next = evs[0] ? dLabel(dayDiff(evs[0].date, today)) : up && up.date ? md(up.date) : "-";
-    openPane(`${cover ? `<div class="g-dh">${img(cover, 200)}</div>` : ""}
+    openPane(`${cover ? `<div class="g-dh">${bigImg(cover)}</div>` : ""}
       <div class="g-dt"><p class="g-co">${gLogo(name, "md")}<span>${esc(name)}</span>${followBtn()}</p><h1 class="g-jt">${esc(name)}</h1><p class="g-jo">${up ? esc([up.en !== up.ko ? up.en : "", up.dev].filter(Boolean).join(" · ")) : `최근 소식 ${arr.length}건`}</p></div>
       <dl class="g-facts"><div class="g-f big"><dt>소식</dt><dd>${arr.length}</dd></div><div class="g-f big fit"><dt>업데이트</dt><dd>${upd.length}</dd></div><div class="g-f big ${evs[0] && dayDiff(evs[0].date, today) <= 1 ? "hot" : ""}"><dt>다음 일정</dt><dd>${next}</dd></div></dl>
       ${evs.length ? H("다가오는 일정", "SCHEDULE") + evs.slice(0, 8).map((e) => evRow(e, today)).join("") : ""}
@@ -795,7 +809,6 @@
     if (e.key === "Enter" && e.target.matches('[role="button"]')) e.target.click();
   });
   $("#menuBtn").onclick = (e) => { e.stopPropagation(); menu.classList.contains("open") ? closeMenu() : openMenu(); };
-  $("#srchBtn").onclick = openSearch;
   $("#colBtn").onclick = collect;
 
   // ---------- data ----------
@@ -816,7 +829,7 @@
   function paintMeta() {
     const up = FEED.updated_at ? new Date(FEED.updated_at) : null;
     const t = polling ? "수집 중…" : up ? `수집 완료 · ${up.getMonth() + 1}/${up.getDate()} ${hhmm(up)}` : "수집 전";
-    $("#colBtn").textContent = polling ? "수집 중…" : up ? `${up.getMonth() + 1}/${up.getDate()} ${hhmm(up)}` : "수집 전"; $("#colBtn2").textContent = t;
+    $("#colBtn").textContent = t; $("#colBtn2").textContent = t;
     const hot = FEED.items.filter((x) => x.importance >= 3 && new Date(x.published) > Date.now() - 24 * 3600e3).length;
     $("#menuDot").hidden = !hot;
     const un = FEED.items.filter((x) => ME.follow.has(x.game) && isNew(x)).length, b = $("#myBadge");
