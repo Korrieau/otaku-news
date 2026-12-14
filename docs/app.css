@@ -858,3 +858,5 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 /* the strip behind the phone status bar is always dark, like the top bar */
 html{background:#0B0B0C}
 body{min-height:100vh;min-height:100dvh;background:var(--bg)}
+/* status bar: the page draws under it (black-translucent), so the top bar paints that strip solid; no blur/haze */
+.g-top{position:sticky;top:0;background:#0B0B0C!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-top:env(safe-area-inset-top,0px)!important;height:calc(52px + env(safe-area-inset-top,0px))!important}
