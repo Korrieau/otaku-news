@@ -502,7 +502,7 @@
   // ----- 내 게임 -----
   PAGES.my = () => {
     const idx = GIDX, fol = idx.filter((g) => ME.follow.has(g.name));
-    const row = (g) => { const un = gameItems(g.name).filter(isNew).length; return `<div class="g-cc" data-game="${esc(g.name)}" role="button" tabindex="0">${gLogo(g.name, "lg")}<span class="g-cc-b"><b>${ME.follow.has(g.name) ? "★ " : ""}${esc(g.name)}</b><small>소식 ${g.n} · 업데이트 ${g.upd}${g.t ? ` · ${ago(g.t)}` : ""}</small></span><span class="g-cc-n g-n">${un || g.n}<span class="g-u">${un ? "새 글" : "건"}</span></span></div>`; };
+    const row = (g) => { const un = gameItems(g.name).filter(isNew).length; return `<div class="g-cc" data-game="${esc(g.name)}" role="button" tabindex="0">${gLogo(g.name, "lg")}<span class="g-cc-b"><b>${ME.follow.has(g.name) ? "★ " : ""}${esc(g.name)}</b><small>소식 ${g.n} · 업데이트 ${g.upd}${g.t ? ` · ${ago(g.t)}` : ""}</small></span><span class="g-cc-n g-n">${un || g.n}<span class="g-u">${un ? "새 글" : "건"}</span></span><button class="o-star${ME.follow.has(g.name) ? " on" : ""}" data-fol="${esc(g.name)}" aria-label="팔로우"><svg><use href="#i-star"/></svg></button></div>`; };
     if (SUB.my === "follow") {
       if (!fol.length) return empty("팔로우한 게임이 없어요", "게임 화면에서 ☆ 팔로우를 누르면 여기와 홈 상단에 모입니다") + H("많이 나온 게임", "POPULAR") + `<div class="g-cgrid">${idx.slice(0, 12).map(row).join("")}</div>`;
       const feed = FEED.items.filter((x) => ME.follow.has(x.game) && !x.goods).slice(0, 40);
@@ -802,6 +802,7 @@
       return;
     }
     if (t.closest("[data-follow]")) { toggleFollow(CUR_GAME); return; }
+    const fo = t.closest("[data-fol]"); if (fo) { toggleFollow(fo.dataset.fol); return; }
     if (t.closest("[data-share]")) { share(); return; }
     if (t.closest("[data-more]")) { const b = t.closest("[data-more]"); b.disabled = true; b.textContent = "불러오는 중…"; PAGE_N++; loadArchive(1).then(() => render(true)); return; }
     const gt = t.closest("[data-game]"); if (gt) { openGame(gt.dataset.game); return; }

@@ -2133,8 +2133,11 @@ def main():
     # outlets can join it (then it counts), never shown in the app
     _ak = rules._anime_keys(feed.get("anime", []))
     _m_old = iso(NOW - timedelta(days=2))
+    # YouTube community posts that repeat an official notice of the same game: keep the notice only
+    _yk = lambda x: (x.get("game"), re.sub(r"[^0-9a-z가-힣\u3040-\u30ff\u4e00-\u9fff]", "", (x.get("title") or "").lower())[:16])
+    _off_keys = {_yk(x) for x in _all if x.get("official") and not str(x.get("src", "")).endswith("유튜브")}
     for x in _all:
-        x["minor"] = rules.is_minor(x, _ak)
+        x["minor"] = rules.is_minor(x, _ak) or (str(x.get("src", "")).endswith("유튜브") and len(_yk(x)[1]) >= 8 and _yk(x) in _off_keys)
         for f_ in ("title", "summary", "title_orig", "summary_orig"):
             if x.get(f_):
                 x[f_] = rules.fix_mojibake(x[f_])

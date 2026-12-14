@@ -850,3 +850,6 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 .g-logo.o-cal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--top);color:#fff}
 .g-logo.o-cal small{font:700 9.5px/1 var(--f);color:rgba(255,255,255,.7)}
 .g-logo.o-cal b{display:block;font:400 20px/1 var(--n);color:#fff;letter-spacing:.02em}
+.o-star{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-6px -6px -6px 2px;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer}
+.o-star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.o-star.on{color:#F5B400}.o-star.on svg{fill:currentColor}
