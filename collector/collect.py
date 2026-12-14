@@ -1350,6 +1350,13 @@ def source_health(raw: list[dict], videos: list[dict], state: dict):
     gone = iso(NOW - timedelta(days=30))
     for k in [k for k, v in h.items() if v < gone]:
         h.pop(k)  # removed sources stop being reported after a month
+    try:  # games we stopped tracking are not "broken sources"
+        import official as _of
+        _skip = {re.sub(r"\s", "", g) for g in _of.OFF_SKIP}
+    except Exception:  # noqa: BLE001
+        _skip = set()
+    for k in [k for k in h if any(sk and sk in re.sub(r"\s", "", k) for sk in _skip)]:
+        h.pop(k)
     stale = sorted(k for k, v in h.items() if v < old)
     state["stale"] = stale
     log("sources", len(cnt), "active;", len(stale), "silent 3d+:", ", ".join(stale[:20]))

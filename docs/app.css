@@ -846,3 +846,7 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 .o-gc>em{display:block;margin-top:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .o-gc .o-pr+em{margin-top:0}
 .o-strip{padding-bottom:8px;align-items:stretch}
+/* event without picture: small calendar block */
+.g-logo.o-cal{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--top);color:#fff}
+.g-logo.o-cal small{font:700 9.5px/1 var(--f);color:rgba(255,255,255,.7)}
+.g-logo.o-cal b{display:block;font:400 20px/1 var(--n);color:#fff;letter-spacing:.02em}
