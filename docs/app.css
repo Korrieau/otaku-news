@@ -17,7 +17,8 @@
 html[data-theme="dark"],html[data-theme="dark"] .g-root,html[data-theme="dark"] .g-pane{
   --bg:#101010;--card:#1A1B1F;--card2:#222328;--ink:#EEEEEE;--ink2:#C9CBD0;--sub:#9A9CA3;--mute:#6C6F76;--line:#2A2C31;
   --blue-t:#3DB8FF;--top:#080808;--or-d:#3DB8FF;--or-t:#3DB8FF;--fb-d:#3DB8FF;--fb-l:#14263A;--cream:#14263A;--cream2:#1D3A57;color-scheme:dark}
-html,body{background:var(--bg)!important;background-image:none!important}
+html{background:#0B0B0C!important} /* iOS tints the top edge from the page background: black, like the header, in both themes */
+body{background:var(--bg)!important;background-image:none!important}
 body::before,body::after{display:none!important}
 .g-app{max-width:none!important;padding:0!important}
 .g-root{position:relative;min-height:100vh;background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--f);-webkit-font-smoothing:antialiased}
@@ -860,3 +861,8 @@ html{background:#0B0B0C}
 body{min-height:100vh;min-height:100dvh;background:var(--bg)}
 /* status bar: the page draws under it (black-translucent), so the top bar paints that strip solid; no blur/haze */
 .g-top{position:sticky;top:0;background:#0B0B0C!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-top:env(safe-area-inset-top,0px)!important;height:calc(52px + env(safe-area-inset-top,0px))!important}
+/* iOS 26+: a fixed, opaque, full-width bar at the top edge gives the status bar its colour and stops the system blur */
+@media (max-width:899px){
+  .g-top{position:fixed!important;left:0;right:0;width:100%}
+  #app.g-root{padding-top:calc(52px + env(safe-area-inset-top,0px))}
+}
