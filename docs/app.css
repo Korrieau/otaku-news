@@ -116,8 +116,8 @@ body::before,body::after{display:none!important}
 .g-logo.lg{width:56px;height:56px}
 
 /* ---------- home: Chaos File cover ---------- */
-.g-cover{position:relative;margin:0;padding:14px 16px 18px;background:#F4F5F7;overflow:hidden;isolation:isolate;color:#0B0B0B}
-html[data-theme="dark"] .g-cover{background:#0B0B0D;color:#EEEEEE}
+.g-cover{position:relative;margin:0;padding:14px 16px 18px;background:#0B0B0C;overflow:hidden;isolation:isolate;color:#EEEEEE} /* black in both themes: the art fades into the header bar */
+.g-cover .g-cv-top{color:rgba(238,238,238,.72)}
 .g-cover::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--art) center 35%/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 26%,#000 62%);mask-image:linear-gradient(180deg,transparent 0,transparent 26%,#000 62%)}
 .g-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
 .g-cv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font:500 10px/1.4 var(--f);color:var(--sub)}
@@ -736,7 +736,7 @@ html[data-theme="dark"] .g-dd.k-ani{color:#B6A4FF}
 /* home cover: second word drawn as an outline (Chaos File) */
 .g-cover{cursor:default}
 .g-cv-word.o2{margin-top:-2px;background:none!important;-webkit-text-stroke:1.5px rgba(11,11,11,.55);color:transparent;filter:none!important}
-html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238,.55)}
+.g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238,.55)}
 .g-cv-pick{cursor:pointer;margin-top:min(22vw,120px)!important}
 .g-cv-job span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .g-cv-job .g-logo{width:30px;height:30px}
@@ -854,7 +854,7 @@ html[data-theme="dark"] .g-cv-word.o2{-webkit-text-stroke-color:rgba(238,238,238
 .o-star svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 .o-star.on{color:#F5B400}.o-star.on svg{fill:currentColor}
 /* cover: clean top (word only), picture starts right under the word with a short edge instead of a long white haze */
-.g-cover::before{-webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.04) 0,rgba(0,0,0,.08) 12%,rgba(0,0,0,.15) 24%,rgba(0,0,0,.27) 33%,rgba(0,0,0,.46) 41%,rgba(0,0,0,.68) 49%,rgba(0,0,0,.87) 57%,rgba(0,0,0,.97) 65%,#000 72%);mask-image:linear-gradient(180deg,rgba(0,0,0,.04) 0,rgba(0,0,0,.08) 12%,rgba(0,0,0,.15) 24%,rgba(0,0,0,.27) 33%,rgba(0,0,0,.46) 41%,rgba(0,0,0,.68) 49%,rgba(0,0,0,.87) 57%,rgba(0,0,0,.97) 65%,#000 72%)}
+.g-cover::before{-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.08) 12%,rgba(0,0,0,.15) 24%,rgba(0,0,0,.27) 33%,rgba(0,0,0,.46) 41%,rgba(0,0,0,.68) 49%,rgba(0,0,0,.87) 57%,rgba(0,0,0,.97) 65%,#000 72%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.08) 12%,rgba(0,0,0,.15) 24%,rgba(0,0,0,.27) 33%,rgba(0,0,0,.46) 41%,rgba(0,0,0,.68) 49%,rgba(0,0,0,.87) 57%,rgba(0,0,0,.97) 65%,#000 72%)}
 /* the strip behind the phone status bar is always dark, like the top bar */
 html{background:#0B0B0C}
 body{min-height:100vh;min-height:100dvh;background:var(--bg)}
