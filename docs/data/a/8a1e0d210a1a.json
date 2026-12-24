@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "‘새롭게 계승되는 천만의 이야기’",
+  "안녕하세요. 세븐나이츠 리버스 입니다.",
+  "11월 26일(목) 업데이트 상세 내용을 안내해 드립니다.",
+  "자세한 내용은 아래를 확인해 주시기 바랍니다.",
+  "◆ 11월 26일(목) 업데이트 상세 안내",
+  "■ 신규 영웅 추가&각성",
+  "📍 [전설]",
+  "- 신규 영웅 [전설] 바엘이 추가됩니다.",
+  "- 신규 영웅 [전설] 바엘의 전용 장비 ‘바엘의 복종의 증거’이 추가됩니다.",
+  "심연의 사도",
+  "(단일 적군(실타래 보유 우선))",
+  "- 마법 공격력의 100%만큼 1회 피해",
+  "- [표식 : 실타래] [100% 확률] 1중첩 [최대 2중첩] (마법형 3명 이상 편성 시)",
+  "* [표식 : 실타래] (중첩): 대상에게 표식을 남깁니다. 표식이 2 중첩이 될 경우 효과가 발동합니다.",
+  "대상 : 턴제 버프 감소 1턴, 시전자 공격력의 20%만큼 추가 고정 피해",
+  "자신 : 마법 공격력 15% 증가 1중첩 [최대 8중첩]",
+  "[스킬 강화 효과]",
+  "- 피해량 상승: 마법 공격력의 120%",
+  "SKILL 1",
+  "은광의 여왕",
+  "(적군 4명)",
+  "- 마법 공격력의 87%만큼 2회 관통 피해",
+  "* 관통: 대상의 피해 면역 효과를 무시합니다.",
+  "대상: 턴제 버프 감소 1턴, 시전자 공격력의 20%만큼 추가 고정 피해",
+  "자신: 마법 공격력 15% 증가 1중첩 [최대 8중첩]",
+  "- 피해량 상승: 마법 공격력의 105%",
+  "[2초월 효과]",
+  "- 효과 추가: 해당 스킬로 적군 처치 시 100% 위력으로 최대 1회 연속 발동",
+  "SKILL 2",
+  "검은 밤의 탄식"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjA5/MDAxNzk1NjAwODQ1OTQz.DWmzsfskO_LOhljUZKnM8LupUyKWQL9IHbfa3F3eyfwg.8Msr6q-SuYPhphqDeNGmyUS_x_ZxvejyeI5MtcGwy8Eg.JPEG/%EB%9D%BC%EC%9A%B4%EC%A7%80%EC%83%81%EB%8B%A8%EB%B0%B0%EB%84%88_%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMTMy/MDAxNzk1NjAwODA5NzM3.l4g5Jg529T2eQtm4uMJaU7uiSYLAHnd8cXkobMEXkxcg.dAWXiaPaUDlaejKqhiSvS1Z6LP5tM4J10YX0yEZkjKcg.JPEG/notice_18.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjUz/MDAxNzk1NjAwODExODg5.NBfYWALP2AyJ3IlEKjsK0fRdc3L6fuqbIHRaO-fc6hgg.oCbKJ5Z1N5wXO-vNRWGuManLPuvVuFOQNnOjMHM8smQg.JPEG/notice_22.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMTgz/MDAxNzk1NjAwODEyNjQ4.S_Z0xQrvtKruJcda0PdjocnkepdJYOonRpHqEqFejpkg.tPI4erDj8O8lOK34L3zODGOJIvL2JT1B8Iwer-bj2jYg.JPEG/notice_23.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjgy/MDAxNzk1NjAwODEzMTIx.LScIM4DYKMK8apdJKt-YsBmBb4UPGy9rYHXxKo6SBhwg.4pnTb4afwb9XghtqsWtYxdqqIt_8empclF2OAdrUSg0g.JPEG/notice_24.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjUy/MDAxNzk1NjAwODEzNzc2.cCMwiqD9KMD_7g5ihi4qnU0eAYstABsGps9AjDRYrL0g.zH9w5BL8aMLgVyfcgPB2pgwtgNMGjIx2c1oOY0zf0log.JPEG/notice_25.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfMjM3/MDAxNzk1NjAwODE0MjM2.fau5cH5j7UucR49chNY2fxdoqCbaQ-b819PNVKdmgeMg.Rtg1Ot9w-x0ugCDo1qSrZKWiul8BEo1kS5GW9ozgYBwg.JPEG/notice_26.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjExMjVfODIg/MDAxNzk1NjAwODE0Njk3.SQQhvdvDUyFzfEUeHCbljfgsCrTZI2b7w2PMyuWMvcUg.Qt7qQogaq4Hl2mHFuL06zr-BDJB1jNztyh6OtWoaHQkg.JPEG/notice_27.jpg?type=w1678"
+ ],
+ "points": [
+  "11월 26일(목) 업데이트 상세 내용을 안내해 드립니다",
+  "◆ 11월 26일(목) 업데이트 상세 안내",
+  "신규 영웅 [전설] 바엘이 추가됩니다"
+ ],
+ "orig_lang": "ko"
+}

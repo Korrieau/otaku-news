@@ -1,0 +1,28 @@
+{
+ "paras": [
+  "안녕하세요. 가슴 벅찬 RPG 브라운더스트2입니다.",
+  "확인된 이슈를 수정한 신규 빌드(2.41.13)를 배포하여 안내드립니다.",
+  "■ 적용 내용",
+  "- 캐릭터에 적용된 SP 감소 효과가 스킬의 기본 SP 소모량보다 큰 상태에서 '이전 턴부터'를 사용하면,",
+  "버스트의 SP 소모량이 비정상적으로 감소하는 현상 수정",
+  "- 원스토어 환경에서 영원한 마스코트 유리 시크릿 이벤트의 일부 레이어가 누락된 현상 수정",
+  "해당 현상으로 길드레이드 이용에 불편을 드린 점 진심으로 사과드리며,",
+  "관련하여 하기와 같이 보상을 지급해 드립니다.",
+  "- 지급 내용: 뽑기권 10개 / 재련 수정 2,000개 / 재련 가루 300,000개 / 1,000,000 골드",
+  "- 지급 기간: 2026년 12월 18일(금) 공지 시 ~ 12월 21일(월) 23:59",
+  "위 내용의 반영을 위해 번거로우시더라도",
+  "2.41.13 빌드 버전으로 업데이트를 진행하신 후 이용해 주시기 바랍니다.",
+  "보다 안정적인 서비스 환경을 제공할 수 있도록 노력하겠습니다.",
+  "감사합니다."
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMThfOTMg/MDAxNzk3NTU5NTkxMjYz.eeot1861DT42vTzkCev4Td5SfFGV9sDq5BvpN0L_RR4g.sbkfJmgg5yqaya6XbEuUOT7VcE-To8BItdZL8Ma3Wrsg.GIF/BD2_%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0%EB%B0%B0%EB%84%88_%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD_800x250.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMThfMjc4/MDAxNzk3NTU5NTkwNzk3.Vqdxq57efCzZTDqc6tOOAOJqkWfuEqjwF_-cULvANawg.vNHTwj7hy7xs_xbkfN-kFLeHYn3BCoupYukeLbguSL8g.PNG/BD2_%EC%BB%A4%EB%AE%A4%EB%8B%88%ED%8B%B0%EB%B0%B0%EB%84%88_%EC%8D%B8%EB%84%A4%EC%9D%BC_%EA%B3%B5%EC%A7%80%EC%82%AC%ED%95%AD_100x100.png?type=w1678"
+ ],
+ "points": [
+  "가슴 벅찬 RPG 브라운더스트2입니다",
+  "확인된 이슈를 수정한 신규 빌드(2.41.13)를 배포하여 안내드립니다",
+  "원스토어 환경에서 영원한 마스코트 유리 시크릿 이벤트의 일부 레이어가 누락된 현상 수정"
+ ],
+ "orig_lang": "ko"
+}

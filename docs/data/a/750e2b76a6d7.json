@@ -1,0 +1,49 @@
+{
+ "paras": [
+  "안녕하세요, 교주님들!",
+  "귀염뽀짝! 볼따구 라이프! 트릭컬 리바이브입니다.",
+  "아이리스와 엘다인 사도 리뉴아 픽업 기간 종료 후",
+  "신규 사도 머피의 픽업 기간이 시작됩니다.",
+  "픽업 사도 모집 기간 중에는 픽업 대상인",
+  "[머피]의 출현 확률이 상향됩니다.",
+  "이벤트에 대한 자세한 내용은 아래에서 확인해 주세요.",
+  "※ 모든 이미지는 테스트 환경에서 촬영되었습니다.",
+  "※ 일부 모션 등이 실제 모습과 상이할 수 있습니다.",
+  "◈ 신규 사도 \"머피\" 픽업 모집 ◈",
+  "1. 이벤트 기간",
+  "- 12/03(목) 정기점검 이후 ~ 12/17(목) 10:59",
+  "2. 이벤트 참여 방법",
+  "- 로비 화면 ▶ 모집 ▶ 픽업 사도 모집",
+  "◈ 머피 스킬 안내 ◈",
+  "▶ 일반 공격",
+  "소화탄을 던져 적에게 물리 피해를 입힌다.",
+  "자신 주변의 적에게는 기본 공격이 도끼 공격으로 발동한다.",
+  "도끼를 휘둘러 적들에게 범위 물리 피해를 입히고, 받는 피해량을 증가시킨다.",
+  "일정 횟수 공격마다 경고하며 지정된 사거리 내에서 공격력이 가장 높은 임의 수 적에게 물리 피해를 입힌다.",
+  "후열 아군의 스킬 피해량을 증가시킨다.",
+  "▶ 저학년 스킬 [구역 정비]",
+  "전방으로 뛰어올라 적들에게 범위 물리 피해를 입힌다.",
+  "적중한 적 중 공격력이 가장 높은 적에게는 더 큰 피해를 입히고, 일정 시간 동안 SP 회복을 중단시킨다.",
+  "▶ 고학년 스킬 [긴급 출동]",
+  "긴급 출동 상태가 되고, 자신의 HP를 회복한다. 긴급 출동 상태는 해제할 수 없다.",
+  "지정된 사거리 내에서 가운데에 있는 적에게 나타나 범위 물리 피해를 입힌다.",
+  "일정 시간이 지나거나, 자신의 남은 HP 비율이 일정 비율 이하가 되면 아군 진영 후방으로 귀환한다.",
+  "긴급 출동 : 최대 HP, 공격 속도가 증가한다.",
+  "감사합니다."
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfMTIx/MDAxNzk2MTA5NDc4ODcx.2xnCYk1Ori40OrqzNCf4y9lnNtsQEFGqSaplLP_yxdcg.qSqDgQ73fsWLTBlvACDzAhztB4KmLjzFbCLUtqFU7tEg.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfNzIg/MDAxNzk2MTA5NTU0NDcx.qeTadTlLN9Kl8YvoOi3EFomASnC8q3fdy7Q-GckOZwkg.UfeEio0XgmVReO95dC6b4bu3XWheoLKZXTKfatlRYvQg.PNG/1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfMTMx/MDAxNzk2MTA5NTYwMTE5.ATXMiNeasIVg19Ah4Dp4ntU3TKM7mSoXzn2pGKfGP50g.NHod-S56TqiydkRIJsoODclec_PLgasLNl8K4FquHVUg.GIF/1.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfMjI4/MDAxNzk2MTA5NTU4OTQ0.s_PFvW7faxgSGMYpzEWnFSS4a65WFisEqbcKdz2XTqQg.iuZ7KxgC2GGybcINeazZlJk4pbwOl1bzUGbWq_yzDR4g.GIF/2.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfMjYx/MDAxNzk2MTA5NTY4ODI3.Elidn6XZHM_DM-0Q6274_Iflage22276kwiiQKI_m1Eg.x_8YVYULKBn1evL_ZpzCfXC29qTIfdn9bPaXNXfQFC0g.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfMiAg/MDAxNzk2MTA5NTY3ODQ0.5A4wcRPx3vonsuS_YOWgBy3aokGXjgfgvYL1bZSnJSUg.Vn_UPT8Ky25kj3pDfCuWhH0JjwDg-lBIy1-iTW4NOg8g.GIF/4.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMDFfNiAg/MDAxNzk2MTA5NDY1NDI0.UrP_NC2Ne_qePnRDkHcqZpgULkuiIQUjytiQQVXSBKQg.gZshhpkp67XSLnooEQEM_7N6PAAyJeGV9BjlwBrXeAQg.PNG/3_3.png?type=w1678"
+ ],
+ "points": [
+  "아이리스와 엘다인 사도 리뉴아 픽업 기간 종료 후",
+  "신규 사도 머피의 픽업 기간이 시작됩니다",
+  "픽업 사도 모집 기간 중에는 픽업 대상인"
+ ],
+ "orig_lang": "ko"
+}

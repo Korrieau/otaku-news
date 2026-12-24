@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "안녕하세요, 교주님.",
+  "트릭컬 리바이브 개발팀입니다.",
+  "어느새 2026년 한 해도 끝을 향해 가고 있습니다.",
+  "올 한 해도 엘리아스에서 사도들과 함께해 주신 교주님께 진심으로 감사드리며,",
+  "추운 날씨에 감기 조심하시고 따뜻한 연말 보내시기 바랍니다.",
+  "이번 개발자 노트에서는 한 해를 마무리하고 새해를 맞이하는 마음을 담아,",
+  "연말부터 새해 초까지 순차적으로 찾아갈 소식들을 소개해 드립니다.",
+  "스킬 최대 레벨 증가",
+  "12월 31일 업데이트를 통해 사도의 스킬 최대 레벨이 13레벨에서 15레벨로 확장됩니다.",
+  "확장된 스킬 레벨은 사도의 떡상 단계에 따라 레벨업이 가능합니다.",
+  "- 떡상 1단계 달성 시 : 스킬 최대 레벨 14레벨로 확장",
+  "- 떡상 2단계 달성 시 : 스킬 최대 레벨 15레벨로 확장",
+  "이미 떡상을 진행하신 사도라면 업데이트 이후 바로 확장된 레벨까지 스킬을 강화하실 수 있으며,",
+  "기존 스킬 강화 재료인 마시멜로를 사용하여 레벨업을 진행하실 수 있습니다.",
+  "한층 더 강해진 스킬로, 사도들의 새로운 활약을 확인해 보시기 바랍니다.",
+  "슈가 프리 던전 확장",
+  "스킬 레벨 확장에 맞춰 스킬 강화 재료를 획득하실 수 있는 슈가 프리 던전도 함께 확장됩니다.",
+  "슈가 프리 던전은 기존 12단계에서 15단계까지 도전하실 수 있게 되며,",
+  "높아진 단계에서 스킬 레벨에 필요한 재료를 더 많이 획득하실 수 있습니다.",
+  "모여라 사도 레벨 확장",
+  "모여라 사도 최대 레벨이 확장됩니다.",
+  "이에 맞추어 기존 고정되어 있던 모여라 사도와 빛나라 사도의",
+  "배치 인원 수가 일정 레벨 달성 시 증가하도록 개선되며,",
+  "모여라 사도 최대 레벨은 기존 99레벨에서 최대 200레벨까지 확장됩니다.",
+  "이미 99레벨을 달성하신 교주님께서는 업데이트 이후",
+  "개선되는 모여라 사도와 빛나라 사도의 배치 인원 수 확장이 적용됩니다.",
+  "더 높아진 모여라 사도 레벨과 함께, 사도들이 한 걸음 더 성장하는 모습을 지켜봐 주시기 바랍니다.",
+  "사도 스토리 개선 안내",
+  "일부 사도 스토리가 새롭게 단장됩니다.",
+  "개선의 주인공은 루포, 슈로, 벨라, 리코타로 해당 사도들과 함께하는 이야기를"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMjc5/MDAxNzk3ODM4MTYzMTI3.nxFdlNM7XvyuCasLtL8pEO7sNBgBShpRPCYIHAwv4xYg.kxMMs6LG10Uh_FZ8U5mcZC-Qk8v_fIU64tY4D2x5ar0g.GIF/4.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMTM0/MDAxNzk3ODM4MTg0MzI0.bZDjxnXsRS9YgJWEo7fjNdde_Zs4_KH7ipztME_6V2cg.JrY2gq2hVk9ZMoGpkfm6IZx16GlmMd0pgd2SoS0O9SEg.GIF/1.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfNzUg/MDAxNzk3ODM4MTk4MzIx.t25fLKojMgrnbH-iCT1V3juufQpYexTTSx6hpgxDJWEg.8QrWn7LproU1nF_KXTl1im67gNhhpJxKD3EEhZsj8NMg.GIF/2.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMjc5/MDAxNzk3ODM4MjExNTIx.dpoJJz0-Q6gNJGSWwDAP71j9TAZaLCgiYwlVXo5VwZcg.UPvo4tDegGkFvSCfB-EtWUWNF_i9UFSJAINtRrZ51u8g.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMjE3/MDAxNzk3ODM4NDY1NzMy.nSnibrp6bmZR4TnfsjiKb1Sdkq48K3T_PE6-4LxajJ4g.9lRNpaipiywQv3_5H7bK_2IlXEZTA_qfIv68BOtPDQQg.GIF/4.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMjUz/MDAxNzk3ODM4NDcyNjA2.43IcCEuM_Qw9jU-wT763EDw8csykILGhn24CPtjasJ4g.ZSqDGkBjqPZZDxPAVDoDmit2BpkuOuOfjvo4f5E35uog.GIF/5.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfNzUg/MDAxNzk3ODM4NDc4NTky.uo0q5_WnNWstI7-sgS8inDJmWyH8UEYgaKFUNIBNEZYg.D9EqMxK9FRh-JLg5tdJq_imd2xAN8eppttyn1t1yAV8g.GIF/6.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjFfMTU3/MDAxNzk3ODM4NDg0NTEz.LBDnEFqa6PZ3Mp6a3d5H4ayDmtpA4ogZ4yQHKo3P_3cg.-ftOY4-rPZsOCb7HocAR4vejptgjf3bV5_w9rKBs3mEg.GIF/7.gif?type=w1678"
+ ],
+ "points": [
+  "트릭컬 리바이브 개발팀입니다",
+  "어느새 2026년 한 해도 끝을 향해 가고 있습니다",
+  "올 한 해도 엘리아스에서 사도들과 함께해 주신 교주님께 진심으로 감사드리며,"
+ ],
+ "orig_lang": "ko"
+}
