@@ -1,0 +1,32 @@
+{
+ "paras": [
+  "레이 트레이싱과 패스 트레이싱의 차이 개발에 1년 반을 필요로 하는 RE ENGINE의 패스 트레이싱 시스템 RIS」 선출된 광원으로 발사되는 레이 첫회와 2회째 이후의 루프에서 재질 정보의 취득 경로가 다른 Sample BSDF 러시아 룰렛의 승자에게 보상을 주는 「Update Weight」 레이를 발하는 「Trace Ray」와 충돌을 판정하는 「Hit」 왜 ReSTIR GI는 옵션 취급인가",
+  "레이 트레이싱과 패스 트레이싱의 차이",
+  "개발에 1년 반이 걸린 RE ENGINE의 패스 트레이싱 시스템",
+  "RE ENGINE의 패스 트레이서를 이해하기위한 기초 지식",
+  "Construct G-Buffer란 무엇인가?",
+  "RE ENGINE의 패스 트레이서 실제",
+  "\"1Dispatch\"는 단일 Dispatch에서 실행되는 컴퓨팅 셰이더 커널입니다",
+  "광원을 향해 섀도우 레이를 방출하고 직접 조명을 평가하는 \"Streaming RIS\"",
+  "첫 번째와 두 번째 이후의 루프에서 재질 정보의 취득 경로가 다른 Sample BSDF",
+  "러시안 룰렛의 승자에게 보상을 주는 「Update Weight」",
+  "레이를 발하는 「Trace Ray」와 충돌을 판정하는 「Hit」",
+  "왜 ReSTIR GI는 옵션 취급인가?"
+ ],
+ "imgs": [
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/002.jpg",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/005.png",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/006.png",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/003.jpg",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/007.png",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/008.png",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/004.jpg",
+  "https://www.4gamer.net/games/512/G051239/20261226003/TN/009.png"
+ ],
+ "points": [
+  "레이 트레이싱과 패스 트레이싱의 차이",
+  "개발에 1년 반이 걸린 RE ENGINE의 패스 트레이싱 시스템",
+  "RE ENGINE의 패스 트레이서를 이해하기위한 기초 지식"
+ ],
+ "orig_lang": "ja"
+}

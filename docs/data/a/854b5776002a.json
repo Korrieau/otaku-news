@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "안녕하세요, 교주님들!",
+  "귀염뽀짝! 볼따구 라이프! 트릭컬 리바이브입니다.",
+  "주말 콘텐츠 [Tasty Table Time] 정규 시즌이 시작됩니다.",
+  "사도 손님들이 원하는 요리를 만들어 엘리아스에서 제일가는 요리사가 되어보세요!",
+  "※ 실제 업데이트 완료 시까지 변경되는 내용이 있을 수 있습니다.",
+  "※ 일정이 변경될 경우 본 공지를 통해 안내드립니다.",
+  "※ 모든 이미지는 테스트 환경에서 촬영되었습니다.",
+  "※ 실 업데이트 적용 시 일부 연출이 상이할 수 있습니다.",
+  "- 진행 조건 : 순한맛 3-7 클리어 시 활성화",
+  "- 진행 기간 : 01/01(금) 12:00 ~ 01/04(월) 04:00",
+  "- 정산 시간 : 01/04(월) 04:00 ~ 01/04(월) 05:00",
+  "- 보상 획득 기간 : 01/04(월) 05:00 ~ 01/07(목) 10:59",
+  "리코타의 팝업 레스토랑 오픈! Tasty Table Time은 이벤트 진행 기간 동안 레스토랑 운영을 도와",
+  "손님들에게 맛있는 음식을 제공해 드리고, 보상을 획득할 수 있어요!",
+  "리코타의 팝업 레스토랑은 총 3개의 스테이지로 이루어져 있고, 스테이지마다 점점 다양한 음식을 만들 수 있어요!",
+  "이전 스테이지 클리어 조건 없이 진행하고 싶은 스테이지를 선택하여 진행하실 수 있습니다.",
+  "◈ PC 전용 조작 ◈",
+  "Google Play Games PC 클라이언트에서 키보드로도 Tasty Table Time을 즐기실 수 있어요.",
+  "[ 주문 받기 ]",
+  "- 대사 한 번에 보기 / 주문 받기 : 스페이스 바",
+  "- 일시정지 : ESC 또는 ~",
+  "[ 요리하기 ]",
+  "- 라자냐 : A",
+  "- 파스타 : S",
+  "- 육고기 : D",
+  "- 새고기 : F",
+  "- 토마토 : Q",
+  "- 바질 : W",
+  "- 크림 : E",
+  "- 속마음 보기 : R"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjg2/MDAxNzk4NjE1NjE1NDE4.yM5cwqpKQP72jd8RwVbCA5-8NzfB-2yxEVxtFuSumgIg.9_f28oRu6ODmvb6z3LmMrsPXtfx2eAn94_0ngKA0cOwg.GIF/2.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjcg/MDAxNzk4NjE1NjI4MzQy.NT7cyGXUOAL-piyyf_f8dOJW96KwiEf1AEPLeK4Q7nIg.D264LNdfiWQrvrDqBT79yzV3qdDptiW7KBi15Dr5bSwg.PNG/1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjQy/MDAxNzk4NjE1NjMyMDMy.dlWVusCogWkTCK95SbpW-YjCHEUf9MziJWDVzwPhyTIg.arnEsm4-GNShKaIiWu3K0ZAeNpoPlrq2kDtn1OPpj3Mg.PNG/2_(1).png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMTUw/MDAxNzk4NjE1NjM2NzI0.LzDvgUUFXHEe-N1M4CEX7Y8HSYed8pJAImnb3K9bW9Ig.h5benIKr0qb54OPioAC5y315VIh4Xe1J2XhwKh59JXUg.PNG/3.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjUz/MDAxNzk4NjE1NjQxNTkz.MmNLWMqFXOjoD2sm2J88dO-2cG9wrVs7v_dMXLG95pIg.2UdxYH9URc9B_SMWu4a6-WKwyFecFj2IKighipO9skAg.PNG/4.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjY2/MDAxNzk4NjE1NjQ3OTQ4.hor0nXphy67zg7NAvzHhiAe0OwB02YykdARL_Ms7jT0g.P-DlBceqrAu7bsf5gPIGoLe1i95-kKr_CSaL-5Ua4zQg.PNG/6.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMTc2/MDAxNzk4NjE1NjY4NjUx.P8FNwYXxascqd9F3t3mpDMqyy-Je-1_XHBbQMXhr6zAg.JBCbwwY9byZdvxISqdKyRtHLfLG9ZgU2foR0wuFub-Ag.PNG/5.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzBfMjYy/MDAxNzk4NjE1NjA5MjA3.Yo9RQ4Qb3wa9BbwqVUDJT7ChTqlCY7VIeiglFNlBnLkg.TpZYmA7tSRowkym3T-m1P5h02vHtgbyiX0xd4f90AXQg.PNG/2_2.png?type=w1678"
+ ],
+ "points": [
+  "주말 콘텐츠 [Tasty Table Time] 정규 시즌이 시작됩니다",
+  "※ 실제 업데이트 완료 시까지 변경되는 내용이 있을 수 있습니다",
+  "진행 기간 : 01/01(금) 12:00 ~ 01/04(월) 04:00"
+ ],
+ "orig_lang": "ko"
+}

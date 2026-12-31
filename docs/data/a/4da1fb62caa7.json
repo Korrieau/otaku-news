@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "‘새롭게 계승되는 천만의 이야기’",
+  "안녕하세요. 세븐나이츠 리버스 입니다.",
+  "12월 24일(목) 업데이트 상세 내용을 안내해 드립니다.",
+  "자세한 내용은 아래를 확인해 주시기 바랍니다.",
+  "◆ 12월 24일(목) 업데이트 상세 안내",
+  "■ 신규 영웅 추가&각성",
+  "📍 [전설] 무극의 패왕 태오",
+  "- 신규 영웅 [전설] 무극의 패왕 태오가 추가됩니다.",
+  "- 신규 영웅 [전설] 무극의 패왕 태오의 전용 장비 ‘태오의 카일에게서 빼앗은 사슬’이 추가됩니다.",
+  "- ‘혼돈형’ 영웅의 경우 4~6 성급은 존재하지 않으며, 획득 시 각성 영웅으로 획득할 수 있습니다.",
+  "어긋난 시간선",
+  "(단일 적군)",
+  "- 물리 공격력의 145%만큼 1회 피해",
+  "SKILL 1",
+  "분노하는 검",
+  "(모든 적군)",
+  "- 물리 공격력의 97%만큼 2회 관통 피해",
+  "* 관통: 대상의 피해 면역 효과를 무시합니다.",
+  "[4초월 효과]",
+  "- 효과 추가: 방어 무시",
+  "* 방어 무시: 대상의 방어력을 40% 무시합니다.",
+  "SKILL 2",
+  "파멸의 사슬",
+  "- 모든 디버프 해제",
+  "- 해제한 디버프 개수만큼 피해량 증가 1중첩 [최대 4중첩]",
+  "* 피해량 증가 (중첩): 주는 피해량이 40% 증가합니다.",
+  "- 대상의 턴제 버프 감소 2턴 [100% 확률]",
+  "- 물리 공격력의 65%, 대상 최대 생명력의 6%만큼 3회 피해 (생명력 비례 피해는 시전자 공격력의 50% 제한)",
+  "* 턴제 버프 감소: 턴제 버프의 턴을 감소 시킵니다.",
+  "PASSIVE"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMjc4/MDAxNzk4MDE4NTc2Njk1.nm9i6uMlBIFnXfL2t1X0j7wVygTiLi0Bhsm7esxflaYg.FpLzhG7MnKmmPHJm_WMkx_eaeb0F5oQu2ywmFDuJU_4g.JPEG/%EB%9D%BC%EC%9A%B4%EC%A7%80%EC%83%81%EB%8B%A8%EB%B0%B0%EB%84%88_%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8.jpg?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMTEw/MDAxNzk4MDE5MDE0MzA2.8EaYFFVp0FfM4m9b0CAGXE68gI13K7072F0DUifuzS8g.N1WmZYfdYDDXsbN1Lkl29PhtT-13qmWhAtPrgd6MnRAg.PNG/image5.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMjMy/MDAxNzk4MDE5MDgwNzQ1.9onTUZS7yvZjokTAMTIzq4gaPydioG2J8zPnzRSTn1kg.OFkb4CuKCZuz1j1jICBI9uTiG3iEnJM3lDMORYQDma4g.PNG/image8.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMjI0/MDAxNzk4MDE5MTAzMTUx.kasfAZrfiCBtxN8rrCANbVzsMcIaSBf5JtyuXSeVaYQg.Q3XxalUJSWv6zVJIiIokMIdIjDaedN4eXAQA5BHZJn8g.PNG/image18.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMjgx/MDAxNzk4MDE5MTE2NTI5.I9lNSQBcMN6nVgHhK8s-h-03iHb7RpkU8AO8YV0ryWEg.0U4iQiBX-adU9N32nMAu844t3rptxukmLSw1KaCZJFgg.PNG/image1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfNjUg/MDAxNzk4MDE5MTI5MjQw.K9a4mq4pm-C3J0m0HDMVnVQnos8MEqVBDNvVmXZ8Xyog.aojAORX71UmXjeI-7V5E9YBtwN00uZop0talXVp_hLQg.PNG/image11.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMTc1/MDAxNzk4MDE5MTQxNDM5.46uyfpE2cK8PS_hIOsnNsc2e5Xk6p1kRTeBllsHDk2Eg.Khj53cCPOSn8O5ri5zq8TBfozcq3dG_JICGj7_uRiG8g.PNG/image2.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMTg3/MDAxNzk4MDE5MjE0NTA4.p4l82hs8QKfsvF5ZtQlFYUzcCd4goi7y0IzDu7BxYPMg.hMh5iYP8fvhlTULhe_YZUFSiVJbEj4oyuOU0p4DFBjEg.JPEG/250509_%EC%84%B8%EB%82%98%EB%A6%AC%EB%B2%84%EC%8A%A4_%EB%9D%BC%EC%9A%B4%EC%A7%80%EC%8D%B8%EB%84%A4%EC%9D%BC_07_%EC%97%85%EB%8D%B0%EC%9D%B4%ED%8A%B8_100x100_%EC%88%98%EC%A0%95.jpg?type=w1678"
+ ],
+ "points": [
+  "12월 24일(목) 업데이트 상세 내용을 안내해 드립니다",
+  "◆ 12월 24일(목) 업데이트 상세 안내",
+  "* 방어 무시: 대상의 방어력을 40% 무시합니다"
+ ],
+ "orig_lang": "ko"
+}

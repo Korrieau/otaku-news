@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "유저 여러분, 안녕하세요.",
+  "라이트 플라이어 스튜디오 헤븐 번즈 레드 운영진입니다.",
+  "2026년 12월 31일(목)에 진행될 업데이트에 관한 내용을 아래와 같이 사전 안내해 드립니다.",
+  "자세한 내용은 게임 내 각 공지 사항을 확인해 주세요.",
+  "헤븐 번즈 레드 메인 스토리 최종장",
+  "2027. 3. 공개",
+  "[신규 스타일 등장]",
+  "＼보너스 게이지 포함!／",
+  "픽업 플라티나 뽑기",
+  "12월 31일 11:00부터 개최!",
+  "▼신규 등장 SS <레저넌스> 스타일",
+  "・[신수이문담 현혹의 구미] 키류 미야",
+  "・[신수이문담 신속의 기린] 오가사하라 히사메",
+  "또한 스텝업 뽑기, 패키지도 같은 날에 등장!",
+  "[신규 스타일 예고]",
+  "SS <레저넌스> [신수이문담 현혹의 구미] 키류 미야(CV: 오오니시 아구리)",
+  "\"꿈인지 현실인지… 직접 확인하세요.\"",
+  "12월 31일 11:00 등장!",
+  "[스타일 소개]",
+  "SS <레저넌스> [신수이문담 현혹의 구미] 키류 미야 소개!",
+  "속성:빛,관통",
+  "공격과 추가 턴을 거듭하며 다채로운 디버프를 구사하는 요염한 구미호",
+  "스테이터스를 대폭 감소시키는 [좀먹음] 상태를 적에게 부여하고",
+  "혼자서도 공격과 수비를 빈틈없이 소화하는 DEBUFFER",
+  "■ 스타일 상세 정보",
+  "SS <레저넌스> [신수이문담 신속의 기린] 오가사하라 히사메(CV: 타나카 미나미)",
+  "\"하늘을 나는 길조의 빛!\"",
+  "SS <레저넌스> [신수이문담 신속의 기린] 오가사하라 히사메 소개!",
+  "적의 빛 속성 내성을 제거하면서 빛 속성 내성을 감소시키는 BREAKER",
+  "디버프를 부여하며 브레이크를 노리고 적의 무장을 깨부순다"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMjk0/MDAxNzk4NDM1NjQzNzQ0.i1kU8O7v32gPSc-2eFudfuO9WedyeGTgVBezZquPyRkg.095kfh7FbDN8IPc7RN8FK5WIKJmRrDejDzFBWXo_Ib4g.PNG/%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88_1600%C3%97400.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfODQg/MDAxNzk4NDM2MDg5MTIz.04Ho7iP-62prbtcNw-_3ESPLko_HY_NpRxX33nGNN_wg.nbx6-rhFY4WsEQ_C43Hh8JSzzus7nZY4PAHN8SauM-kg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%891.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMTQw/MDAxNzk4NDM2MDg4NzMw.Nc3f9jjcLMzfRVA5JOngzbbja71UaGp6YBaIMclfodYg.NTxO0IAerWlH-oumVV3Lr-d2NpqRcmIrAbjvmH2eMoUg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%892.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMjY5/MDAxNzk4NDM2MDkxOTIw.RLo5Jrss_2K9FeWvFzTyjQmVhkRKw0r6JMl7HMMflxgg.48wYzrSWqdFleRGB_G6Rk5q8w6j3doqDdS1-nIewcEEg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%895.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMTgy/MDAxNzk4NDM2MDkxOTQx.-4IeYodGWjEfEWl2B9Qs7_qgG-9-m4vd2RGS5kCcONwg.03MbUbSuZ63Nnn9K09qjKPA8FDQtZQF8E7_Q6MkBNw0g.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%896.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMjg0/MDAxNzk4NDM2MDkyMTg0.5KZ3qF9vS9OwRnPbRaAPW9xXiSJR4C5Xw9RGBnknmCUg.LATEnWYE3UM0FBdkFRaDmC_ztXZ9iMkJh4-Qy8oNutwg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%897.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfMjgg/MDAxNzk4NDQxNzA5MzE1.zZ_7ySgqjcFjTZ5k1QELUhCqGpTWkCmvkjlKO1pRMcEg.72D-Pg1560C2eahFvTY5pftfp3pEWYNe0prZBYKd4pMg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%898.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjhfNDkg/MDAxNzk4NDM2MDkyOTAw.JPelhnHQCvb_BhY_qFLNerfr0WDTIFEQZEYBWD8pKrIg.RI3kPTIumwKM0nTl0c35HI4YUX4tdf_D5Ro54LtqJaUg.PNG/%E3%82%B9%E3%83%A9%E3%82%A4%E3%83%8911.png?type=w1678"
+ ],
+ "points": [
+  "유저 여러분, 안녕하세요",
+  "라이트 플라이어 스튜디오 헤븐 번즈 레드 운영진입니다",
+  "헤븐 번즈 레드 메인 스토리 최종장"
+ ],
+ "orig_lang": "ko"
+}

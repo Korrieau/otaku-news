@@ -1,0 +1,49 @@
+{
+ "paras": [
+  "안녕하세요, 교주님들!",
+  "귀염뽀짝! 볼따구 라이프! 트릭컬 리바이브입니다.",
+  "머피와 리코타 픽업 기간 종료 후",
+  "신규 사도 크레페(맛들림)의 픽업 기간이 시작됩니다.",
+  "픽업 사도 모집 기간 중에는 픽업 대상인",
+  "[크레페(맛들림)]의 출현 확률이 상향됩니다.",
+  "이벤트에 대한 자세한 내용은 아래에서 확인해 주세요.",
+  "※ 모든 이미지는 테스트 환경에서 촬영되었습니다.",
+  "※ 일부 모션 등이 실제 모습과 상이할 수 있습니다.",
+  "◈ 신규 사도 \"크레페(맛들림)\" 픽업 모집 ◈",
+  "1. 이벤트 기간",
+  "- 12/17(목) 정기점검 이후 ~ 12/31(목) 10:59",
+  "2. 이벤트 참여 방법",
+  "- 로비 화면 ▶ 모집 ▶ 픽업 사도 모집",
+  "◈ 크레페(맛들림) 스킬 안내 ◈",
+  "▶ 일반 공격",
+  "맛자루를 휘둘러 적에게 일정 횟수 물리 피해를 입히고 남은 HP 비율이 가장 낮은 아군 사도를 회복시킨다.",
+  "멸시 상태일 때, 기본 공격 대신 맛자루를 일정 횟수 휘둘러 물리 피해를 입히고",
+  "자신과 청소 구역 위 모든 아군 사도의 HP를 회복시킨다.",
+  "▶ 저학년 스킬 [제 4초식 : 청소시간]",
+  "멸시 상태가 되고 자신 주변에 청소 구역을 생성한다.",
+  "청소 구역 위 아군 사도가 일정 사거리 이상 떨어진 적에게 직접 피해를 받으면, 받은 피해량 일부를 경감시킨다.",
+  "멸시 상태는 해제할 수 없다.",
+  "멸시 : 기본 공격 대신 강화 공격을 사용하고 SP 회복이 중단된다.",
+  "▶ 고학년 스킬 [크레페가 곧 정의예요!]",
+  "맛자루를 크게 휘둘러 적에게 걸려 있는 모든 이로운 버프를 해제하고 물리 피해를 입힌다.",
+  "그리고 자신과 청소 구역 위 모든 아군 사도의 HP를 매초 회복시킨다.",
+  "멸시 상태 시 청소 구역을 생성하고 자신의 공격 속도가 증가한다.",
+  "고학년 스킬 사용 중에는 적의 타겟 대상이 되지 않고, 무적 상태가 된다.",
+  "무적 : 모든 피해 및 디버프에 면역이 된다."
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfMTU5/MDAxNzk3MzE5MDUyMTgx.NURJ92KCZ4ByymK2_t5MN8bTJ8ZL1JAwaCwBpdQl1-Yg.WzZ_uVE77LIFPxhZExlb9QsG4pV4vx7zeW1zC4o3TaAg.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfOCAg/MDAxNzk3MzE5MDU5Nzg3.w49kZa2PGdwtE9aztKUlszYHnQtwtw4Uen32gpKGAA8g.NnozBICUxeYifPqjyqJTbnBTV-x2-VJpdnumSxf2DJog.PNG/1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfMjY1/MDAxNzk3MzE5MDc2ODY0.DIJi9VruRu3oSS_fd6K9Q58fZ9sJwMOJ7Xjyeue3EiUg.w-1FJHfU9VleClVJxgc0LIJexcNa7ASZK6C87YGHYJ8g.GIF/1.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfMjE5/MDAxNzk3MzE5MDc3MTMx.MYjvPcYyjIKych2cr3RHZ9jbgHmz88yNCdNe8XkGR1Mg.viWDECIwWnDE2TfDjjq_HvbJ9wJkDAeV1RFRpSzwSoEg.GIF/2.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfMTIz/MDAxNzk3MzE5MDgzNTQ0.ABMX3-5SyuPHNeH2C2B9Cg8eq73oBf7QbxNmUMapGHMg.kPLOqpP_gZ6TrqpHOvEl_LtwWNHdAnsZ396SkLhNlxcg.GIF/3.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfNDIg/MDAxNzk3MzE5MDgyNzAz.xctDVVHBYE874e3TTXiK6hzr4OLq-UE2031496vA1f4g.DmjB9q1OuFrVpuPpZ0YSQ-nDnRiLkb297euzzfi7Yecg.GIF/4.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMTVfMTE2/MDAxNzk3MzE5MDMyMzIz.zisZAwFtUW0rPVdeRxRjqQ9Hdn7U5x66MYFU42uWgVIg.olIhWyssmn2NXZzGmbm0CJvLb1wVki2HNoFOwZpI8D8g.PNG/3_3.png?type=w1678"
+ ],
+ "points": [
+  "머피와 리코타 픽업 기간 종료 후",
+  "신규 사도 크레페(맛들림)의 픽업 기간이 시작됩니다",
+  "픽업 사도 모집 기간 중에는 픽업 대상인"
+ ],
+ "orig_lang": "ko"
+}
