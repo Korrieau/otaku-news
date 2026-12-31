@@ -1,0 +1,50 @@
+{
+ "paras": [
+  "안녕하세요. 브라운더스트2 디렉터 김수연입니다.",
+  "3.5주년을 맞은 브라운더스트2에서 준비한 다양한 콘텐츠와 이벤트를 마스터 여러분께서 즐겨주고 계신데요.",
+  "다가오는 1월에도 3.5주년의 즐거움을 이어갈 새로운 콘텐츠와 업데이트를 준비하고 있습니다.",
+  "이번 개발자 노트에서는 3.5주년 후반부를 장식할 소식들과 함께, 방송에서 미처 다루지 못했던 1월의 업데이트 내용들을 중심으로 준비했습니다.",
+  "그럼 마스터 여러분께 어떤 새로운 즐거움이 기다리고 있을지, 하나씩 살펴보겠습니다.",
+  "※ 개발자 노트의 내용은 현재 개발 중인 내용으로, 실제 업데이트 시 수정 또는 변경될 수 있습니다.",
+  "1. 스토리팩1 '피의 기사' 리뉴얼 (1.28)",
+  "스토리팩1이 유스티아 시점의 스토리로 리뉴얼됩니다.",
+  "기존 스토리의 주요 사건과 흐름은 유지하되, 이야기의 중심 시점이 라텔에서 유스티아로 변경됩니다.",
+  "도입부에는 새로운 애니메이션과 함께 유스티아의 과거 서사가 추가되어,",
+  "유스티아의 여정이 어떻게 시작되었는지 보다 깊이 있게 만나보실 수 있습니다.",
+  "또한 특별 일러스트를 추가하는 등 보스 전투의 연출도 한층 강화될 예정이니, 많은 기대 부탁드리겠습니다.",
+  "스토리팩1이 리뉴얼됨에 따라 새로운 스토리를 감상하실 수 있도록",
+  "스토리팩1의 퀘스트 진행도가 보통 난이도의 시작점으로 초기화될 예정입니다.",
+  "보다 자세한 내용은 업데이트 공지를 통해 안내드리도록 하겠습니다.",
+  "2. 신규 코스튬 소개",
+  "■ 아머드 소울 레클리스 (1.14)",
+  "섹터 4에서 발견된 구형 안드로이드, 아머드 소울 레클리스입니다.",
+  "업그레이드를 통해 강력한 전투 능력을 갖추게 된 레클리스는 마스터를 자신의 주인으로 인식하고 그 명령을 최우선으로 수행합니다.",
+  "냉철한 전투 병기이자 오직 마스터에게만 충성을 바치는 레클리스의 새로운 모습을 만나보세요.",
+  "다음은 스킬 컷씬 소개입니다.",
+  "아트팀 한 줄 코멘트 : 가족들한테는 컴퓨터 샀다고 했으니까 택배에는 컴퓨터라고 적어주세요.",
+  "■ 저항의 마녀 초월 엠마 (1.28)",
+  "이번 개발자 노트를 통해 처음 공개되는 신규 코스튬, 저항의 마녀 초월 엠마입니다. (12/31 18:22 내용 수정)",
+  "마법학회에 반기를 드는 마녀 캐릭터로, 반항아다우면서도 시원시원한 성격이 매력 포인트입니다.",
+  "저항의 마녀 초월 엠마는 기존 3성으로 제공되었던 까칠한 불량아 및 학교의 여왕 엠마와 별개의 5성 코스튬으로 출시되는 점 참고 부탁드립니다.",
+  "아트팀 한 줄 코멘트 : 괜찮아 엠마 뒤는 내게 맡겨 난 뒤에서 쫓아가기만 할게",
+  "3. 픽업 정보",
+  "■ 코스튬 픽업 일정",
+  "1.7 오전 9시 ~ 1.14 점검 전"
+ ],
+ "imgs": [
+  "https://nng-phinf.pstatic.net/MjAyNjEyMjNfMjk1/MDAxNzk4MDE0MjY1MzM3.4IdhxHY-BAtTIXeWXbrlpLbpeRVKdbKi7I_q4EjD5NMg.Ds34zxne0RBRjeSXuMHh1ii5JArNdXDMkYmaZGkDU1kg.GIF/%EA%B0%9C%EB%B0%9C%EC%9E%90%EB%85%B8%ED%8A%B8.gif?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMjc0/MDAxNzk4Njk2NDE5NTEy.Y2AqboXBbNBeb7GiqNVWFysCeIK7Pk7f4j6SSpQGc0cg.pQH93ejGYoSmfiiXcx5JYeqcg6i6IX5IWj_OrD2auX8g.PNG/1.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMjQ2/MDAxNzk4Njk2NDUxMjU2.cxJot5VuKYE_rn5W-kcJ9irqhWzCT8CJ8HCHxa07D_4g.0VG2xZj_sWCiDvcoLmifI5ZeCv1IiGeS8Hirtt6Wc0Ug.PNG/2.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMjU0/MDAxNzk4Njk2NTg5MTQy.5_9CMcJwWPyvKvD0x11PxXw-GtL1Kq2X1aroj7u02sIg.VUp_l_HGQ5m1gmQ3YnWC7ZalgU1kaQIdFPEqzgh91qsg.PNG/3.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMjgw/MDAxNzk4Njk2NjE4MjA5.2Ku3ax8PAkc6hHMrHV1Zt161e2vdOWycc0TwXe7ebPEg.Td5rz8vhgLmdvR-S85oYev8rghqIikaRYnyui9DLbeQg.PNG/4.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMjU1/MDAxNzk4Njk2OTM0ODI2.8aFGQZBpvZWyg06Hp_YH96qY9q55KKjlvCLIpggcKw0g.Tszfurr8N_Qz0fLzarTPdAOWzI0B0HDPGEvUWBuIclgg.PNG/5.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfNDkg/MDAxNzk4Njk2OTU3NjUx.cDkV0Jr3UQtox9vL9idEKhNA-PGOZiQK7BQeJZ_73hIg.VdhlZ_mv6kdBOr1cfyuLC0lMNDLGKY23MJhMHg98Z-og.PNG/6.png?type=w1678",
+  "https://nng-phinf.pstatic.net/MjAyNjEyMzFfMTY1/MDAxNzk4Njk2OTY5ODE4.kD5Y6Jj4eNA34mBTTTDnIkoR1JoSI7K7AwITpbmmCB4g.6ymIB2xD0qgW9DEcTYVYmtdAJSSnWiXD4IE7Gai8tN4g.PNG/07_B2_UDN_12_CH_04.png?type=w1678"
+ ],
+ "points": [
+  "3.5주년을 맞은 브라운더스트2에서 준비한 다양한 콘텐츠와 이벤트를 마스터 여러분께서 즐겨주고 계신데요",
+  "다가오는 1월에도 3.5주년의 즐거움을 이어갈 새로운 콘텐츠와 업데이트를 준비하고 있습니다",
+  "이번 개발자 노트에서는 3.5주년 후반부를 장식할 소식들과 함께, 방송에서 미처 다루지 못했던 1월의 업데이트 내용들을 중심으로 준비했습니다"
+ ],
+ "orig_lang": "ko"
+}
